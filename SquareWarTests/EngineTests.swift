@@ -1,0 +1,134 @@
+//
+//  EngineTests.swift
+//  Square War
+//
+//  Created by David Arsénio Martins.
+//
+
+import Testing
+import Foundation
+import simd
+@testable import SquareWar
+
+struct RaycastTests {
+    @Test func ray_hitsTheFirstSolidBlockAlongX() {
+        let solid: (Int, Int, Int) -> Bool = { x, y, z in x == 5 && y == 0 && z == 0 }
+        let hit = VoxelRaycast.first(origin: Vec3(0.5, 0.5, 0.5), direction: Vec3(1, 0, 0), maxDistance: 20, isSolid: solid)
+        #expect(hit?.block == BlockPos(5, 0, 0))
+        #expect(abs((hit?.distance ?? 0) - 4.5) < 0.001)
+        #expect(hit?.normal == SIMD3<Int>(-1, 0, 0))
+    }
+
+    @Test func ray_stopsAtMaxDistance() {
+        let hit = VoxelRaycast.first(origin: .zero, direction: Vec3(0, 0, -1), maxDistance: 3) { _, _, z in z == -10 }
+        #expect(hit == nil)
+    }
+
+    @Test func ray_diagonalVisitsBlocksInOrder() {
+        var distances: [Float] = []
+        VoxelRaycast.traverse(origin: Vec3(0.5, 0.5, 0.5), direction: Vec3(1, 1, 0), maxDistance: 10,
+                              isSolid: { _, _, _ in true }) { hit in
+            distances.append(hit.distance)
+            return distances.count < 6
+        }
+        #expect(distances == distances.sorted())
+    }
+
+    @Test func boxIntersection_returnsEntryDistance() {
+        let t = VoxelRaycast.intersect(origin: Vec3(0, 0, 0), direction: Vec3(0, 0, -1), boxMin: Vec3(-1, -1, -6), boxMax: Vec3(1, 1, -4))
+        #expect(abs((t ?? 0) - 4) < 0.001)
+    }
+}
+
+struct MesherTests {
+    @Test func singleBlock_hasSixFaces() {
+        var grid = VoxelGrid(sizeX: 16, sizeY: 16, sizeZ: 16)
+        grid.blocks[grid.index(8, 8, 8)] = Block.stone.rawValue
+        grid.computeLighting()
+        let mesh = ChunkMesher.mesh(world: grid, chunk: BlockPos(0, 0, 0))
+        #expect(mesh.opaqueVertices.count == 24)
+        #expect(mesh.opaqueIndices.count == 36)
+    }
+
+    @Test func touchingBlocks_hideSharedFaces() {
+        var grid = VoxelGrid(sizeX: 16, sizeY: 16, sizeZ: 16)
+        grid.blocks[grid.index(8, 8, 8)] = Block.stone.rawValue
+        grid.blocks[grid.index(9, 8, 8)] = Block.stone.rawValue
+        grid.computeLighting()
+        let mesh = ChunkMesher.mesh(world: grid, chunk: BlockPos(0, 0, 0))
+        #expect(mesh.opaqueIndices.count == 10 * 6)
+    }
+
+    @Test func glass_goesToTheTranslucentMesh() {
+        var grid = VoxelGrid(sizeX: 16, sizeY: 16, sizeZ: 16)
+        grid.blocks[grid.index(4, 4, 4)] = Block.glass.rawValue
+        grid.computeLighting()
+        let mesh = ChunkMesher.mesh(world: grid, chunk: BlockPos(0, 0, 0))
+        #expect(mesh.opaqueIndices.isEmpty)
+        #expect(!mesh.translucentIndices.isEmpty)
+    }
+}
+
+struct CombatTests {
+    @Test func zoneMultipliers() {
+        #expect(HitZone.head.multiplier == 4)
+        #expect(HitZone.stomach.multiplier == 1.25)
+        #expect(HitZone.legs.multiplier == 0.75)
+        #expect(!HitZone.legs.armoured)
+    }
+
+    @Test func ak47_headshotKillsThroughHelmet() {
+        let spec = WeaponID.ak47.spec
+        let dealt = spec.damage * HitZone.head.multiplier * spec.armorPenetration
+        #expect(dealt >= 100)
+    }
+
+    @Test func dummy_isHitInTheHeadFromTheFront() {
+        let d = Dummy(spot: DummySpot(position: Vec3(0, 0, -10), yaw: 0, motion: .still, armored: false), index: 0)
+        let headHeight = SoldierShape.parts(crouch: 0).first { $0.zone == .head }!.center.y
+        let hit = d.intersect(origin: Vec3(0, headHeight, 0), direction: Vec3(0, 0, -1))
+        #expect(hit?.zone == .head)
+    }
+
+    @Test func recoil_climbsAndIsDeterministic() {
+        let spec = WeaponID.ak47.spec
+        #expect(spec.recoil(after: 0).y == 0)
+        #expect(spec.recoil(after: 8).y > spec.recoil(after: 2).y)
+        #expect(spec.recoil(after: 5) == spec.recoil(after: 5))
+    }
+
+    @Test func everyWeapon_hasSaneStats() {
+        for id in WeaponID.allCases {
+            let spec = id.spec
+            #expect(spec.price >= 0)
+            if spec.category != .knife && spec.category != .grenade {
+                #expect(spec.damage > 0, "\(id)")
+                #expect(spec.magazine > 0, "\(id)")
+                #expect(spec.fireInterval > 0, "\(id)")
+            }
+        }
+    }
+}
+
+struct LocalizationTests {
+    /// The compiled tables shipped inside the app, one per language.
+    private func table(_ language: String) throws -> [String: String] {
+        let url = try #require(Bundle.main.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: language))
+        return try #require(NSDictionary(contentsOf: url) as? [String: String])
+    }
+
+    @Test func bothLanguages_haveTheSameKeys() throws {
+        let en = try table("en")
+        let pt = try table("pt-PT")
+        #expect(!en.isEmpty)
+        #expect(Set(en.keys) == Set(pt.keys))
+        for (key, value) in pt { #expect(!value.isEmpty, "\(key)") }
+    }
+
+    @Test func gameKeys_exist() throws {
+        let keys = Set(try table("pt-PT").keys)
+        let needed = GameMode.allCases.map { "mode.\($0.rawValue)" } + MapID.allCases.map(\.titleKey)
+        for key in needed { #expect(keys.contains(key), "\(key)") }
+    }
+}
+
