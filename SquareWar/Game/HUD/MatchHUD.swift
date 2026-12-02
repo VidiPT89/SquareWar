@@ -1,0 +1,454 @@
+//
+//  MatchHUD.swift
+//  Square War
+//
+//  Created by David Arsénio Martins.
+//
+
+import SwiftUI
+
+/// Scores, timer, bomb, players alive and the round number, at the top of the screen.
+struct MatchTopBar: View {
+    let session: GameSession
+
+    var body: some View {
+        let hud = session.hud
+        let mode = session.config.mode
+        VStack(spacing: 4) {
+            HStack(spacing: 0) {
+                TeamScore(team: .terrorist, score: hud.scoreT, alive: hud.aliveT, mine: hud.playerTeam == .terrorist, showAlive: mode.isRoundBased)
+                VStack(spacing: 1) {
+                    if hud.bombPlanted {
+                        Image(systemName: "burst.fill")
+                            .font(.title3.weight(.heavy))
+                            .foregroundStyle(Palette.danger)
+                            .symbolEffect(.pulse, options: .repeating)
+                            .accessibilityLabel(Text("hud.bombPlanted"))
+                    } else {
+                        Text(verbatim: hud.timerText)
+                            .font(.system(.title3, design: .monospaced, weight: .heavy))
+                            .contentTransition(.numericText())
+                            .foregroundStyle(hud.roundPhase == .freeze ? Palette.amber : .white)
+                    }
+                    if mode.isRoundBased {
+                        Text(String(format: L10n.string("hud.round"), hud.round))
+                            .font(.system(.caption2, design: .rounded, weight: .heavy))
+                            .foregroundStyle(.white.opacity(0.7))
+                    } else if mode == .armsRace {
+                        Text(String(format: L10n.string("hud.armsRaceLevel"), hud.armsRaceLevel + 1, MatchRules.armsRaceLadder.count))
+                            .font(.system(.caption2, design: .rounded, weight: .heavy))
+                            .foregroundStyle(Palette.amber)
+                    }
+                }
+                .frame(minWidth: 86)
+                .padding(.vertical, 5)
+                .background(.black.opacity(0.55))
+                TeamScore(team: .counterTerrorist, score: hud.scoreCT, alive: hud.aliveCT, mine: hud.playerTeam == .counterTerrorist, showAlive: mode.isRoundBased)
+            }
+            .clipShape(PixelCornerShape(step: 3))
+            if hud.roundPhase == .freeze && mode.isRoundBased {
+                Text(hud.canBuy ? "hud.freezeBuy" : "hud.freeze")
+                    .font(.system(.caption, design: .rounded, weight: .heavy))
+                    .textCase(.uppercase)
+                    .foregroundStyle(Palette.amber)
+                    .shadow(color: .black, radius: 2)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct TeamScore: View {
+    let team: Team
+    let score: Int
+    let alive: Int
+    let mine: Bool
+    let showAlive: Bool
+
+    var body: some View {
+        HStack(spacing: 6) {
+            if team == .counterTerrorist { number }
+            VStack(spacing: 2) {
+                Image(systemName: team.symbol).font(.caption.weight(.bold))
+                if showAlive {
+                    HStack(spacing: 2) {
+                        ForEach(0..<max(0, min(alive, 5)), id: \.self) { _ in
+                            Rectangle().frame(width: 4, height: 7)
+                        }
+                    }
+                }
+            }
+            if team == .terrorist { number }
+        }
+        .foregroundStyle(team.color)
+        .padding(.horizontal, 10).padding(.vertical, 5)
+        .frame(minWidth: 76, minHeight: 44)
+        .background(team.color.opacity(mine ? 0.28 : 0.14))
+        .background(.black.opacity(0.5))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(LocalizedStringKey(team.titleKey)) + Text(verbatim: " \(score)"))
+    }
+
+    private var number: some View {
+        Text(verbatim: "\(score)")
+            .font(.system(.title2, design: .rounded, weight: .heavy))
+            .contentTransition(.numericText())
+            .monospacedDigit()
+    }
+}
+
+/// Who won the round and why.
+struct RoundBannerView: View {
+    let banner: RoundBanner
+
+    var body: some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 10) {
+                Image(systemName: banner.winner.symbol)
+                Text(String(format: L10n.string("round.wins"), L10n.string(banner.winner.titleKey)))
+            }
+            .font(.system(size: 30, weight: .heavy, design: .rounded))
+            .textCase(.uppercase)
+            .foregroundStyle(banner.winner.color)
+            Text(LocalizedStringKey(banner.reasonKey))
+                .font(.system(.headline, design: .rounded, weight: .bold))
+                .foregroundStyle(.white)
+            if let mvp = banner.mvp {
+                Label(String(format: L10n.string("round.mvp"), mvp), systemImage: "star.fill")
+                    .font(.system(.callout, design: .rounded, weight: .bold))
+                    .foregroundStyle(Palette.gold)
+            }
+        }
+        .padding(.horizontal, 28).padding(.vertical, 14)
+        .background(.black.opacity(0.65), in: PixelCornerShape(step: 5))
+        .overlay(PixelCornerShape(step: 5).strokeBorder(banner.winner.color.opacity(0.7), lineWidth: 2))
+        .shadow(color: .black.opacity(0.5), radius: 10)
+        .transition(.scale(scale: 0.8).combined(with: .opacity))
+    }
+}
+
+/// The Tab scoreboard.
+struct ScoreboardView: View {
+    let hud: HUDModel
+
+    var body: some View {
+        VStack(spacing: 10) {
+            ForEach([Team.terrorist, .counterTerrorist], id: \.self) { team in
+                VStack(spacing: 0) {
+                    HStack {
+                        Label(LocalizedStringKey(team.titleKey), systemImage: team.symbol)
+                            .font(.system(.headline, design: .rounded, weight: .heavy))
+                            .foregroundStyle(team.color)
+                        Spacer()
+                        Text(verbatim: "\(team == .terrorist ? hud.scoreT : hud.scoreCT)")
+                            .font(.system(.title2, design: .rounded, weight: .heavy))
+                            .foregroundStyle(team.color)
+                    }
+                    .padding(.horizontal, 12).padding(.vertical, 6)
+                    header
+                    ForEach(hud.scoreRows.filter { $0.team == team }) { row in
+                        ScoreRowView(row: row)
+                    }
+                }
+                .background(.black.opacity(0.55), in: PixelCornerShape(step: 4))
+            }
+        }
+        .frame(maxWidth: 620)
+        .padding(20)
+        .accessibilityElement(children: .contain)
+    }
+
+    private var header: some View {
+        HStack(spacing: 0) {
+            Text("score.player").frame(maxWidth: .infinity, alignment: .leading)
+            Group {
+                Text("score.money")
+                Text("score.kills")
+                Text("score.assists")
+                Text("score.deaths")
+                Text("score.mvp")
+                Text("score.points")
+            }
+            .frame(width: 54)
+        }
+        .font(.system(.caption2, design: .rounded, weight: .heavy))
+        .textCase(.uppercase)
+        .foregroundStyle(.white.opacity(0.6))
+        .padding(.horizontal, 12).padding(.vertical, 3)
+    }
+}
+
+private struct ScoreRowView: View {
+    let row: ScoreRow
+
+    var body: some View {
+        HStack(spacing: 0) {
+            HStack(spacing: 6) {
+                if row.bomb { Image(systemName: "burst.fill").foregroundStyle(Palette.danger).font(.caption) }
+                Text(verbatim: row.name).lineLimit(1)
+                if !row.alive { Image(systemName: "xmark").font(.caption2).foregroundStyle(Palette.danger) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Group {
+                Text(verbatim: row.money.map { "$\($0)" } ?? "")
+                Text(verbatim: "\(row.line.kills)")
+                Text(verbatim: "\(row.line.assists)")
+                Text(verbatim: "\(row.line.deaths)")
+                Text(verbatim: row.line.mvps > 0 ? "★\(row.line.mvps)" : "")
+                Text(verbatim: "\(row.line.score)")
+            }
+            .frame(width: 54)
+            .monospacedDigit()
+        }
+        .font(.system(.callout, design: .rounded, weight: row.isPlayer ? .heavy : .semibold))
+        .foregroundStyle(row.isPlayer ? Palette.gold : .white.opacity(row.alive ? 1 : 0.5))
+        .padding(.horizontal, 12).padding(.vertical, 4)
+        .background(row.isPlayer ? Palette.gold.opacity(0.12) : .clear)
+    }
+}
+
+/// The open radio menu: the five lines with their keys.
+struct RadioMenuView: View {
+    let menu: Int
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(LocalizedStringKey("radio.menu\(menu)"))
+                .font(.system(.caption, design: .rounded, weight: .heavy))
+                .textCase(.uppercase)
+                .foregroundStyle(Palette.amber)
+            ForEach(Array(RadioMessage.menu(menu).enumerated()), id: \.offset) { i, message in
+                HStack(spacing: 8) {
+                    Text(verbatim: "\(i + 1)").foregroundStyle(Palette.amber).monospacedDigit()
+                    Text(LocalizedStringKey(message.textKey))
+                }
+                .font(.system(.callout, design: .rounded, weight: .bold))
+                .foregroundStyle(.white)
+            }
+        }
+        .padding(12)
+        .background(.black.opacity(0.6), in: PixelCornerShape(step: 3))
+        .transition(.move(edge: .leading).combined(with: .opacity))
+    }
+}
+
+/// Radio lines and game messages.
+struct ChatView: View {
+    let hud: HUDModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            ForEach(hud.chat) { entry in
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    if let sender = entry.sender {
+                        Text(verbatim: sender + ":").foregroundStyle(entry.team.color)
+                    } else {
+                        Image(systemName: "info.circle.fill").foregroundStyle(Palette.amber)
+                    }
+                    Text(verbatim: entry.text).foregroundStyle(.white)
+                }
+                .font(.system(.caption, design: .rounded, weight: .bold))
+                .shadow(color: .black, radius: 2)
+                .transition(.opacity)
+            }
+        }
+        .frame(maxWidth: 360, alignment: .leading)
+        .animation(.easeOut(duration: 0.25), value: hud.chat)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// "+$300" rising next to the money.
+struct MoneyPopupsView: View {
+    let hud: HUDModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            ForEach(hud.moneyPopups) { popup in
+                HStack(spacing: 6) {
+                    Text(verbatim: popup.amount > 0 ? "+$\(popup.amount)" : "-$\(-popup.amount)")
+                        .foregroundStyle(popup.amount > 0 ? Palette.success : Palette.danger)
+                    Text(LocalizedStringKey(popup.reasonKey)).foregroundStyle(.white.opacity(0.8))
+                }
+                .font(.system(.caption, design: .rounded, weight: .heavy))
+                .shadow(color: .black, radius: 2)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(.spring(response: 0.4, dampingFraction: 0.75), value: hud.moneyPopups)
+    }
+}
+
+/// Planting or defusing progress.
+struct ActionProgressView: View {
+    let hud: HUDModel
+
+    var body: some View {
+        if hud.actionProgress > 0 {
+            VStack(spacing: 6) {
+                Text(hud.actionIsDefuse ? "hud.defusing" : "hud.planting")
+                    .font(.system(.callout, design: .rounded, weight: .heavy))
+                    .textCase(.uppercase)
+                    .foregroundStyle(.white)
+                ZStack(alignment: .leading) {
+                    Rectangle().fill(.white.opacity(0.2))
+                    Rectangle().fill(hud.actionIsDefuse ? Palette.counterTerrorist : Palette.terrorist)
+                        .frame(width: 240 * hud.actionProgress)
+                }
+                .frame(width: 240, height: 10)
+                .clipShape(PixelCornerShape(step: 2))
+            }
+            .padding(12)
+            .background(.black.opacity(0.55), in: PixelCornerShape(step: 3))
+            .accessibilityElement(children: .combine)
+            .accessibilityValue(Text(verbatim: "\(Int(hud.actionProgress * 100))%"))
+        }
+    }
+}
+
+/// Whose eyes the dead player watches through.
+struct SpectatorLabel: View {
+    let name: String
+
+    var body: some View {
+        VStack(spacing: 4) {
+            Label(String(format: L10n.string("hud.spectating"), name), systemImage: "eye.fill")
+                .font(.system(.headline, design: .rounded, weight: .heavy))
+            Text("hud.spectateNext")
+                .font(.system(.caption, design: .rounded, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.7))
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 16).padding(.vertical, 8)
+        .background(.black.opacity(0.55), in: PixelCornerShape(step: 3))
+    }
+}
+
+/// The current lesson of the training campaign.
+struct MissionPanel: View {
+    let status: MissionStatus
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 6) {
+                Image(systemName: status.done ? "checkmark.seal.fill" : "graduationcap.fill")
+                    .foregroundStyle(status.done ? Palette.success : Palette.amber)
+                Text(LocalizedStringKey(status.titleKey))
+            }
+            .font(.system(.callout, design: .rounded, weight: .heavy))
+            Text(verbatim: status.objective)
+                .font(.system(.caption, design: .rounded, weight: .bold))
+                .foregroundStyle(.white.opacity(0.8))
+            ZStack(alignment: .leading) {
+                Rectangle().fill(.white.opacity(0.15))
+                Rectangle().fill(status.done ? Palette.success : Palette.amber).frame(width: 160 * status.progress)
+            }
+            .frame(width: 160, height: 6)
+        }
+        .foregroundStyle(.white)
+        .padding(10)
+        .background(.black.opacity(0.5), in: PixelCornerShape(step: 3))
+        .animation(.spring, value: status.progress)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The end of a match: result, score, personal numbers and XP.
+struct MatchResultView: View {
+    let result: MatchResult
+    let onAgain: (() -> Void)?
+    let onLeave: () -> Void
+    @State private var shown = false
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.7).ignoresSafeArea()
+            VStack(spacing: 18) {
+                Text(result.draw ? "result.draw" : (result.won ? "result.victory" : "result.defeat"))
+                    .font(.system(size: 52, weight: .heavy, design: .rounded))
+                    .textCase(.uppercase)
+                    .foregroundStyle(result.draw ? .white : (result.won ? Palette.success : Palette.danger))
+                    .scaleEffect(shown ? 1 : 0.6)
+                Text(verbatim: "\(result.scoreUs) : \(result.scoreThem)")
+                    .font(.system(size: 40, weight: .heavy, design: .monospaced))
+                    .foregroundStyle(.white)
+                Text(LocalizedStringKey(result.reasonKey))
+                    .font(.callout)
+                    .foregroundStyle(.white.opacity(0.7))
+                Label(String(format: L10n.string("round.mvp"), result.mvpName), systemImage: "star.fill")
+                    .font(.system(.headline, design: .rounded, weight: .bold))
+                    .foregroundStyle(Palette.gold)
+                HStack(spacing: 22) {
+                    stat("score.kills", result.kills)
+                    stat("score.deaths", result.deaths)
+                    stat("score.assists", result.assists)
+                    stat("score.mvp", result.mvps)
+                }
+                VStack(spacing: 4) {
+                    Text(String(format: L10n.string("result.xp"), result.xp))
+                        .font(.system(.title3, design: .rounded, weight: .heavy))
+                        .foregroundStyle(Palette.amber)
+                    if result.levelUp {
+                        Label(String(format: L10n.string("result.levelUp"), result.level), systemImage: "arrow.up.circle.fill")
+                            .font(.system(.headline, design: .rounded, weight: .heavy))
+                            .foregroundStyle(Palette.success)
+                    }
+                }
+                HStack(spacing: 12) {
+                    if let onAgain {
+                        Button(action: onAgain) { Label("result.again", systemImage: "arrow.clockwise") }
+                            .buttonStyle(VoxelButtonStyle(kind: .primary))
+                    }
+                    Button(action: onLeave) { Label("pause.leave", systemImage: "door.left.hand.open") }
+                        .buttonStyle(VoxelButtonStyle(kind: .secondary))
+                }
+                .frame(maxWidth: 420)
+            }
+            .padding(30)
+            .background(Palette.ink.opacity(0.92), in: PixelCornerShape(step: 6))
+            .overlay(PixelCornerShape(step: 6).strokeBorder(Palette.amber.opacity(0.5), lineWidth: 2))
+            .padding()
+        }
+        .environment(\.colorScheme, .dark)
+        .onAppear { withAnimation(.spring(response: 0.5, dampingFraction: 0.6)) { shown = true } }
+    }
+
+    private func stat(_ key: LocalizedStringKey, _ value: Int) -> some View {
+        VStack(spacing: 2) {
+            Text(verbatim: "\(value)")
+                .font(.system(.title2, design: .rounded, weight: .heavy))
+                .foregroundStyle(.white)
+            Text(key)
+                .font(.system(.caption2, design: .rounded, weight: .heavy))
+                .textCase(.uppercase)
+                .foregroundStyle(.white.opacity(0.6))
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A short toast when an achievement unlocks.
+struct AchievementToast: View {
+    let achievement: Achievement
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: achievement.symbol)
+                .font(.title2.weight(.bold))
+                .foregroundStyle(Palette.gold)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("achievement.unlocked")
+                    .font(.system(.caption2, design: .rounded, weight: .heavy))
+                    .textCase(.uppercase)
+                    .foregroundStyle(Palette.amber)
+                Text(LocalizedStringKey(achievement.titleKey))
+                    .font(.system(.headline, design: .rounded, weight: .heavy))
+                    .foregroundStyle(.white)
+            }
+        }
+        .padding(.horizontal, 16).padding(.vertical, 10)
+        .background(.black.opacity(0.75), in: PixelCornerShape(step: 4))
+        .overlay(PixelCornerShape(step: 4).strokeBorder(Palette.gold.opacity(0.6), lineWidth: 1.5))
+        .transition(.move(edge: .top).combined(with: .opacity))
+    }
+}

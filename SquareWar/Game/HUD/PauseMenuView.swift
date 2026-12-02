@@ -33,8 +33,10 @@ struct PauseMenuView: View {
                         withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) { showSettings.toggle() }
                     } label: { Label("menu.settings", systemImage: "gearshape.fill").frame(maxWidth: .infinity, alignment: .leading) }
                         .buttonStyle(VoxelButtonStyle())
-                    Button { session.restart() } label: { Label("pause.restart", systemImage: "arrow.counterclockwise").frame(maxWidth: .infinity, alignment: .leading) }
-                        .buttonStyle(VoxelButtonStyle())
+                    if session.config.network == nil {
+                        Button { session.restart() } label: { Label("pause.restart", systemImage: "arrow.counterclockwise").frame(maxWidth: .infinity, alignment: .leading) }
+                            .buttonStyle(VoxelButtonStyle())
+                    }
                     Button {
                         AudioEngine.shared.play(.uiBack)
                         onLeave()

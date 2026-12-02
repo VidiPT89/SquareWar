@@ -25,7 +25,11 @@ struct GameView: View {
                     .ignoresSafeArea()
                 HUDView(session: session)
                 #if os(iOS)
-                if !session.hud.paused && !session.hud.buyOpen && session.hud.aimResult == nil && !session.hud.loading {
+                PointerLockAnchor(locked: !session.hud.paused && !session.hud.buyOpen && session.hud.aimResult == nil
+                                  && session.hud.matchResult == nil && !session.hud.loading)
+                    .frame(width: 0, height: 0)
+                    .allowsHitTesting(false)
+                if !session.hud.paused && !session.hud.buyOpen && session.hud.aimResult == nil && session.hud.matchResult == nil && !session.hud.loading {
                     TouchControlsView(session: session)
                 }
                 #endif
@@ -40,6 +44,18 @@ struct GameView: View {
                     PauseMenuView(session: session, onLeave: leave)
                         .transition(.opacity)
                 }
+                if let result = session.hud.matchResult {
+                    MatchResultView(result: result, onAgain: config.network == nil ? { session.restart() } : nil, onLeave: leave)
+                        .transition(.opacity)
+                }
+                if let toast = Progression.shared.toast {
+                    VStack { AchievementToast(achievement: toast).padding(.top, 70); Spacer() }
+                        .allowsHitTesting(false)
+                        .task(id: toast) {
+                            try? await Task.sleep(for: .seconds(3.5))
+                            Progression.shared.toast = nil
+                        }
+                }
                 if let result = session.hud.aimResult {
                     AimLabResultsView(result: result, onAgain: { session.restart() }, onLeave: leave)
                         .transition(.opacity)
@@ -53,6 +69,7 @@ struct GameView: View {
         .animation(.easeInOut(duration: 0.25), value: session?.hud.buyOpen)
         .animation(.easeInOut(duration: 0.25), value: session?.hud.paused)
         .animation(.easeInOut(duration: 0.5), value: session?.hud.loading)
+        .animation(.spring(response: 0.4), value: Progression.shared.toast)
         .task {
             let world = await MapStore.shared.fresh(config.map)
             let s = GameSession(config: config, world: world)
@@ -71,6 +88,7 @@ struct GameView: View {
 
     private func leave() {
         session?.shutdown()
+        if config.network != nil { NetworkService.shared.stop() }
         AudioEngine.shared.startMusic()
         router.showMenu()
     }

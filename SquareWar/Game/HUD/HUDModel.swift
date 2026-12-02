@@ -31,6 +31,65 @@ struct RadarBlip: Equatable {
     var x: Float
     var z: Float
     var terrorist: Bool
+    var enemy = true
+    var bomb = false
+}
+
+struct ChatEntry: Identifiable, Equatable {
+    let id = UUID()
+    var sender: String?
+    var text: String
+    var team: Team
+    var time: Double
+}
+
+struct MoneyPopup: Identifiable, Equatable {
+    let id = UUID()
+    var amount: Int
+    var reasonKey: String
+    var time: Double
+}
+
+struct ScoreRow: Identifiable, Equatable {
+    var id: Int
+    var name: String
+    var team: Team
+    var line: Scoreline
+    var alive: Bool
+    var money: Int?
+    var isPlayer: Bool
+    var bomb: Bool
+}
+
+struct RoundBanner: Equatable {
+    var winner: Team
+    var reasonKey: String
+    var mvp: String?
+    var playerWon: Bool
+}
+
+struct MatchResult: Equatable {
+    var won: Bool
+    var draw: Bool
+    var scoreUs: Int
+    var scoreThem: Int
+    var mvpName: String
+    var kills: Int
+    var deaths: Int
+    var assists: Int
+    var mvps: Int
+    var xp: Int
+    var levelUp: Bool
+    var level: Int
+    var reasonKey: String
+}
+
+struct MissionStatus: Equatable {
+    var titleKey: String
+    var objective: String
+    var progress: Double
+    var done: Bool
+    var failed: Bool
 }
 
 struct WeaponSlotInfo: Identifiable, Equatable {
@@ -90,6 +149,30 @@ final class HUDModel {
     var buyOpen = false
     var captured = false
     var loading = true
+    // Match
+    var mode: GameMode = .freeTraining
+    var scoreT = 0
+    var scoreCT = 0
+    var round = 1
+    var playerTeam: Team = .terrorist
+    var aliveT = 0
+    var aliveCT = 0
+    var roundPhase: RoundPhase = .live
+    var bombPlanted = false
+    var hasBomb = false
+    var armsRaceLevel = 0
+    var canBuy = true
+    var roundBanner: RoundBanner?
+    var matchResult: MatchResult?
+    var scoreRows: [ScoreRow] = []
+    var showScoreboard = false
+    var spectating: String?
+    var radioMenu: Int?
+    var actionProgress: Double = 0
+    var actionIsDefuse = false
+    var chat: [ChatEntry] = []
+    var moneyPopups: [MoneyPopup] = []
+    var missionStatus: MissionStatus?
     // Aim training
     var aimScore = 0
     var aimTimeLeft = 60

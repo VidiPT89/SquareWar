@@ -17,6 +17,7 @@ enum Palette {
     static let paper = Color(red: 0.97, green: 0.95, blue: 0.9)
     static let health = Color(red: 0.36, green: 0.92, blue: 0.45)
     static let danger = Color(red: 1, green: 0.27, blue: 0.22)
+    static let success = Color(red: 0.36, green: 0.92, blue: 0.45)
     static let armor = Color(red: 0.36, green: 0.7, blue: 1)
     static let counterTerrorist = Color(red: 0.3, green: 0.58, blue: 1)
     static let terrorist = Color(red: 0.95, green: 0.5, blue: 0.18)

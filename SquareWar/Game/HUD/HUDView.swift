@@ -33,7 +33,7 @@ struct HUDView: View {
                             }
                         }
                         Spacer()
-                        TopCenter(session: session)
+                        if session.config.mode.hasBots { MatchTopBar(session: session) } else { TopCenter(session: session) }
                         Spacer()
                         VStack(alignment: .trailing, spacing: 6) {
                             if settings.showFPS { FPSLabel(hud: hud) }
@@ -41,9 +41,29 @@ struct HUDView: View {
                         }
                         .frame(minWidth: compact ? 110 : 150, alignment: .trailing)
                     }
+                    HStack(alignment: .top) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            if let status = hud.missionStatus { MissionPanel(status: status) }
+                            if let menu = hud.radioMenu { RadioMenuView(menu: menu) }
+                        }
+                        Spacer()
+                    }
+                    .padding(.top, 8)
+                    .animation(.spring(response: 0.3), value: hud.radioMenu)
                     Spacer()
+                    if let banner = hud.roundBanner { RoundBannerView(banner: banner).padding(.bottom, 30) }
+                    if let name = hud.spectating { SpectatorLabel(name: name).padding(.bottom, 10) }
+                    ActionProgressView(hud: hud).padding(.bottom, 10)
                     HintLabel(hud: hud)
                         .padding(.bottom, 10)
+                    HStack(alignment: .bottom) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            ChatView(hud: hud)
+                            MoneyPopupsView(hud: hud)
+                        }
+                        Spacer()
+                    }
+                    .padding(.bottom, 6)
                     HStack(alignment: .bottom) {
                         VitalsView(hud: hud, compact: compact)
                         Spacer()
@@ -55,11 +75,13 @@ struct HUDView: View {
                 }
                 .padding(.horizontal, compact ? 64 : 24)
                 .padding(.vertical, compact ? 10 : 20)
-                DeathOverlay(hud: hud)
+                if hud.spectating == nil { DeathOverlay(hud: hud) }
+                if hud.showScoreboard && session.config.mode.hasBots { ScoreboardView(hud: hud) }
                 PointerHint(hud: hud)
                 if session.config.mode == .aimLab { AimLabOverlay(hud: hud) }
             }
         }
+        .animation(.spring(response: 0.35, dampingFraction: 0.8), value: hud.roundBanner)
         .allowsHitTesting(false)
         .environment(\.colorScheme, .dark)
     }
@@ -388,9 +410,11 @@ private struct DeathOverlay: View {
                     .font(.system(size: 34, weight: .heavy, design: .rounded))
                     .textCase(.uppercase)
                     .foregroundStyle(Palette.danger)
-                Text(String(format: L10n.string("hud.respawn"), hud.respawnIn))
-                    .font(.system(.callout, design: .rounded, weight: .bold))
-                    .foregroundStyle(.white)
+                if hud.respawnIn >= 0 {
+                    Text(String(format: L10n.string("hud.respawn"), hud.respawnIn))
+                        .font(.system(.callout, design: .rounded, weight: .bold))
+                        .foregroundStyle(.white)
+                }
             }
             .shadow(color: .black, radius: 4)
             .transition(.scale.combined(with: .opacity))
