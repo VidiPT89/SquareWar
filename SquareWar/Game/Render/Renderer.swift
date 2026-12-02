@@ -110,9 +110,16 @@ final class Renderer: NSObject, MTKViewDelegate {
 
         guard let pass = view.currentRenderPassDescriptor,
               let drawable = view.currentDrawable,
-              let buffer = queue.makeCommandBuffer(),
-              let encoder = buffer.makeRenderCommandEncoder(descriptor: pass) else { return }
+              let buffer = queue.makeCommandBuffer() else { return }
+        encode(frame, pass: pass, size: size, buffer: buffer, driver: driver)
+        buffer.present(drawable)
+        buffer.commit()
+    }
 
+    /// Records one frame into a command buffer.
+    private func encode(_ frame: FrameData, pass: MTLRenderPassDescriptor, size: CGSize, buffer: MTLCommandBuffer, driver: FrameDriver?) {
+        guard let encoder = buffer.makeRenderCommandEncoder(descriptor: pass) else { return }
+        let aspect = Float(size.width / size.height)
         let world = frame.world
         let sky = world?.sky ?? SkyStyle(zenith: Vec3(0.2, 0.3, 0.5), horizon: Vec3(0.7, 0.7, 0.7), sunColor: Vec3(1, 1, 1),
                                          sunDirection: Vec3(0, 1, 0), ambient: 0.5, cloudiness: 0)
@@ -153,7 +160,7 @@ final class Renderer: NSObject, MTKViewDelegate {
         if let world {
             let data = renderData(for: world)
             data.refreshDirty()
-            if data.isReady { driver.worldDidLoad() }
+            if data.isReady { driver?.worldDidLoad() }
             let planes = Self.frustumPlanes(viewProj)
             let cam = frame.camera.position
             let maxDistance = frame.viewDistance + 24
@@ -210,8 +217,58 @@ final class Renderer: NSObject, MTKViewDelegate {
         }
 
         encoder.endEncoding()
-        buffer.present(drawable)
-        buffer.commit()
+    }
+
+    /// Draws frames from a driver into an offscreen image, once the world is meshed.
+    /// Used for screenshots and for timing frames without a window.
+    func renderOffscreen(_ driver: FrameDriver, width: Int, height: Int, warmup: Int = 1, dt: Float = 1 / 60) async -> (image: CGImage?, gpuMilliseconds: Double) {
+        let aspect = Float(width) / Float(height)
+        if let world = driver.frame(dt: 0, aspect: aspect).world {
+            let data = renderData(for: world)
+            if !data.isReady { await data.buildAll() }
+        }
+        driver.worldDidLoad()
+        func texture(_ format: MTLPixelFormat, samples: Int, usage: MTLTextureUsage, storage: MTLStorageMode) -> MTLTexture? {
+            let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: width, height: height, mipmapped: false)
+            d.textureType = samples > 1 ? .type2DMultisample : .type2D
+            d.sampleCount = samples
+            d.usage = usage
+            d.storageMode = storage
+            return device.makeTexture(descriptor: d)
+        }
+        guard let msaa = texture(Self.colorFormat, samples: Self.sampleCount, usage: .renderTarget, storage: .private),
+              let depth = texture(Self.depthFormat, samples: Self.sampleCount, usage: .renderTarget, storage: .private),
+              let resolve = texture(Self.colorFormat, samples: 1, usage: [.renderTarget, .shaderRead], storage: .shared) else { return (nil, 0) }
+        let pass = MTLRenderPassDescriptor()
+        pass.colorAttachments[0].texture = msaa
+        pass.colorAttachments[0].resolveTexture = resolve
+        pass.colorAttachments[0].loadAction = .clear
+        pass.colorAttachments[0].storeAction = .multisampleResolve
+        pass.depthAttachment.texture = depth
+        pass.depthAttachment.loadAction = .clear
+        pass.depthAttachment.storeAction = .dontCare
+        pass.depthAttachment.clearDepth = 1
+        let size = CGSize(width: width, height: height)
+        var total: Double = 0
+        for _ in 0..<max(1, warmup) {
+            let frame = driver.frame(dt: dt, aspect: aspect)
+            guard let buffer = queue.makeCommandBuffer() else { return (nil, 0) }
+            encode(frame, pass: pass, size: size, buffer: buffer, driver: driver)
+            let gpu: Double = await withCheckedContinuation { continuation in
+                buffer.addCompletedHandler { done in continuation.resume(returning: (done.gpuEndTime - done.gpuStartTime) * 1000) }
+                buffer.commit()
+            }
+            total += gpu
+        }
+        let bytesPerRow = width * 4
+        var pixels = [UInt8](repeating: 0, count: bytesPerRow * height)
+        resolve.getBytes(&pixels, bytesPerRow: bytesPerRow, from: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0)
+        let space = CGColorSpace(name: CGColorSpace.sRGB)!
+        let info = CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)
+        let image = pixels.withUnsafeMutableBytes { raw -> CGImage? in
+            CGContext(data: raw.baseAddress, width: width, height: height, bitsPerComponent: 8, bytesPerRow: bytesPerRow, space: space, bitmapInfo: info.rawValue)?.makeImage()
+        }
+        return (image, total / Double(max(1, warmup)))
     }
 
     private func drawCubes(_ cubes: [CubeInstance], encoder: MTLRenderCommandEncoder, pipeline: MTLRenderPipelineState?, depth: MTLDepthStencilState?) {

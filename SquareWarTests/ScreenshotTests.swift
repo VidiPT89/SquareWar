@@ -1,0 +1,75 @@
+//
+//  ScreenshotTests.swift
+//  Square War
+//
+//  Created by David Arsénio Martins.
+//
+
+import Testing
+import Foundation
+import Metal
+import ImageIO
+import UniformTypeIdentifiers
+import simd
+@testable import SquareWar
+
+/// Renders each map offscreen during a bot match, checks the image is not blank and times the frames.
+/// Set TEST_RUNNER_SQWAR_SHOTS to a folder to keep the PNGs.
+@MainActor
+struct ScreenshotTests {
+    static let folder = ProcessInfo.processInfo.environment["SQWAR_SHOTS"]
+
+    @Test(arguments: [MapID.sandstoneCitadel, .frostbyteStation, .harbor17, .blocktownOffice, .jungleRuins, .pixelArena])
+    func rendersMap(_ map: MapID) async throws {
+        guard let device = MTLCreateSystemDefaultDevice(), let renderer = Renderer(device: device) else { return }
+        let mode: GameMode = map == .blocktownOffice ? .hostageRescue : (map == .pixelArena ? .teamDeathmatch : .bombDefusal)
+        let session = GameSession(config: GameConfig(mode: mode, map: map, team: .attackers, botsPerTeam: 5, difficulty: .normal),
+                                  world: MapLibrary.make(map))
+        session.worldDidLoad()
+        // Let the round start and the bots spread out.
+        for _ in 0..<Int(GameConstants.tickRate * 22) { session.tick(GameSession.tick) }
+        // Look towards the nearest group of teammates or enemies, from a little behind.
+        if let target = session.bots.filter(\.alive).min(by: { simd_distance($0.body.position, session.body.position) < simd_distance($1.body.position, session.body.position) }) {
+            let d = target.body.position - session.body.position
+            session.yaw = atan2(d.x, -d.z)
+            session.pitch = -0.05
+        }
+        let (image, gpu) = await renderer.renderOffscreen(session, width: 1600, height: 900, warmup: 30)
+        let cg = try #require(image)
+        #expect(cg.width == 1600)
+        // Not a blank frame: the centre rows hold many different colours.
+        let data = try #require(cg.dataProvider?.data as Data?)
+        var colours = Set<UInt32>()
+        for y in stride(from: 100, to: 800, by: 25) {
+            for x in stride(from: 0, to: 1600, by: 40) {
+                let i = y * cg.bytesPerRow + x * 4
+                colours.insert(UInt32(data[i]) >> 3 | (UInt32(data[i + 1]) >> 3) << 5 | (UInt32(data[i + 2]) >> 3) << 10)
+            }
+        }
+        #expect(colours.count > 40, "frame looks blank: \(colours.count) colours")
+        print("[frame] \(map.rawValue): GPU \(String(format: "%.2f", gpu)) ms at 1600×900 with 4× MSAA")
+        if let folder = Self.folder {
+            let url = URL(fileURLWithPath: folder).appendingPathComponent("\(map.rawValue).png")
+            if let dest = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil) {
+                CGImageDestinationAddImage(dest, cg, nil)
+                CGImageDestinationFinalize(dest)
+            }
+        }
+        session.shutdown()
+    }
+
+    /// Times the simulation and frame building on the CPU for a full 5 against 5 match.
+    @Test func simulationBudget() {
+        let session = GameSession(config: GameConfig(mode: .bombDefusal, map: .sandstoneCitadel, team: .attackers, botsPerTeam: 5, difficulty: .hard),
+                                  world: MapLibrary.make(.sandstoneCitadel))
+        session.worldDidLoad()
+        for _ in 0..<Int(GameConstants.tickRate * 20) { session.tick(GameSession.tick) }
+        let start = DispatchTime.now().uptimeNanoseconds
+        let frames = 600
+        for _ in 0..<frames { _ = session.frame(dt: 1 / 60, aspect: 16 / 9) }
+        let ms = Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6 / Double(frames)
+        print("[frame] CPU \(String(format: "%.2f", ms)) ms per 60 Hz frame (simulation and scene)")
+        #expect(ms < 8, "CPU frame cost \(ms) ms")
+        session.shutdown()
+    }
+}
