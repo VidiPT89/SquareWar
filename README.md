@@ -51,7 +51,7 @@ Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins 
 
 - ✅ Classic economy: kill rewards per weapon class, round win rewards, a growing loss bonus and objective bonuses
 - ✅ 50 levels of experience with unlocks: 8 generated weapon finishes (desert and forest camo, ice, lava, cobalt, neon, gold), 6 team uniforms, crosshair colours and 8 sprays
-- ✅ 16 achievements, daily and weekly challenges, stars per map, and statistics by mode and map (K/D, accuracy, headshots, favourite weapon, win rate)
+- ✅ 16 achievements and 3 leaderboards in **Game Center** (see [docs/GameCenter.md](docs/GameCenter.md)), daily and weekly challenges, stars per map, and statistics by mode and map (K/D, accuracy, headshots, favourite weapon, win rate)
 
 ### Engine and presentation
 
@@ -80,6 +80,7 @@ Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins 
 | **AVAudioEngine** | Spatial audio and synthesised sound |
 | **GameController / CoreMotion** | Keyboard, gamepad and gyroscope input |
 | **MultipeerConnectivity** | Local network matches |
+| **GameKit** | Game Center achievements and leaderboards |
 | **Swift Testing** | Unit, simulation and render tests |
 | **XcodeGen** | Project generation |
 
@@ -148,7 +149,7 @@ The screenshots above are rendered by these tests. On an Apple Silicon Mac a 160
 - ✅ **Seis mapas**: Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins e Pixel Arena, com escadas, vidro e madeira que partem e zonas com nome no radar
 - ✅ **Bots que jogam em equipa**: quatro níveis, veem e ouvem como um jogador, compram conforme o dinheiro da equipa, atiram granadas, respondem às ordens de rádio e recuam para salvar a arma quando a ronda está perdida
 - ✅ **Economia clássica**: recompensas por abate e por ronda, bónus de derrotas seguidas e bónus de objetivo
-- ✅ **Progressão**: 50 níveis com acabamentos de armas gerados (camuflado, gelo, lava, ouro…), fardas de equipa, cores da mira e sprays para desbloquear, 16 conquistas, desafios diários e semanais, estrelas por mapa e estatísticas por modo e por mapa
+- ✅ **Progressão**: 50 níveis com acabamentos de armas gerados (camuflado, gelo, lava, ouro…), fardas de equipa, cores da mira e sprays para desbloquear, 16 conquistas e 3 tabelas de classificação no Game Center, desafios diários e semanais, estrelas por mapa e estatísticas por modo e por mapa
 - ✅ **Rede local**: cria ou entra numa partida na mesma rede Wi-Fi, até 10 jogadores, com bots nos lugares vazios
 - ✅ **Motor Metal próprio**: chunks de 16³ gerados em paralelo, oclusão ambiente, luz do céu e de candeeiros, MSAA 4x
 - ✅ **Som espacial** sintetizado em código, sem ficheiros de áudio
