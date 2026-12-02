@@ -7,6 +7,13 @@
 		<string>en</string>
 		<string>pt-PT</string>
 	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Square War finds and joins matches with other players on the same network.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_sqwar-lan._tcp</string>
+		<string>_sqwar-lan._udp</string>
+	</array>
 	<key>GCSupportedGameControllers</key>
 	<array>
 		<dict>

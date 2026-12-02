@@ -8,7 +8,7 @@
 import SwiftUI
 
 enum MenuPanel: String, Identifiable {
-    case play, stats, settings, about
+    case play, training, profile, network, stats, settings, about
     var id: String { rawValue }
 }
 
@@ -32,8 +32,13 @@ struct MainMenuView: View {
                     .animation(.easeIn(duration: 1.2), value: worldReady)
                 scrim
                 HStack(alignment: .center, spacing: 28) {
-                    menuColumn(compact: compact)
-                        .frame(width: compact ? 260 : 320)
+                    ScrollView(.vertical) {
+                        menuColumn(compact: compact)
+                            .frame(minHeight: proxy.size.height - (compact ? 24 : 80))
+                    }
+                    .scrollIndicators(.hidden)
+                    .scrollBounceBehavior(.basedOnSize)
+                    .frame(width: compact ? 260 : 320)
                     Spacer(minLength: 0)
                     if let panel {
                         panelView(panel)
@@ -117,7 +122,10 @@ struct MainMenuView: View {
     private var entries: [Entry] {
         var list: [Entry] = [
             Entry(title: "menu.play", symbol: "play.fill", panel: .play) { toggle(.play) },
+            Entry(title: "menu.training", symbol: "graduationcap.fill", panel: .training) { toggle(.training) },
             Entry(title: "menu.aimLab", symbol: "target", panel: nil) { router.start(GameConfig(mode: .aimLab, map: .aimRange)) },
+            Entry(title: "menu.network", symbol: "wifi", panel: .network) { toggle(.network) },
+            Entry(title: "menu.profile", symbol: "person.crop.square.fill", panel: .profile) { toggle(.profile) },
             Entry(title: "menu.stats", symbol: "chart.bar.fill", panel: .stats) { toggle(.stats) },
             Entry(title: "menu.settings", symbol: "gearshape.fill", panel: .settings) { toggle(.settings) },
             Entry(title: "menu.about", symbol: "info.circle.fill", panel: .about) { toggle(.about) }
@@ -153,6 +161,9 @@ struct MainMenuView: View {
             .padding(.bottom, 14)
             switch panel {
             case .play: PlayMenuView()
+            case .training: TrainingView()
+            case .profile: ProfileView()
+            case .network: NetworkLobbyView()
             case .stats: StatsView()
             case .settings: SettingsView()
             case .about: AboutView()
@@ -164,6 +175,9 @@ struct MainMenuView: View {
     private func panelTitle(_ panel: MenuPanel) -> LocalizedStringKey {
         switch panel {
         case .play: "menu.play"
+        case .training: "menu.training"
+        case .profile: "menu.profile"
+        case .network: "menu.network"
         case .stats: "menu.stats"
         case .settings: "menu.settings"
         case .about: "menu.about"
