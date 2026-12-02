@@ -1,0 +1,260 @@
+//
+//  Renderer.swift
+//  Square War
+//
+//  Created by David Arsénio Martins.
+//
+
+import MetalKit
+import QuartzCore
+
+/// Draws the sky, the voxel world, entities, translucent effects and the weapon in hand.
+final class Renderer: NSObject, MTKViewDelegate {
+    static let sampleCount = 4
+
+    let device: MTLDevice
+    private let queue: MTLCommandQueue
+    private var skyPipeline: MTLRenderPipelineState?
+    private var worldPipeline: MTLRenderPipelineState?
+    private var worldTranslucentPipeline: MTLRenderPipelineState?
+    private var cubePipeline: MTLRenderPipelineState?
+    private var cubeTranslucentPipeline: MTLRenderPipelineState?
+    private var depthWrite: MTLDepthStencilState?
+    private var depthRead: MTLDepthStencilState?
+    private var depthAlways: MTLDepthStencilState?
+    private var atlas: MTLTexture?
+    private var sampler: MTLSamplerState?
+    private var worldData: [ObjectIdentifier: WorldRenderData] = [:]
+    private var lastTime = CACurrentMediaTime()
+    weak var driver: FrameDriver?
+    /// Called with the measured frame rate about twice a second.
+    var onFPS: ((Int) -> Void)?
+    private var fpsFrames = 0
+    private var fpsTime: CFTimeInterval = 0
+
+    init?(device: MTLDevice?) {
+        guard let device, let queue = device.makeCommandQueue() else { return nil }
+        self.device = device
+        self.queue = queue
+        super.init()
+        buildPipelines()
+        atlas = TextureAtlas.make(device: device, queue: queue)
+        sampler = TextureAtlas.makeSampler(device: device)
+    }
+
+    static let colorFormat: MTLPixelFormat = .bgra8Unorm_srgb
+    static let depthFormat: MTLPixelFormat = .depth32Float
+
+    private func buildPipelines() {
+        guard let library = device.makeDefaultLibrary() else { return }
+        func pipeline(_ vertex: String, _ fragment: String, blended: Bool) -> MTLRenderPipelineState? {
+            let d = MTLRenderPipelineDescriptor()
+            d.vertexFunction = library.makeFunction(name: vertex)
+            d.fragmentFunction = library.makeFunction(name: fragment)
+            d.colorAttachments[0].pixelFormat = Self.colorFormat
+            d.depthAttachmentPixelFormat = Self.depthFormat
+            d.rasterSampleCount = Self.sampleCount
+            if blended {
+                let c = d.colorAttachments[0]
+                c?.isBlendingEnabled = true
+                c?.rgbBlendOperation = .add
+                c?.alphaBlendOperation = .add
+                c?.sourceRGBBlendFactor = .sourceAlpha
+                c?.destinationRGBBlendFactor = .oneMinusSourceAlpha
+                c?.sourceAlphaBlendFactor = .one
+                c?.destinationAlphaBlendFactor = .oneMinusSourceAlpha
+            }
+            return try? device.makeRenderPipelineState(descriptor: d)
+        }
+        skyPipeline = pipeline("sky_vertex", "sky_fragment", blended: false)
+        worldPipeline = pipeline("world_vertex", "world_fragment", blended: false)
+        worldTranslucentPipeline = pipeline("world_vertex", "world_fragment", blended: true)
+        cubePipeline = pipeline("cube_vertex", "cube_fragment", blended: false)
+        cubeTranslucentPipeline = pipeline("cube_vertex", "cube_fragment", blended: true)
+
+        let write = MTLDepthStencilDescriptor()
+        write.depthCompareFunction = .less
+        write.isDepthWriteEnabled = true
+        depthWrite = device.makeDepthStencilState(descriptor: write)
+        let read = MTLDepthStencilDescriptor()
+        read.depthCompareFunction = .less
+        read.isDepthWriteEnabled = false
+        depthRead = device.makeDepthStencilState(descriptor: read)
+        let always = MTLDepthStencilDescriptor()
+        always.depthCompareFunction = .always
+        always.isDepthWriteEnabled = false
+        depthAlways = device.makeDepthStencilState(descriptor: always)
+    }
+
+    /// GPU data for a world, created and meshed on first use.
+    func renderData(for world: World) -> WorldRenderData {
+        let key = ObjectIdentifier(world)
+        if let existing = worldData[key] { return existing }
+        let data = WorldRenderData(device: device, world: world)
+        worldData = [key: data]
+        Task { await data.buildAll() }
+        return data
+    }
+
+    func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
+
+    func draw(in view: MTKView) {
+        let now = CACurrentMediaTime()
+        let dt = Float(min(0.1, now - lastTime))
+        lastTime = now
+        countFPS(now)
+        let size = view.drawableSize
+        guard size.width > 0, size.height > 0, let driver else { return }
+        let aspect = Float(size.width / size.height)
+        let frame = driver.frame(dt: dt, aspect: aspect)
+
+        guard let pass = view.currentRenderPassDescriptor,
+              let drawable = view.currentDrawable,
+              let buffer = queue.makeCommandBuffer(),
+              let encoder = buffer.makeRenderCommandEncoder(descriptor: pass) else { return }
+
+        let world = frame.world
+        let sky = world?.sky ?? SkyStyle(zenith: Vec3(0.2, 0.3, 0.5), horizon: Vec3(0.7, 0.7, 0.7), sunColor: Vec3(1, 1, 1),
+                                         sunDirection: Vec3(0, 1, 0), ambient: 0.5, cloudiness: 0)
+        let projection = Mat4.perspective(fovY: frame.camera.fovY, aspect: aspect, near: 0.05, far: 900)
+        let viewProj = projection * frame.camera.viewMatrix
+        var uniforms = Uniforms()
+        uniforms.viewProj = viewProj
+        uniforms.invViewProj = viewProj.inverse
+        uniforms.camPos = Vec4(frame.camera.position, frame.time)
+        let horizon = ColorSpace.linear(sky.horizon)
+        let zenith = ColorSpace.linear(sky.zenith)
+        uniforms.horizon = Vec4(horizon, frame.viewDistance * 0.45)
+        uniforms.zenith = Vec4(zenith, frame.viewDistance)
+        uniforms.sunDir = Vec4(simd_normalize(sky.sunDirection), frame.aoStrength)
+        uniforms.sunColor = Vec4(ColorSpace.linear(sky.sunColor), sky.ambient)
+        uniforms.params = Vec4(sky.cloudiness, frame.exposure, frame.nightVision, frame.directional)
+
+        encoder.setFrontFacing(.counterClockwise)
+        encoder.setCullMode(.back)
+        let fullDepth = MTLViewport(originX: 0, originY: 0, width: Double(size.width), height: Double(size.height), znear: 0.02, zfar: 1)
+        encoder.setViewport(fullDepth)
+
+        // Sky
+        if let skyPipeline {
+            encoder.setRenderPipelineState(skyPipeline)
+            encoder.setDepthStencilState(depthAlways)
+            encoder.setFragmentBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 1)
+            encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+        }
+
+        encoder.setFragmentTexture(atlas, index: 0)
+        encoder.setFragmentSamplerState(sampler, index: 0)
+        encoder.setVertexBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 1)
+        encoder.setFragmentBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 1)
+
+        // World, opaque
+        var visible: [(ChunkGPU, Float)] = []
+        if let world {
+            let data = renderData(for: world)
+            data.refreshDirty()
+            if data.isReady { driver.worldDidLoad() }
+            let planes = Self.frustumPlanes(viewProj)
+            let cam = frame.camera.position
+            let maxDistance = frame.viewDistance + 24
+            for chunk in data.chunks.values {
+                let center = (chunk.minCorner + chunk.maxCorner) * 0.5
+                let dist = simd_distance(center, cam)
+                if dist > maxDistance { continue }
+                if !Self.boxVisible(chunk.minCorner, chunk.maxCorner, planes) { continue }
+                visible.append((chunk, dist))
+            }
+            if let worldPipeline {
+                encoder.setRenderPipelineState(worldPipeline)
+                encoder.setDepthStencilState(depthWrite)
+                for (chunk, _) in visible where chunk.opaqueCount > 0 {
+                    guard let vb = chunk.opaqueVertices, let ib = chunk.opaqueIndices else { continue }
+                    encoder.setVertexBuffer(vb, offset: 0, index: 0)
+                    encoder.drawIndexedPrimitives(type: .triangle, indexCount: chunk.opaqueCount, indexType: .uint32, indexBuffer: ib, indexBufferOffset: 0)
+                }
+            }
+        }
+
+        // Entities, particles, decals
+        drawCubes(frame.opaque, encoder: encoder, pipeline: cubePipeline, depth: depthWrite)
+
+        // Glass, far to near
+        if let worldTranslucentPipeline {
+            encoder.setRenderPipelineState(worldTranslucentPipeline)
+            encoder.setDepthStencilState(depthRead)
+            encoder.setCullMode(.none)
+            for (chunk, _) in visible.sorted(by: { $0.1 > $1.1 }) where chunk.translucentCount > 0 {
+                guard let vb = chunk.translucentVertices, let ib = chunk.translucentIndices else { continue }
+                encoder.setVertexBuffer(vb, offset: 0, index: 0)
+                encoder.drawIndexedPrimitives(type: .triangle, indexCount: chunk.translucentCount, indexType: .uint32, indexBuffer: ib, indexBufferOffset: 0)
+            }
+            encoder.setCullMode(.back)
+        }
+
+        // Smoke, tracers, flashes
+        drawCubes(frame.translucent, encoder: encoder, pipeline: cubeTranslucentPipeline, depth: depthRead)
+
+        // Weapon in hand: its own projection, drawn in front of everything.
+        if !frame.viewModel.isEmpty {
+            var vm = uniforms
+            let vmProjection = Mat4.perspective(fovY: frame.viewModelFOV, aspect: aspect, near: 0.01, far: 10)
+            vm.viewProj = vmProjection
+            vm.camPos = Vec4(0, 0, 0, frame.time)
+            encoder.setViewport(MTLViewport(originX: 0, originY: 0, width: Double(size.width), height: Double(size.height), znear: 0, zfar: 0.02))
+            encoder.setVertexBytes(&vm, length: MemoryLayout<Uniforms>.stride, index: 1)
+            encoder.setFragmentBytes(&vm, length: MemoryLayout<Uniforms>.stride, index: 1)
+            let solid = frame.viewModel.filter { $0.color.w >= 0.99 }
+            let glow = frame.viewModel.filter { $0.color.w < 0.99 }
+            drawCubes(solid, encoder: encoder, pipeline: cubePipeline, depth: depthWrite)
+            drawCubes(glow, encoder: encoder, pipeline: cubeTranslucentPipeline, depth: depthRead)
+        }
+
+        encoder.endEncoding()
+        buffer.present(drawable)
+        buffer.commit()
+    }
+
+    private func drawCubes(_ cubes: [CubeInstance], encoder: MTLRenderCommandEncoder, pipeline: MTLRenderPipelineState?, depth: MTLDepthStencilState?) {
+        guard !cubes.isEmpty, let pipeline else { return }
+        encoder.setRenderPipelineState(pipeline)
+        encoder.setDepthStencilState(depth)
+        let length = cubes.count * MemoryLayout<CubeInstance>.stride
+        if length <= 4096 {
+            cubes.withUnsafeBytes { raw in
+                if let base = raw.baseAddress { encoder.setVertexBytes(base, length: length, index: 0) }
+            }
+        } else {
+            guard let buffer = device.makeBuffer(bytes: cubes, length: length, options: .storageModeShared) else { return }
+            encoder.setVertexBuffer(buffer, offset: 0, index: 0)
+        }
+        encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 36, instanceCount: cubes.count)
+    }
+
+    private func countFPS(_ now: CFTimeInterval) {
+        fpsFrames += 1
+        if fpsTime == 0 { fpsTime = now }
+        if now - fpsTime >= 0.5 {
+            onFPS?(Int((Double(fpsFrames) / (now - fpsTime)).rounded()))
+            fpsFrames = 0
+            fpsTime = now
+        }
+    }
+
+    // MARK: - Frustum culling
+
+    static func frustumPlanes(_ m: Mat4) -> [Vec4] {
+        let r0 = Vec4(m.columns.0.x, m.columns.1.x, m.columns.2.x, m.columns.3.x)
+        let r1 = Vec4(m.columns.0.y, m.columns.1.y, m.columns.2.y, m.columns.3.y)
+        let r2 = Vec4(m.columns.0.z, m.columns.1.z, m.columns.2.z, m.columns.3.z)
+        let r3 = Vec4(m.columns.0.w, m.columns.1.w, m.columns.2.w, m.columns.3.w)
+        return [r3 + r0, r3 - r0, r3 + r1, r3 - r1, r2, r3 - r2]
+    }
+
+    static func boxVisible(_ lo: Vec3, _ hi: Vec3, _ planes: [Vec4]) -> Bool {
+        for p in planes {
+            let v = Vec3(p.x >= 0 ? hi.x : lo.x, p.y >= 0 ? hi.y : lo.y, p.z >= 0 ? hi.z : lo.z)
+            if p.x * v.x + p.y * v.y + p.z * v.z + p.w < 0 { return false }
+        }
+        return true
+    }
+}
