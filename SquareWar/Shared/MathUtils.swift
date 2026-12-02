@@ -111,6 +111,8 @@ nonisolated struct SeededRandom: RandomNumberGenerator {
     mutating func unit() -> Float { Float(next() % 1_000_000) / 1_000_000 }
 
     mutating func range(_ lo: Float, _ hi: Float) -> Float { lo + (hi - lo) * unit() }
+    /// Random integer in 0..<n (0 when n is 0).
+    mutating func int(_ n: Int) -> Int { n > 0 ? Int(next() % UInt64(n)) : 0 }
 }
 
 nonisolated enum Hash {

@@ -18,6 +18,7 @@ struct GrenadeProjectile {
     var restTime: Float = 0
     var spin = Vec3.zero
     var rotation = Vec3.zero
+    var owner: Combatant = .player
 
     static let radius: Float = 0.08
 
@@ -62,6 +63,7 @@ struct GrenadeProjectile {
 struct SmokeCloud {
     var cells: [Vec3]
     var age: Float = 0
+    var origin = Vec3.zero
     let lifetime: Float = 18
 
     var alive: Bool { age < lifetime }
@@ -93,7 +95,7 @@ struct SmokeCloud {
                 queue.append(n)
             }
         }
-        return SmokeCloud(cells: cells)
+        return SmokeCloud(cells: cells, origin: center)
     }
 
     /// True if the segment passes through the smoke (used for flashes and aim assist).

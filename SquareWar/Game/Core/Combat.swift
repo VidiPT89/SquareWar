@@ -16,10 +16,13 @@ extension GameSession {
 
     func handleInventoryActions() {
         let pressed = pendingPressed
-        if pressed.contains(.slot1) { select(slot: 1) }
-        if pressed.contains(.slot2) { select(slot: 2) }
-        if pressed.contains(.slot3) { select(slot: 3) }
-        if pressed.contains(.slot4) { cycleGrenade() }
+        if radioMenu == nil {
+            if pressed.contains(.slot1) { select(slot: 1) }
+            if pressed.contains(.slot2) { select(slot: 2) }
+            if pressed.contains(.slot3) { select(slot: 3) }
+            if pressed.contains(.slot4) { cycleGrenade() }
+            if pressed.contains(.slot5) { select(slot: 5) }
+        }
         if pressed.contains(.lastWeapon) { select(slot: lastSlot) }
         if pressed.contains(.nextWeapon) { cycle(1) }
         if pressed.contains(.previousWeapon) { cycle(-1) }
@@ -36,11 +39,13 @@ extension GameSession {
     private var availableSlots: [Int] {
         var list = [1, 2, 3].filter { slots[$0] != nil }
         if grenades.values.contains(where: { $0 > 0 }) { list.append(4) }
+        if hasBomb { list.append(5) }
         return list.sorted()
     }
 
     func select(slot: Int) {
         guard slot != currentSlot || slot == 4 else { return }
+        if slot == 5 && !hasBomb { return }
         if slot == 4 {
             guard grenades.values.contains(where: { $0 > 0 }) else { return }
             if (grenades[currentGrenade] ?? 0) == 0, let first = [WeaponID.heGrenade, .flashbang, .smokeGrenade].first(where: { (grenades[$0] ?? 0) > 0 }) {
@@ -120,6 +125,7 @@ extension GameSession {
             handleGrenade(pressed: pressed)
             return
         }
+        if spec.category == .objective { return }
         if spec.category == .knife {
             if fireHeld && fireCooldown <= 0 && drawTimer <= 0 { knifeAttack(heavy: false) }
             if pressed.contains(.aim) && fireCooldown <= 0 && drawTimer <= 0 { knifeAttack(heavy: true) }
@@ -187,9 +193,16 @@ extension GameSession {
             let angle = rng.unit() * 2 * .pi
             let radius = rng.unit().squareRoot() * inaccuracy
             let dir = MathX.forward(yaw: yaw + recoil.x + cos(angle) * radius, pitch: pitch + recoil.y + sin(angle) * radius)
-            if fireBullet(origin: eye, direction: dir, spec: spec, tracer: spec.pellets == 1 || rng.unit() < 0.3) { hitSomething = true }
+            let right = MathX.right(yaw: yaw)
+            let muzzle = eye + dir * 0.6 + right * 0.12 - Vec3(0, 0.1, 0)
+            if fireBullet(origin: eye, direction: dir, spec: spec, tracer: spec.pellets == 1 || rng.unit() < 0.3, shooter: .player, muzzle: muzzle) { hitSomething = true }
         }
         let silenced = item.silenced || spec.sound == .silenced
+        hostShots &+= 1
+        noise(at: eye, radius: silenced ? 10 : 48, from: .player)
+        burstShots += 1
+        if hitSomething { burstHits += 1 }
+        emit(.shot(hit: hitSomething))
         audio.play(silenced ? .silenced : spec.sound, volume: 0.9)
         muzzleFlash = silenced ? 0.3 : 1
         viewKick = min(1.4, viewKick + (spec.category == .sniper || spec.category == .shotgun ? 1.2 : 0.55))
@@ -218,19 +231,40 @@ extension GameSession {
     private enum EntityHit {
         case dummy(Int, HitZone)
         case target(Int)
+        case bot(Int, HitZone)
+        case player(HitZone)
+        case hostage(Int)
     }
 
     /// Hitscan bullet: hits dummies and targets, goes through thin wood and glass, breaks what can break.
     /// Returns true if it hit a body or target.
     @discardableResult
-    func fireBullet(origin: Vec3, direction: Vec3, spec: WeaponSpec, tracer: Bool) -> Bool {
+    func fireBullet(origin: Vec3, direction: Vec3, spec: WeaponSpec, tracer: Bool, shooter: Combatant = .player, muzzle: Vec3? = nil) -> Bool {
         let maxDistance: Float = 180
         var entityHits: [(Float, EntityHit)] = []
-        for (i, d) in dummies.enumerated() {
-            if let hit = d.intersect(origin: origin, direction: direction) { entityHits.append((hit.distance, .dummy(i, hit.zone))) }
+        let shooterTeam = team(of: shooter)
+        if shooter == .player {
+            for (i, d) in dummies.enumerated() {
+                if let hit = d.intersect(origin: origin, direction: direction) { entityHits.append((hit.distance, .dummy(i, hit.zone))) }
+            }
+            for (i, t) in targets.enumerated() where t.alive {
+                if let d = t.intersect(origin: origin, direction: direction) { entityHits.append((d, .target(i))) }
+            }
         }
-        for (i, t) in targets.enumerated() where t.alive {
-            if let d = t.intersect(origin: origin, direction: direction) { entityHits.append((d, .target(i))) }
+        for (i, b) in bots.enumerated() where !isNetClient && b.alive && shooter != .bot(i) && (b.team != shooterTeam || !hasMatch) {
+            if let hit = SoldierShape.intersect(position: b.body.position, yaw: b.yaw, crouch: b.body.crouchBlend, origin: origin, direction: direction) {
+                entityHits.append((hit.distance, .bot(i, hit.zone)))
+            }
+        }
+        if !isNetClient && shooter != .player && !dead && shooterTeam != playerTeam {
+            if let hit = SoldierShape.intersect(position: body.position, yaw: yaw, crouch: body.crouchBlend, origin: origin, direction: direction) {
+                entityHits.append((hit.distance, .player(hit.zone)))
+            }
+        }
+        for (i, h) in hostages.enumerated() where !isNetClient && h.alive && !h.rescued {
+            if let hit = SoldierShape.intersect(position: h.body.position, yaw: h.yaw, crouch: h.leader == nil ? 1 : 0, origin: origin, direction: direction) {
+                entityHits.append((hit.distance, .hostage(i)))
+            }
         }
         entityHits.sort { $0.0 < $1.0 }
         var damage = spec.damage
@@ -252,6 +286,12 @@ extension GameSession {
                     damageDummy(i, zone: zone, amount: ranged, spec: spec, direction: direction, point: point, wallbang: wallbang)
                 case .target(let i):
                     hitTarget(i, at: point)
+                case .bot(let i, let zone):
+                    damageBot(i, zone: zone, amount: ranged, weapon: spec.id, attacker: shooter, direction: direction, point: point, wallbang: wallbang)
+                case .player(let zone):
+                    playerHit(zone: zone, amount: ranged, spec: spec, attacker: shooter, direction: direction, wallbang: wallbang)
+                case .hostage(let i):
+                    damageHostage(i, amount: ranged, attacker: shooter, point: point, direction: direction)
                 }
                 hitEntity = true
                 endPoint = point
@@ -272,7 +312,7 @@ extension GameSession {
             let normal = Vec3(Float(hit.normal.x), Float(hit.normal.y), Float(hit.normal.z))
             effects.impact(at: hit.point, normal: normal, color: info.particleColor, material: info.material)
             let sound: SoundID = info.material == .metal ? .impactMetal : (info.material == .wood ? .impactWood : .impactStone)
-            audio.play(sound, at: hit.point, volume: 0.6)
+            if shooter == .player || simd_distance(hit.point, body.position) < 25 { audio.play(sound, at: hit.point, volume: 0.6) }
             if info.material != .glass && info.material != .foliage && hit.normal != SIMD3<Int>(0, 0, 0) {
                 effects.addDecal(Decal(position: hit.point, normal: hit.normal, block: hit.block, size: spec.category == .shotgun ? 0.07 : 0.1,
                                        color: info.particleColor * 0.25))
@@ -294,9 +334,8 @@ extension GameSession {
         })
         if !stopped { _ = processEntities(before: maxDistance) }
         if tracer {
-            let right = MathX.right(yaw: yaw)
-            let muzzle = origin + direction * 0.6 + right * 0.12 - Vec3(0, 0.1, 0)
-            if simd_distance(muzzle, endPoint) > 2 { effects.addTracer(from: muzzle, to: endPoint) }
+            let start = muzzle ?? origin + direction * 0.6
+            if simd_distance(start, endPoint) > 2 { effects.addTracer(from: start, to: endPoint) }
         }
         return hitEntity
     }
@@ -364,7 +403,21 @@ extension GameSession {
             }
         }
         let wall = VoxelRaycast.first(origin: eye, direction: dir, maxDistance: range) { x, y, z in world.isSolid(x, y, z) }
-        if let best, best.2 < (wall?.distance ?? .greatestFiniteMagnitude) {
+        var bestBot: (Int, HitZone, Float)?
+        for (i, b) in bots.enumerated() where b.alive && b.team != playerTeam {
+            if let hit = SoldierShape.intersect(position: b.body.position, yaw: b.yaw, crouch: b.body.crouchBlend, origin: eye, direction: dir),
+               hit.distance < range, hit.distance < (bestBot?.2 ?? .greatestFiniteMagnitude) {
+                bestBot = (i, hit.zone, hit.distance)
+            }
+        }
+        if let bb = bestBot, bb.2 < (wall?.distance ?? .greatestFiniteMagnitude), bb.2 < (best?.2 ?? .greatestFiniteMagnitude) {
+            // A heavy stab in the back kills.
+            let behind = simd_dot(MathX.forward(yaw: bots[bb.0].yaw, pitch: 0), MathX.forward(yaw: yaw, pitch: 0)) > 0.5
+            let damage: Float = heavy ? (behind ? 180 : 65) : (behind ? 90 : 40)
+            damageBot(bb.0, zone: bb.1 == .head ? .head : .chest, amount: damage / (bb.1 == .head ? 4 : 1), weapon: .knife, attacker: .player,
+                      direction: dir, point: eye + dir * bb.2, wallbang: false)
+            audio.play(.knifeHit, volume: 0.8)
+        } else if let best, best.2 < (wall?.distance ?? .greatestFiniteMagnitude) {
             let damage: Float = heavy ? 65 : 40
             damageDummy(best.0, zone: best.1 == .head ? .head : .chest, amount: damage / (best.1 == .head ? 4 : 1), spec: spec,
                         direction: dir, point: eye + dir * best.2, wallbang: false)
@@ -386,7 +439,13 @@ extension GameSession {
     func buy(_ id: WeaponID) -> Bool {
         let spec = id.spec
         let free = hud.infiniteMoney
-        guard free || money >= spec.price else { audio.play(.deny); return false }
+        guard canBuyNow, free || money >= spec.price else { audio.play(.deny); return false }
+        if isNetClient {
+            NetworkService.shared.send(.buyWeapon(id.rawValue), reliable: true)
+            audio.play(.buy)
+            return true
+        }
+        guard spec.team == .both || mode == .freeTraining || (spec.team == .terrorist) == (playerTeam == .terrorist) else { audio.play(.deny); return false }
         if spec.category == .grenade {
             let cap = id == .flashbang ? 2 : 1
             guard (grenades[id] ?? 0) < cap else { audio.play(.deny); return false }
@@ -407,13 +466,20 @@ extension GameSession {
         }
         if !free { money -= spec.price }
         audio.play(.buy)
+        emit(.bought(id))
         return true
     }
 
     @discardableResult
     func buy(_ item: Equipment) -> Bool {
         let free = hud.infiniteMoney
-        guard free || money >= item.price else { audio.play(.deny); return false }
+        guard canBuyNow, free || money >= item.price else { audio.play(.deny); return false }
+        if isNetClient {
+            NetworkService.shared.send(.buyEquipment(item.rawValue), reliable: true)
+            audio.play(.buy)
+            return true
+        }
+        if item == .defuseKit && playerTeam == .terrorist && mode != .freeTraining { audio.play(.deny); return false }
         switch item {
         case .kevlar:
             guard armor < 100 else { audio.play(.deny); return false }
@@ -431,6 +497,7 @@ extension GameSession {
         }
         if !free { money -= item.price }
         audio.play(.buy)
+        emit(.boughtEquipment(item))
         return true
     }
 

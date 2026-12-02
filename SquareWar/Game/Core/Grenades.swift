@@ -41,6 +41,7 @@ extension GameSession {
         grenades[kind, default: 1] -= 1
         audio.play(.knifeSwing, volume: 0.4)
         stats.update { $0.grenadesThrown += 1 }
+        emit(.grenadeThrown(kind))
         if (grenades[kind] ?? 0) <= 0 {
             grenades[kind] = nil
             if let next = [WeaponID.heGrenade, .flashbang, .smokeGrenade].first(where: { (grenades[$0] ?? 0) > 0 }) {
@@ -93,13 +94,14 @@ extension GameSession {
 
     private func detonateGrenade(_ g: GrenadeProjectile) {
         switch g.kind {
-        case .heGrenade: explode(at: g.position)
-        case .flashbang: flashbang(at: g.position)
+        case .heGrenade: explode(at: g.position, owner: g.owner)
+        case .flashbang: flashbang(at: g.position, owner: g.owner)
         default: smoke(at: g.position)
         }
     }
 
-    private func explode(at p: Vec3) {
+    private func explode(at p: Vec3, owner: Combatant) {
+        netEvent(.explosion(x: p.x, y: p.y, z: p.z))
         audio.play(.explosion, at: p, volume: 1)
         effects.explosion(at: p)
         let eye = body.eyePosition
@@ -114,9 +116,22 @@ extension GameSession {
                 armor = max(0, armor - absorbed * 0.5)
                 damage -= absorbed
             }
-            damagePlayer(damage, from: p)
+            if owner == .player || team(of: owner) != playerTeam || !hasMatch {
+                damagePlayer(damage, from: p, attacker: owner == .player ? nil : owner, weapon: .heGrenade)
+            }
         }
         let spec = WeaponID.heGrenade.spec
+        let ownerTeam = team(of: owner)
+        for (i, b) in bots.enumerated() where b.alive && (b.team != ownerTeam || owner == .bot(i)) {
+            let center = b.body.position + Vec3(0, 1, 0)
+            let dist = simd_distance(center, p)
+            guard dist < radius, world.lineOfSight(from: damageSource, to: center) else { continue }
+            let damage = 98 * pow(1 - dist / radius, 1.3)
+            damageBot(i, zone: .chest, amount: damage, weapon: .heGrenade, attacker: owner == .bot(i) ? nil : owner,
+                      direction: simd_normalize(center - p), point: center, wallbang: false, explosive: true)
+            if owner == .player { emit(.grenadeHit(.heGrenade)) }
+        }
+        noise(at: p, radius: 40, from: owner)
         for (i, d) in dummies.enumerated() where d.alive {
             let center = d.position + Vec3(0, 1, 0)
             let dist = simd_distance(center, p)
@@ -140,9 +155,20 @@ extension GameSession {
         }
     }
 
-    private func flashbang(at p: Vec3) {
+    private func flashbang(at p: Vec3, owner: Combatant) {
         audio.play(.flashPop, at: p, volume: 1)
         effects.flash(at: p)
+        let ownerTeam = team(of: owner)
+        for i in bots.indices where bots[i].alive {
+            let eye = bots[i].eye
+            let distance = simd_distance(p, eye)
+            guard distance < 30, world.lineOfSight(from: p, to: eye), !smokes.contains(where: { $0.blocks(from: p, to: eye) }) else { continue }
+            let facing = simd_dot(bots[i].forward, simd_normalize(p - eye))
+            let strength = (facing > 0.4 ? 1 : 0.3) * MathX.clamp(1.25 - distance / 24, 0, 1)
+            guard strength > 0.1 else { continue }
+            bots[i].flashBlind = max(bots[i].flashBlind, strength * 3.5)
+            if owner == .player && bots[i].team != ownerTeam && strength > 0.5 { emit(.enemyFlashed) }
+        }
         guard !dead else { return }
         let eye = body.eyePosition
         let distance = simd_distance(p, eye)

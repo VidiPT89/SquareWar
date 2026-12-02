@@ -34,6 +34,7 @@ nonisolated enum WeaponModel {
         switch spec.category {
         case .knife: return knife(m)
         case .grenade: return grenade(m)
+        case .objective: return bomb(m)
         case .pistol: return pistol(m, silenced: silenced)
         default: return longGun(spec, m, silenced: silenced)
         }
@@ -53,6 +54,16 @@ nonisolated enum WeaponModel {
             ModelBox(center: Vec3(0, 0, -0.04), size: Vec3(0.06, 0.016, 0.014), color: Vec3(0.3, 0.3, 0.32)),
             ModelBox(center: Vec3(0, 0.004, -0.13), size: Vec3(0.008, 0.036, 0.16), color: m.body, part: .blade),
             ModelBox(center: Vec3(0, 0.012, -0.22), size: Vec3(0.007, 0.02, 0.03), color: m.body * 1.1, part: .blade)
+        ]
+    }
+
+    private static func bomb(_ m: ModelStyle) -> [ModelBox] {
+        [
+            ModelBox(center: Vec3(0, 0.03, -0.04), size: Vec3(0.16, 0.08, 0.2), color: m.body),
+            ModelBox(center: Vec3(0, 0.075, -0.07), size: Vec3(0.09, 0.012, 0.07), color: Vec3(0.12, 0.14, 0.12)),
+            ModelBox(center: Vec3(0, 0.083, -0.07), size: Vec3(0.06, 0.004, 0.035), color: Vec3(0.3, 0.9, 0.35), part: .lens),
+            ModelBox(center: Vec3(-0.05, 0.075, 0.02), size: Vec3(0.02, 0.012, 0.06), color: m.accent),
+            ModelBox(center: Vec3(0.05, 0.075, 0.02), size: Vec3(0.02, 0.012, 0.06), color: Vec3(0.2, 0.35, 0.75))
         ]
     }
 

@@ -19,6 +19,8 @@ nonisolated enum SoundID: String, CaseIterable, Sendable {
     case impactStone, impactWood, impactMetal, glassBreak, crateBreak
     case explosion, flashPop, earRing, smokeHiss, grenadeBounce, pinPull
     case targetHit, targetSpawn, countdown, sessionEnd
+    // Rounds
+    case bombBeep, bombPlanted, bombDefused, plantStart, roundStart, roundWin, roundLose, radio, moneyEarned
 
     /// Variants rendered with small random differences, so repeated sounds do not feel mechanical.
     var variants: Int {
@@ -112,6 +114,23 @@ nonisolated enum SoundSynth {
         case .sessionEnd: return concat([tone(0.1, freq: 784, decay: 18, harmonics: [1, 0.3], volume: 0.35),
                                          tone(0.1, freq: 988, decay: 18, harmonics: [1, 0.3], volume: 0.35),
                                          tone(0.3, freq: 1319, decay: 8, harmonics: [1, 0.3], volume: 0.35)])
+        case .bombBeep: return tone(0.09, freq: 2100, decay: 30, harmonics: [1, 0.25], volume: 0.4)
+        case .bombPlanted: return concat([tone(0.08, freq: 1800, decay: 25, harmonics: [1], volume: 0.35), silence(0.05),
+                                          tone(0.08, freq: 1800, decay: 25, harmonics: [1], volume: 0.35), silence(0.05),
+                                          tone(0.25, freq: 2400, decay: 10, harmonics: [1, 0.3], volume: 0.4)])
+        case .bombDefused: return concat([sweep(0.25, from: 1600, to: 500, decay: 8, volume: 0.35), click(0.05, freq: 2200, seed: seed, volume: 0.4)])
+        case .plantStart: return concat([click(0.04, freq: 2600, seed: seed, volume: 0.35), silence(0.08), click(0.04, freq: 2900, seed: seed &+ 1, volume: 0.35),
+                                         silence(0.08), click(0.04, freq: 3200, seed: seed &+ 2, volume: 0.35)])
+        case .roundStart: return concat([tone(0.12, freq: 523, decay: 10, harmonics: [1, 0.5, 0.25], volume: 0.3),
+                                         tone(0.24, freq: 784, decay: 6, harmonics: [1, 0.5, 0.25], volume: 0.32)])
+        case .roundWin: return concat([tone(0.12, freq: 659, decay: 9, harmonics: [1, 0.4, 0.2], volume: 0.32),
+                                       tone(0.12, freq: 784, decay: 9, harmonics: [1, 0.4, 0.2], volume: 0.32),
+                                       tone(0.45, freq: 1047, decay: 4, harmonics: [1, 0.4, 0.2], volume: 0.34)])
+        case .roundLose: return concat([tone(0.16, freq: 494, decay: 8, harmonics: [1, 0.5, 0.3], volume: 0.3),
+                                        tone(0.16, freq: 440, decay: 8, harmonics: [1, 0.5, 0.3], volume: 0.3),
+                                        tone(0.5, freq: 330, decay: 4, harmonics: [1, 0.5, 0.3], volume: 0.3)])
+        case .radio: return concat([hiss(0.06, seed: seed), tone(0.05, freq: 1400, decay: 40, harmonics: [1], volume: 0.18)])
+        case .moneyEarned: return concat([tone(0.05, freq: 1568, decay: 40, harmonics: [1], volume: 0.18), tone(0.08, freq: 2093, decay: 30, harmonics: [1], volume: 0.18)])
         }
     }
 

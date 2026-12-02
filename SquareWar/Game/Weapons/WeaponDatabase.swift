@@ -9,16 +9,17 @@ import Foundation
 import simd
 
 nonisolated enum WeaponCategory: String, CaseIterable, Sendable {
-    case knife, pistol, shotgun, smg, rifle, sniper, machineGun, grenade
+    case knife, pistol, shotgun, smg, rifle, sniper, machineGun, grenade, objective
 
     var titleKey: String { "category.\(rawValue)" }
 
-    /// Inventory slot: 1 primary, 2 pistol, 3 knife, 4 grenades.
+    /// Inventory slot: 1 primary, 2 pistol, 3 knife, 4 grenades, 5 the bomb.
     var slot: Int {
         switch self {
         case .knife: 3
         case .pistol: 2
         case .grenade: 4
+        case .objective: 5
         default: 1
         }
     }
@@ -31,6 +32,7 @@ nonisolated enum WeaponID: String, CaseIterable, Sendable {
     case m3, xm1014, mp5, p90, mac10, tmp
     case galil, famas, ak47, m4a1, sg552, aug, scout, awp, m249
     case heGrenade, flashbang, smokeGrenade
+    case c4
 
     var spec: WeaponSpec { WeaponDatabase.spec(self) }
     var isGrenade: Bool { spec.category == .grenade }
@@ -264,6 +266,10 @@ enum WeaponDatabase {
         case .flashbang:
             s.category = .grenade; s.name = "Flashbang"; s.fictionalName = "Sun Cube"; s.price = 200; s.damage = 0; s.magazine = 0; s.reserve = 0
             s.speed = 6.1; s.drawTime = 0.5; s.model = ModelStyle(body: Vec3(0.75, 0.76, 0.78), accent: Vec3(0.2, 0.3, 0.7), metal: steel)
+        case .c4:
+            s.category = .objective; s.name = "Bomb"; s.fictionalName = "Bomb"; s.price = 0; s.damage = 500; s.magazine = 0; s.reserve = 0
+            s.speed = 6.0; s.drawTime = 0.6; s.team = .terrorist; s.sound = .bombBeep
+            s.model = ModelStyle(body: Vec3(0.3, 0.32, 0.26), accent: Vec3(0.75, 0.15, 0.1), metal: dark)
         case .smokeGrenade:
             s.category = .grenade; s.name = "Smoke Grenade"; s.fictionalName = "Fog Cube"; s.price = 300; s.damage = 0; s.magazine = 0; s.reserve = 0
             s.speed = 6.1; s.drawTime = 0.5; s.model = ModelStyle(body: Vec3(0.45, 0.47, 0.5), accent: Vec3(0.85, 0.85, 0.3), metal: steel)

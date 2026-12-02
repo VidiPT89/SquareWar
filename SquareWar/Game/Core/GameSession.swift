@@ -27,7 +27,7 @@ struct InventoryItem: Equatable {
 
 enum AimPhase: Equatable { case countdown, running, finished }
 
-/// A running match: player, weapons, training targets, effects and the fixed 64 Hz simulation.
+/// A running match: the player, bots, hostages, weapons, round rules, effects and the fixed 64 Hz simulation.
 final class GameSession: FrameDriver {
     let config: GameConfig
     let world: World
@@ -52,8 +52,16 @@ final class GameSession: FrameDriver {
     var defuseKit = false
     var dead = false
     var respawnTimer: Float = 0
+    var playerTeam: Team = .terrorist
+    var playerLine = Scoreline()
+    var playerDamageFrom: [Combatant: Float] = [:]
+    var spawnProtection: Float = 0
+    var armsRaceLevel = 0
+    var hasBomb = false
+    var deathTime: Double = 0
+    var killedBy: Combatant?
 
-    // Inventory: 1 primary, 2 pistol, 3 knife; grenades separately.
+    // Inventory: 1 primary, 2 pistol, 3 knife, 5 bomb; grenades separately.
     var slots: [Int: InventoryItem] = [:]
     var grenades: [WeaponID: Int] = [:]
     var currentSlot = 3
@@ -79,6 +87,8 @@ final class GameSession: FrameDriver {
     var viewKick: Float = 0
     var boltTimer: Float = 0
     var silencerTimer: Float = 0
+    var burstShots = 0
+    var burstHits = 0
 
     // Feel
     var punch = Vec2.zero
@@ -93,6 +103,7 @@ final class GameSession: FrameDriver {
     var headshotMarker = false
     var damageAngle: Double?
     var damageAngleTimer: Float = 0
+    var wasClimbing = false
 
     // World
     var dummies: [Dummy] = []
@@ -101,7 +112,45 @@ final class GameSession: FrameDriver {
     var pickups: [Pickup] = []
     var effects = EffectsSystem()
     var targets: [AimTarget] = []
+    var sprays: [Spray] = []
     var rng = SeededRandom(seed: UInt64(Date().timeIntervalSince1970))
+
+    // Match
+    var match = MatchState()
+    var bots: [Bot] = []
+    var hostages: [Hostage] = []
+    var bomb: BombState = .none
+    var bombTimeLeft: Float = 0
+    var bombBeepTimer: Float = 0
+    var plantProgress: Float = 0
+    var defuseProgress: Float = 0
+    var spectating: Int?
+    var radioMenu: Int?
+    var chat: [ChatEntry] = []
+    var spotted: [Int: Double] = [:]
+    var moneyPopups: [MoneyPopup] = []
+    var matchXP = 0
+    var deathmatchTimeLeft: Float = MatchRules.deathmatchTime
+    // Network
+    var remoteInputs: [Int: NetInput] = [:]
+    var remotePressed: [Int: Set<String>] = [:]
+    var snapshotAccumulator: Float = 0
+    var netTick: UInt32 = 0
+    var hostShots: UInt16 = 0
+    var inputAccumulator: Float = 0
+    var inputSequence: UInt32 = 0
+    var clientPressed: Set<GameAction> = []
+    var lastSnapshotTick: UInt32 = 0
+    var mySoldier: Int?
+    var netTargets: [Vec3] = []
+    var lastShots: [UInt16] = []
+    var clientBannerMVP: String?
+    var bombWasPlantedThisRound = false
+    var lastObjectiveBy: Combatant?
+    var clutchEnemies = 0
+    var nav: NavGrid? { world.nav }
+    var onEvent: ((GameEvent) -> Void)?
+    var mission: MissionRun?
 
     // Aim training
     var aimPhase: AimPhase = .countdown
@@ -131,14 +180,20 @@ final class GameSession: FrameDriver {
 
     static let tick: Float = 1 / GameConstants.tickRate
 
+    var mode: GameMode { config.mode }
+    var isAimLab: Bool { mode == .aimLab }
+    var isRoundBased: Bool { mode == .bombDefusal || mode == .hostageRescue }
+    var hasMatch: Bool { mode.hasBots }
+    var frozen: Bool { isRoundBased && match.phase == .freeze }
+    var matchOver: Bool { match.phase == .matchOver }
+
     var activeWeapon: WeaponID {
         if currentSlot == 4 { return currentGrenade }
+        if currentSlot == 5 { return hasBomb ? .c4 : .knife }
         return slots[currentSlot]?.weapon ?? .knife
     }
 
     var activeSpec: WeaponSpec { activeWeapon.spec }
-
-    var isAimLab: Bool { config.mode == .aimLab }
 
     init(config: GameConfig, world: World) {
         self.config = config
@@ -146,48 +201,111 @@ final class GameSession: FrameDriver {
         radar = RadarMap(world: world)
         effects.quality = settings.particleQuality.multiplier
         effects.maxParticles = Int(1500 * settings.particleQuality.multiplier)
-        if !isAimLab {
+        if mode == .freeTraining {
             dummies = world.dummySpots.enumerated().map { Dummy(spot: $1, index: $0) }
         }
-        hud.infiniteMoney = true
-        spawn()
+        hud.infiniteMoney = mode == .freeTraining || mode == .teamDeathmatch
+        hud.mode = mode
+        world.snapshotOriginal()
+        if config.network == .client {
+            setupClient()
+        } else if hasMatch {
+            setupMatch()
+        } else {
+            spawn()
+        }
+        setupNetwork()
+        if let id = config.mission {
+            mission = MissionRun(id: id)
+            mission?.begin(in: self)
+        }
         input.onPause = { [weak self] in self?.togglePause() }
         input.onBuyToggle = { [weak self] in self?.toggleBuy() }
     }
 
     // MARK: Lifecycle
 
+    /// Puts the player at a spawn with the gear of the mode.
     func spawn() {
-        let spawn = world.spawnsT.first ?? SpawnPoint(position: world.center, yaw: 0)
+        let spawnPoint = playerSpawnPoint()
         body = PlayerBody()
-        body.position = spawn.position
+        body.position = spawnPoint.position
         previousEye = body.eyePosition
-        yaw = spawn.yaw
+        yaw = spawnPoint.yaw
         pitch = 0
         health = 100
         dead = false
         flashBlind = 0
         damageFlash = 0
-        slots = [3: InventoryItem(.knife)]
-        if isAimLab {
-            slots[1] = InventoryItem(.ak47)
-            slots[2] = InventoryItem(.usp)
+        spectating = nil
+        killedBy = nil
+        playerDamageFrom = [:]
+        plantProgress = 0
+        defuseProgress = 0
+        switch mode {
+        case .aimLab:
+            slots = [3: InventoryItem(.knife), 1: InventoryItem(.ak47), 2: InventoryItem(.usp)]
             armor = 0
             helmet = false
             grenades = [:]
             currentSlot = 1
-        } else {
-            slots[1] = InventoryItem(.ak47)
-            slots[2] = InventoryItem(.glock)
+        case .freeTraining:
+            slots = [3: InventoryItem(.knife), 1: InventoryItem(.ak47), 2: InventoryItem(.glock)]
             grenades = [.heGrenade: 1, .flashbang: 2, .smokeGrenade: 1]
             armor = 100
             helmet = true
             currentSlot = 1
+        case .teamDeathmatch:
+            if slots[1] == nil && slots[2] == nil {
+                slots = [3: InventoryItem(.knife), 2: InventoryItem(playerTeam.startPistol),
+                         1: InventoryItem(playerTeam == .terrorist ? .ak47 : .m4a1)]
+            } else {
+                for s in [1, 2] { if let item = slots[s] { slots[s] = InventoryItem(item.weapon) } }
+                slots[3] = InventoryItem(.knife)
+            }
+            armor = 100
+            helmet = true
+            currentSlot = slots[1] != nil ? 1 : 2
+            spawnProtection = MatchRules.spawnProtection
+        case .armsRace:
+            giveArmsRaceWeapon()
+            armor = 100
+            helmet = true
+            spawnProtection = MatchRules.spawnProtection
+        case .bombDefusal, .hostageRescue:
+            break
         }
-        lastSlot = 2
+        lastSlot = slots[2] != nil ? 2 : 3
         drawTimer = activeSpec.drawTime
         reloadTimer = 0
         zoomLevel = 0
+    }
+
+    func playerSpawnPoint() -> SpawnPoint {
+        let list = playerTeam == .terrorist ? world.spawnsT : world.spawnsCT
+        guard !list.isEmpty else { return SpawnPoint(position: world.center, yaw: 0) }
+        if mode == .teamDeathmatch || mode == .armsRace {
+            return safestSpawn(in: list)
+        }
+        return list[0]
+    }
+
+    /// The spawn point furthest from every living enemy.
+    func safestSpawn(in list: [SpawnPoint]) -> SpawnPoint {
+        let enemies = bots.filter { $0.alive && $0.team != playerTeam }.map(\.body.position)
+        guard !enemies.isEmpty else { return list[rng.int(list.count)] }
+        return list.max { a, b in
+            (enemies.map { simd_distance($0, a.position) }.min() ?? 0) < (enemies.map { simd_distance($0, b.position) }.min() ?? 0)
+        } ?? list[0]
+    }
+
+    func giveArmsRaceWeapon() {
+        let weapon = MatchRules.armsRaceLadder[min(armsRaceLevel, MatchRules.armsRaceLadder.count - 1)]
+        slots = [3: InventoryItem(.knife)]
+        if weapon != .knife { slots[weapon.spec.category.slot] = InventoryItem(weapon) }
+        grenades = [:]
+        currentSlot = weapon.spec.category.slot
+        weaponChanged()
     }
 
     func start() {
@@ -207,7 +325,7 @@ final class GameSession: FrameDriver {
         guard !worldReady else { return }
         worldReady = true
         hud.set(\.loading, false)
-        audio.play(.draw)
+        audio.play(hasMatch ? .roundStart : .draw)
         #if os(macOS)
         capturePointer()
         #else
@@ -216,7 +334,7 @@ final class GameSession: FrameDriver {
     }
 
     func capturePointer() {
-        guard worldReady, !paused, !buyOpen, hud.aimResult == nil else { return }
+        guard worldReady, !paused, !buyOpen, hud.aimResult == nil, !matchOver else { return }
         #if os(macOS)
         input.capture()
         hud.set(\.captured, true)
@@ -232,14 +350,30 @@ final class GameSession: FrameDriver {
 
     func togglePause() {
         if buyOpen { toggleBuy(); return }
-        guard hud.aimResult == nil else { return }
+        if radioMenu != nil { radioMenu = nil; return }
+        guard hud.aimResult == nil, !matchOver else { return }
         paused.toggle()
         audio.play(paused ? .uiBack : .uiClick)
         if paused { releasePointer() } else { capturePointer() }
     }
 
+    var canBuyNow: Bool {
+        switch mode {
+        case .freeTraining, .teamDeathmatch: return true
+        case .aimLab, .armsRace: return false
+        case .bombDefusal, .hostageRescue:
+            guard match.buyTimeLeft > 0, match.phase == .freeze || match.phase == .live else { return false }
+            let spawnList = playerTeam == .terrorist ? world.spawnsT : world.spawnsCT
+            return spawnList.contains { simd_distance(Vec2($0.position.x, $0.position.z), Vec2(body.position.x, body.position.z)) < 11 }
+        }
+    }
+
     func toggleBuy() {
-        guard !paused, !dead, worldReady, hud.aimResult == nil else { return }
+        guard !paused, worldReady, hud.aimResult == nil, !matchOver else { return }
+        if !buyOpen && (dead || !canBuyNow) {
+            audio.play(.deny)
+            return
+        }
         buyOpen.toggle()
         audio.play(buyOpen ? .uiClick : .uiBack)
         if buyOpen { releasePointer() } else { capturePointer() }
@@ -252,9 +386,11 @@ final class GameSession: FrameDriver {
         projectiles.removeAll()
         smokes.removeAll()
         targets.removeAll()
+        sprays.removeAll()
         effects = EffectsSystem()
         effects.quality = settings.particleQuality.multiplier
         killFeed.removeAll()
+        chat.removeAll()
         aimPhase = .countdown
         aimCountdown = 3.5
         aimTimeLeft = 60
@@ -264,8 +400,18 @@ final class GameSession: FrameDriver {
         aimReactionTotal = 0
         finishedSaved = false
         hud.set(\.aimResult, nil)
+        hud.set(\.matchResult, nil)
         for i in dummies.indices { dummies[i].respawn() }
-        spawn()
+        world.restoreOriginal()
+        if hasMatch {
+            setupMatch()
+        } else {
+            spawn()
+        }
+        if let id = config.mission {
+            mission = MissionRun(id: id)
+            mission?.begin(in: self)
+        }
         capturePointer()
     }
 
@@ -275,11 +421,17 @@ final class GameSession: FrameDriver {
         sessionStart = Date()
     }
 
+    func emit(_ event: GameEvent) {
+        onEvent?(event)
+        mission?.handle(event, in: self)
+        Progression.shared.handle(event)
+    }
+
     // MARK: Frame
 
     func frame(dt: Float, aspect: Float) -> FrameData {
         clock += Double(dt)
-        let active = worldReady && !paused && !buyOpen && hud.aimResult == nil
+        let active = worldReady && !paused && !buyOpen && hud.aimResult == nil && !matchOver
         let sensitivity = Float(settings.mouseSensitivity) * (zoomLevel > 0 ? Float(settings.zoomSensitivity) * zoomFactor : 1)
         var frameInput = input.poll(dt: dt, sensitivity: sensitivity, invertY: settings.invertY)
         if frameInput.wasPressed(.pause) { togglePause() }
@@ -293,8 +445,11 @@ final class GameSession: FrameDriver {
             lastLook = .zero
         }
         heldActions = frameInput.held
+        if settings.autoFire, aimAssistTarget() { heldActions.insert(.fire) }
         pendingPressed.formUnion(frameInput.pressed)
+        if isNetClient { clientPressed.formUnion(frameInput.pressed) }
         moveInput = frameInput.move
+        hud.set(\.showScoreboard, frameInput.held.contains(.scoreboard))
 
         if worldReady && !paused {
             accumulator += dt
@@ -308,6 +463,12 @@ final class GameSession: FrameDriver {
             }
             if steps == 6 { accumulator = 0 }
             updateVisuals(dt: dt)
+            if isNetClient {
+                clientSendInput(dt: dt)
+                clientSmooth(dt: dt)
+            } else if isNetHost {
+                hostBroadcast(dt)
+            }
         }
         updateHUD(dt: dt)
         return buildFrame(aspect: aspect)
@@ -318,22 +479,54 @@ final class GameSession: FrameDriver {
         return activeSpec.zoom[zoomLevel - 1]
     }
 
+    /// Touch auto fire: true when the crosshair rests on a visible enemy.
+    private func aimAssistTarget() -> Bool {
+        #if os(iOS)
+        guard !dead, activeSpec.category != .grenade, activeSpec.category != .objective else { return false }
+        let eye = body.eyePosition
+        let dir = MathX.forward(yaw: yaw, pitch: pitch)
+        let wall = VoxelRaycast.first(origin: eye, direction: dir, maxDistance: 120) { x, y, z in self.world.block(x, y, z).info.opaque }
+        let limit = wall?.distance ?? 120
+        for b in bots where b.alive && b.team != playerTeam {
+            if let hit = SoldierShape.intersect(position: b.body.position, yaw: b.yaw, crouch: b.body.crouchBlend, origin: eye, direction: dir), hit.distance < limit {
+                return true
+            }
+        }
+        for d in dummies where d.alive {
+            if let hit = d.intersect(origin: eye, direction: dir), hit.distance < limit { return true }
+        }
+        #endif
+        return false
+    }
+
     // MARK: Simulation
 
     func tick(_ dt: Float) {
         time += dt
         updateWorldEntities(dt)
         if isAimLab { updateAimLab(dt) }
+        if !isNetClient {
+            if hasMatch { updateMatch(dt) }
+            if !bots.isEmpty { updateBots(dt) }
+            if !hostages.isEmpty { updateHostages(dt) }
+        }
+        mission?.tick(dt, in: self)
+        handleRadio()
+        if pendingPressed.contains(.spray) && !dead { placeSpray() }
+        spawnProtection = max(0, spawnProtection - dt)
         if dead {
-            respawnTimer -= dt
-            if respawnTimer <= 0 { spawn() }
+            updateDeath(dt)
             return
         }
         let spec = activeSpec
         var maxSpeed = spec.speed
         if zoomLevel > 0 && spec.category == .sniper { maxSpeed *= 0.7 }
-        let intent = MoveIntent(forward: moveInput.y, strafe: moveInput.x, jump: heldActions.contains(.jump),
-                                crouch: heldActions.contains(.crouch), walk: heldActions.contains(.walk), yaw: yaw)
+        let busy = plantProgress > 0 || defuseProgress > 0
+        let canMove = !frozen && !busy && !matchOver
+        let intent = MoveIntent(forward: canMove ? moveInput.y : 0, strafe: canMove ? moveInput.x : 0,
+                                jump: canMove && heldActions.contains(.jump), crouch: heldActions.contains(.crouch) || defuseProgress > 0,
+                                walk: heldActions.contains(.walk), yaw: yaw)
+        let wasOnGround = body.onGround
         let events = body.step(intent: intent, maxSpeed: maxSpeed, dt: dt, world: world)
         if events.landed {
             if events.landingSpeed > 13 {
@@ -344,34 +537,72 @@ final class GameSession: FrameDriver {
                 viewKick = max(viewKick, min(0.6, events.landingSpeed / 25))
             }
         }
-        if events.jumped { audio.play(.jump, volume: 0.5) }
+        if events.jumped {
+            audio.play(.jump, volume: 0.5)
+            emit(.jumped)
+        }
+        if !wasOnGround && body.crouched && body.position.y > previousEye.y - body.eyeHeight + 0.9 { emit(.crouchJumped) }
+        if body.climbing && !wasClimbing { emit(.climbed) }
+        wasClimbing = body.climbing
         let speed = body.horizontalSpeed
         if body.onGround && speed > 3.3 && !intent.walk && !body.crouched {
             stepDistance += events.stepDistance
             if stepDistance > 2.2 {
                 stepDistance = 0
                 playFootstep()
+                noise(at: body.position, radius: 18, from: .player)
             }
         }
         bobPhase += speed * dt * 1.55
 
-        handleInventoryActions()
-        handleWeapon(dt)
+        if !frozen || mode == .freeTraining {
+            handleInventoryActions()
+            if !handleObjective(dt) { handleWeapon(dt) }
+        } else {
+            handleInventoryActions()
+        }
         updateTimers(dt)
         collectPickups()
         audio.updateListener(position: body.eyePosition, forward: MathX.forward(yaw: yaw, pitch: pitch))
     }
 
+    private func updateDeath(_ dt: Float) {
+        if isNetClient { return }
+        if mode == .freeTraining || mode == .aimLab {
+            respawnTimer -= dt
+            if respawnTimer <= 0 { spawn() }
+            return
+        }
+        if mode == .teamDeathmatch || mode == .armsRace {
+            respawnTimer -= dt
+            if respawnTimer <= 0 && !matchOver { spawn() }
+            return
+        }
+        // Round modes: watch a living teammate; fire switches to the next one.
+        let mates = bots.indices.filter { bots[$0].alive && bots[$0].team == playerTeam }
+        if clock - deathTime > 2.5 {
+            if spectating == nil || !(mates.contains(spectating ?? -1)) || pendingPressed.contains(.fire) {
+                if let current = spectating, let i = mates.firstIndex(of: current), pendingPressed.contains(.fire) {
+                    spectating = mates[(i + 1) % mates.count]
+                } else {
+                    spectating = mates.first
+                }
+            }
+        }
+    }
+
     private func playFootstep() {
         let below = world.block(Int(floor(body.position.x)), Int(floor(body.position.y - 0.1)), Int(floor(body.position.z)))
-        let sound: SoundID
-        switch below.info.material {
-        case .sand, .foliage, .cloth: sound = .footSand
-        case .wood: sound = .footWood
-        case .metal: sound = .footMetal
-        default: sound = .footStone
+        audio.play(footstepSound(for: below), volume: 0.7)
+    }
+
+    func footstepSound(for block: Block) -> SoundID {
+        switch block.info.material {
+        case .sand, .foliage, .cloth: .footSand
+        case .wood: .footWood
+        case .metal: .footMetal
+        default: .footStone
         }
-        audio.play(sound, volume: 0.7)
     }
 
     private func updateTimers(_ dt: Float) {
@@ -384,6 +615,11 @@ final class GameSession: FrameDriver {
         silencerTimer = max(0, silencerTimer - dt)
         timeSinceShot += dt
         if timeSinceShot > spec.fireInterval * 1.2 {
+            if burstShots >= 5 {
+                emit(.recoilBurst(hits: burstHits, shots: burstShots))
+            }
+            burstShots = 0
+            burstHits = 0
             recoilShots = max(0, recoilShots - spec.recoilRecovery * dt)
         }
         if boltTimer > 0 {
@@ -408,23 +644,29 @@ final class GameSession: FrameDriver {
     private func updateWorldEntities(_ dt: Float) {
         let eye = body.eyePosition
         for i in dummies.indices { dummies[i].update(dt: dt, facing: eye) }
-        updateProjectiles(dt)
+        if !isNetClient { updateProjectiles(dt) }
         for i in smokes.indices { smokes[i].age += dt }
         smokes.removeAll { !$0.alive }
         for i in pickups.indices { pickups[i].step(dt: dt, world: world) }
         flashBlind = max(0, flashBlind - dt)
         damageFlash = max(0, damageFlash - dt * 1.6)
         shake = max(0, shake - dt * 2.5)
+        let now = clock
+        chat.removeAll { now - $0.time > 8 }
+        moneyPopups.removeAll { now - $0.time > 2.2 }
     }
 
     // MARK: Player damage
 
-    func damagePlayer(_ amount: Float, from source: Vec3?) {
-        guard !dead, amount > 0 else { return }
+    /// Damage that ignores armour: falls, explosions already reduced, the bomb.
+    func damagePlayer(_ amount: Float, from source: Vec3?, attacker: Combatant? = nil, weapon: WeaponID = .knife, headshot: Bool = false, wallbang: Bool = false) {
+        guard !dead, amount > 0, spawnProtection <= 0, !matchOver else { return }
+        let dealt = min(health, amount)
         health -= amount
         damageFlash = min(1, 0.35 + amount / 50)
         shake = max(shake, min(1, amount / 40))
         audio.play(.hurt, volume: min(1, 0.4 + amount / 60))
+        if let attacker { playerDamageFrom[attacker, default: 0] += dealt }
         if let source {
             let d = source - body.eyePosition
             let angle = atan2(d.x, -d.z) - yaw
@@ -436,17 +678,77 @@ final class GameSession: FrameDriver {
         #endif
         if health <= 0 {
             health = 0
-            dead = true
-            respawnTimer = 3
-            zoomLevel = 0
-            pinPulled = false
-            addKill(killer: "", victim: L10n.string("hud.you"), weapon: source == nil ? .knife : .heGrenade, headshot: false, wallbang: false, playerKill: false)
+            playerDied(attacker: attacker, weapon: source == nil && attacker == nil ? .knife : weapon, headshot: headshot, wallbang: wallbang)
         }
     }
 
+    func playerDied(attacker: Combatant?, weapon: WeaponID, headshot: Bool, wallbang: Bool) {
+        dead = true
+        deathTime = clock
+        killedBy = attacker
+        respawnTimer = hasMatch ? MatchRules.respawnDelay : 3
+        zoomLevel = 0
+        pinPulled = false
+        plantProgress = 0
+        defuseProgress = 0
+        buyOpen = false
+        playerLine.deaths += 1
+        emit(.death)
+        if hasBomb { dropBomb(from: body.position + Vec3(0, 0.6, 0)) }
+        if isRoundBased {
+            for s in [1, 2] {
+                if let item = slots[s], s == 1 || slots[1] == nil {
+                    pickups.append(Pickup(weapon: item.weapon, clip: item.clip, reserve: item.reserve, silenced: item.silenced,
+                                          position: body.position + Vec3(0, 0.8, 0), velocity: Vec3(rng.range(-1, 1), 2, rng.range(-1, 1)), yaw: yaw))
+                    break
+                }
+            }
+            slots = [3: InventoryItem(.knife)]
+            grenades = [:]
+            armor = 0
+            helmet = false
+            defuseKit = false
+            hasNightVision = false
+            nightVisionOn = false
+        }
+        let killerName = attacker.map(name(of:)) ?? ""
+        addKill(killer: killerName, victim: settings.playerName, weapon: weapon, headshot: headshot, wallbang: wallbang, playerKill: true)
+        if let attacker { creditKill(attacker: attacker, victimTeam: playerTeam, weapon: weapon, headshot: headshot) }
+        creditAssists(victimDamage: playerDamageFrom, killer: attacker, victimTeam: playerTeam)
+    }
+
     func addKill(killer: String, victim: String, weapon: WeaponID, headshot: Bool, wallbang: Bool, playerKill: Bool) {
+        netEvent(.kill(killer: killer, victim: victim, weapon: weapon.rawValue, headshot: headshot, wallbang: wallbang))
         killFeed.append(KillFeedEntry(killer: killer, victim: victim, weapon: weapon, headshot: headshot, wallbang: wallbang, playerKill: playerKill, time: clock))
         if killFeed.count > 5 { killFeed.removeFirst() }
+    }
+
+    func name(of c: Combatant) -> String {
+        switch c {
+        case .player: settings.playerName
+        case .bot(let i): bots.indices.contains(i) ? bots[i].name : "?"
+        }
+    }
+
+    func team(of c: Combatant) -> Team {
+        switch c {
+        case .player: playerTeam
+        case .bot(let i): bots.indices.contains(i) ? bots[i].team : .terrorist
+        }
+    }
+
+    func position(of c: Combatant) -> Vec3 {
+        switch c {
+        case .player: body.position
+        case .bot(let i): bots.indices.contains(i) ? bots[i].body.position : .zero
+        }
+    }
+
+    func isAlive(_ c: Combatant) -> Bool {
+        switch c {
+        case .player: !dead
+        case .bot(let i): bots.indices.contains(i) && bots[i].alive
+        }
     }
 
     // MARK: Frame building
@@ -459,6 +761,17 @@ final class GameSession: FrameDriver {
         let target = activeSpec.recoil(after: recoilShots) * 0.5
         punch = Vec2(MathX.damp(punch.x, target.x, rate: 18, dt: dt), MathX.damp(punch.y, target.y, rate: 18, dt: dt))
         sway = Vec2(MathX.damp(sway.x, -lastLook.x * 1.5, rate: 8, dt: dt), MathX.damp(sway.y, -lastLook.y * 1.5, rate: 8, dt: dt))
+        for i in bots.indices {
+            bots[i].muzzleFlash = max(0, bots[i].muzzleFlash - dt * 20)
+            bots[i].hitFlash = max(0, bots[i].hitFlash - dt * 4)
+            if !bots[i].alive { bots[i].deathTimer += dt }
+            bots[i].walkPhase += bots[i].body.horizontalSpeed * dt * 2.2
+        }
+        for i in hostages.indices {
+            hostages[i].hitFlash = max(0, hostages[i].hitFlash - dt * 4)
+            if !hostages[i].alive { hostages[i].deathTimer += dt }
+            hostages[i].walkPhase += hostages[i].body.horizontalSpeed * dt * 2.2
+        }
     }
 
     private func buildFrame(aspect: Float) -> FrameData {
@@ -477,9 +790,23 @@ final class GameSession: FrameDriver {
         let shakeY = shake > 0 ? cos(time * 47) * shake * 0.012 : 0
         camera.yaw = yaw + punch.x + shakeX
         camera.pitch = MathX.clamp(pitch + punch.y + shakeY, -1.55, 1.55)
+        var watched: Int?
         if dead {
-            camera.position = eye - Vec3(0, 1.1, 0)
-            camera.roll = 0.5
+            if let s = spectating, bots.indices.contains(s), bots[s].alive {
+                watched = s
+                let b = bots[s]
+                let back = MathX.forward(yaw: b.yaw, pitch: max(-0.3, b.pitch - 0.25))
+                var p = b.eye - back * 2.6 + Vec3(0, 0.4, 0)
+                if let hit = VoxelRaycast.first(origin: b.eye, direction: p - b.eye, maxDistance: simd_distance(p, b.eye), isSolid: { x, y, z in self.world.isSolid(x, y, z) }) {
+                    p = b.eye + simd_normalize(p - b.eye) * max(0.3, hit.distance - 0.3)
+                }
+                camera.position = p
+                camera.yaw = b.yaw
+                camera.pitch = max(-0.3, b.pitch - 0.25)
+            } else {
+                camera.position = eye - Vec3(0, 1.1, 0)
+                camera.roll = 0.5
+            }
         }
         let horizontal = Float(settings.fieldOfView) * .pi / 180
         camera.fovY = 2 * atan(tan(horizontal / 2) * 0.75) * zoomFactor
@@ -490,8 +817,16 @@ final class GameSession: FrameDriver {
         for d in dummies {
             frame.opaque.append(contentsOf: d.instances(light: world.brightness(at: d.position + Vec3(0, 1, 0)), colorblind: colorblind))
         }
+        for (i, b) in bots.enumerated() where (b.alive || b.deathTimer < 6) && i != watched {
+            frame.opaque.append(contentsOf: SoldierRenderer.instances(b.look(), light: world.brightness(at: b.body.position + Vec3(0, 1, 0)), colorblind: colorblind))
+        }
+        for h in hostages where !h.rescued && (h.alive || h.deathTimer < 6) {
+            frame.opaque.append(contentsOf: SoldierRenderer.instances(h.look, light: world.brightness(at: h.body.position + Vec3(0, 1, 0)), colorblind: colorblind))
+        }
+        appendBomb(to: &frame)
         for p in projectiles { frame.opaque.append(contentsOf: p.instances(light: world.brightness(at: p.position))) }
         for p in pickups { frame.opaque.append(contentsOf: p.instances(light: world.brightness(at: p.position + Vec3(0, 0.3, 0)), time: time)) }
+        for spray in sprays { frame.translucent.append(contentsOf: spray.instances()) }
         for t in targets where t.alive {
             let s = t.currentSize
             let pulse = 1 + sin(Float(clock) * 9) * 0.04
@@ -509,16 +844,39 @@ final class GameSession: FrameDriver {
                                                       color: Vec4(0.62, 0.63, 0.66, 0.42 * o), light: light))
             }
         }
-        if pinPulled && settings.grenadeTrajectory && !isAimLab {
+        if pinPulled && settings.grenadeTrajectory && mode == .freeTraining {
             for p in trajectoryPreview() {
                 frame.translucent.append(.box(center: p, size: Vec3(repeating: 0.06), color: Vec4(1, 0.8, 0.3, 0.8), emissive: true))
             }
         }
+        mission?.appendMarkers(to: &frame, time: time)
         effects.instances(world: world, time: time, opaque: &frame.opaque, translucent: &frame.translucent)
         if !dead {
             frame.viewModel = viewModelInstances()
         }
         return frame
+    }
+
+    private func appendBomb(to frame: inout FrameData) {
+        var position: Vec3?
+        var planted = false
+        switch bomb {
+        case .dropped(let p): position = p
+        case .planted(_, let p): position = p; planted = true
+        case .defused(let p): position = p
+        default: break
+        }
+        guard let p = position else { return }
+        let light = world.brightness(at: p + Vec3(0, 0.3, 0))
+        let base = Mat4.translation(p + Vec3(0, 0.05, 0)) * .rotationY(0.4) * .scale(Vec3(repeating: 1.8))
+        for b in WeaponModel.boxes(for: .c4) {
+            frame.opaque.append(CubeInstance(model: base * b.transform, color: Vec4(ColorSpace.linear(b.color), 1), light: light))
+        }
+        if planted {
+            let blink = bombBeepTimer < 0.08
+            frame.opaque.append(CubeInstance(model: base * .translation(Vec3(0, 0.1, 0.03)) * .scale(Vec3(repeating: 0.025)),
+                                             color: blink ? Vec4(1, 0.15, 0.1, 1) : Vec4(0.3, 0.05, 0.05, 1), emissive: blink))
+        }
     }
 
     // MARK: HUD
@@ -549,11 +907,13 @@ final class GameSession: FrameDriver {
         hud.set(\.damageAngle, damageAngle.map { ($0 * 20).rounded() / 20 })
         hud.set(\.nightVision, nightVisionOn)
         hud.set(\.dead, dead)
-        hud.set(\.respawnIn, Int(ceil(respawnTimer)))
-        hud.set(\.zoneKey, world.zone(at: body.position)?.key ?? "")
-        hud.set(\.playerX, (body.position.x * 4).rounded() / 4)
-        hud.set(\.playerZ, (body.position.z * 4).rounded() / 4)
-        hud.set(\.playerYaw, (yaw * 50).rounded() / 50)
+        hud.set(\.respawnIn, (mode == .freeTraining || mode == .teamDeathmatch || mode == .armsRace || isAimLab) ? Int(ceil(respawnTimer)) : -1)
+        let viewPosition = dead && spectating != nil ? bots[spectating ?? 0].body.position : body.position
+        let viewYaw = dead && spectating != nil ? bots[spectating ?? 0].yaw : yaw
+        hud.set(\.zoneKey, world.zone(at: viewPosition)?.key ?? "")
+        hud.set(\.playerX, (viewPosition.x * 4).rounded() / 4)
+        hud.set(\.playerZ, (viewPosition.z * 4).rounded() / 4)
+        hud.set(\.playerYaw, (viewYaw * 50).rounded() / 50)
         var slotList: [WeaponSlotInfo] = []
         for s in [1, 2, 3] {
             if let item = slots[s] { slotList.append(WeaponSlotInfo(slot: s, index: 0, weapon: item.weapon, selected: currentSlot == s, count: 0)) }
@@ -561,13 +921,21 @@ final class GameSession: FrameDriver {
         for (i, g) in [WeaponID.heGrenade, .flashbang, .smokeGrenade].enumerated() {
             if let c = grenades[g], c > 0 { slotList.append(WeaponSlotInfo(slot: 4, index: i, weapon: g, selected: currentSlot == 4 && currentGrenade == g, count: c)) }
         }
+        if hasBomb { slotList.append(WeaponSlotInfo(slot: 5, index: 0, weapon: .c4, selected: currentSlot == 5, count: 0)) }
         hud.set(\.slots, slotList)
         hud.set(\.hint, interactionHint())
+        hud.set(\.spectating, dead && spectating != nil ? bots[spectating ?? 0].name : nil)
+        hud.set(\.radioMenu, radioMenu)
+        hud.set(\.actionProgress, plantProgress > 0 ? Double(plantProgress / MatchRules.plantTime) : (defuseProgress > 0 ? Double(defuseProgress / (defuseKit ? MatchRules.defuseKitTime : MatchRules.defuseTime)) : 0))
+        hud.set(\.actionIsDefuse, defuseProgress > 0)
         let now = clock
         killFeed.removeAll { now - $0.time > 6 }
         damageFeed.removeAll { now - $0.time > 1.4 }
         hud.set(\.killFeed, killFeed)
         hud.set(\.damageFeed, damageFeed)
+        hud.set(\.chat, chat)
+        hud.set(\.moneyPopups, moneyPopups)
+        if let mission { hud.set(\.missionStatus, mission.status) }
 
         hudTimer += dt
         guard hudTimer > 0.1 else { return }
@@ -579,21 +947,46 @@ final class GameSession: FrameDriver {
             hud.set(\.aimShots, aimShots)
             hud.set(\.aimCountdown, aimPhase == .countdown ? Int(ceil(aimCountdown)) : 0)
             hud.set(\.timerText, Self.format(seconds: Int(ceil(aimTimeLeft))))
+        } else if hasMatch {
+            updateMatchHUD()
         } else {
             hud.set(\.timerText, Self.format(seconds: Int(time)))
         }
-        hud.set(\.radarBlips, dummies.filter(\.alive).map { RadarBlip(x: $0.position.x, z: $0.position.z, terrorist: $0.isTerrorist) })
+        var blips: [RadarBlip] = dummies.filter(\.alive).map { RadarBlip(x: $0.position.x, z: $0.position.z, terrorist: $0.isTerrorist, enemy: true, bomb: false) }
+        for (i, b) in bots.enumerated() where b.alive {
+            let friendly = b.team == playerTeam
+            if friendly || now - (spotted[i] ?? -100) < 2 {
+                blips.append(RadarBlip(x: b.body.position.x, z: b.body.position.z, terrorist: b.team == .terrorist, enemy: !friendly, bomb: b.hasBomb && friendly))
+            }
+        }
+        if playerTeam == .terrorist || bomb.isPlanted {
+            switch bomb {
+            case .dropped(let p), .planted(_, let p): blips.append(RadarBlip(x: p.x, z: p.z, terrorist: true, enemy: false, bomb: true))
+            default: break
+            }
+        }
+        hud.set(\.radarBlips, blips)
     }
 
     static func format(seconds: Int) -> String {
-        String(format: "%d:%02d", seconds / 60, seconds % 60)
+        let s = max(0, seconds)
+        return String(format: "%d:%02d", s / 60, s % 60)
     }
 
     private func interactionHint() -> String? {
+        if dead { return nil }
         if let p = nearestPickup(), slots[p.weapon.spec.category.slot] != nil {
             return L10n.format("hud.swap", p.weapon.spec.displayName)
         }
-        if dead { return nil }
-        return nil
+        if hasBomb, siteIndex(at: body.position) != nil, !frozen {
+            return L10n.string("hud.plantHint")
+        }
+        if playerTeam == .counterTerrorist, case .planted(_, let p) = bomb, simd_distance(p, body.position) < 1.8 {
+            return L10n.string(defuseKit ? "hud.defuseKitHint" : "hud.defuseHint")
+        }
+        if playerTeam == .counterTerrorist, let i = nearestHostage(), hostages[i].leader != .player {
+            return L10n.string("hud.hostageHint")
+        }
+        return mission?.hint
     }
 }

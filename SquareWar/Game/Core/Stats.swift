@@ -26,6 +26,35 @@ struct PlayerStats: Codable, Equatable {
     var aimBestAccuracy: Double = 0
     var aimReactionTotal: Double = 0
     var aimReactionSamples = 0
+    var matchesPlayed = 0
+    var matchesWon = 0
+    var deaths = 0
+    var assists = 0
+    var roundsWon = 0
+    var bombsPlanted = 0
+    var bombsDefused = 0
+    var hostagesRescued = 0
+    var modeWins: [String: Int] = [:]
+    var modePlayed: [String: Int] = [:]
+    var mapPlayed: [String: Int] = [:]
+
+    var killDeathRatio: Double { deaths > 0 ? Double(kills) / Double(deaths) : Double(kills) }
+    var winRate: Double { matchesPlayed > 0 ? Double(matchesWon) / Double(matchesPlayed) : 0 }
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        func v<T: Decodable>(_ key: CodingKeys, _ fallback: T) -> T { (try? c.decodeIfPresent(T.self, forKey: key)) ?? fallback }
+        shots = v(.shots, 0); hits = v(.hits, 0); headshots = v(.headshots, 0); kills = v(.kills, 0)
+        damage = v(.damage, 0); wallbangs = v(.wallbangs, 0); grenadesThrown = v(.grenadesThrown, 0); glassBroken = v(.glassBroken, 0)
+        trainingSeconds = v(.trainingSeconds, 0); weaponKills = v(.weaponKills, [:]); weaponShots = v(.weaponShots, [:])
+        aimSessions = v(.aimSessions, 0); aimBestScore = v(.aimBestScore, 0); aimBestAccuracy = v(.aimBestAccuracy, 0)
+        aimReactionTotal = v(.aimReactionTotal, 0); aimReactionSamples = v(.aimReactionSamples, 0)
+        matchesPlayed = v(.matchesPlayed, 0); matchesWon = v(.matchesWon, 0); deaths = v(.deaths, 0); assists = v(.assists, 0)
+        roundsWon = v(.roundsWon, 0); bombsPlanted = v(.bombsPlanted, 0); bombsDefused = v(.bombsDefused, 0)
+        hostagesRescued = v(.hostagesRescued, 0); modeWins = v(.modeWins, [:]); modePlayed = v(.modePlayed, [:]); mapPlayed = v(.mapPlayed, [:])
+    }
 
     var accuracy: Double { shots > 0 ? Double(hits) / Double(shots) : 0 }
     var headshotRate: Double { kills > 0 ? Double(headshots) / Double(kills) : 0 }
