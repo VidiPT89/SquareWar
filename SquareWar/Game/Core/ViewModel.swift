@@ -110,10 +110,14 @@ extension GameSession {
         }
         let sleeve = Vec3(0.36, 0.34, 0.26)
         let glove = Vec3(0.14, 0.13, 0.12)
+        // The chosen finish tints the body of guns (not knives, grenades or the bomb).
+        let tint = spec.category == .knife || spec.category == .grenade || spec.category == .objective ? nil : Progression.shared.selectedSkin.tint
         for b in boxes {
             var transform = b.transform
             if b.part == .magazine && magazineOffset != .zero { transform = .translation(magazineOffset) * transform }
-            out.append(CubeInstance(model: base * transform, color: Vec4(ColorSpace.linear(b.color), 1), light: light, fog: false))
+            var color = b.color
+            if let tint, b.part != .magazine { color = simd_min(Vec3(repeating: 1), color * tint) }
+            out.append(CubeInstance(model: base * transform, color: Vec4(ColorSpace.linear(color), 1), light: light, fog: false))
         }
         for b in WeaponModel.arms(for: id, sleeve: sleeve, glove: glove) {
             out.append(CubeInstance(model: base * b.transform, color: Vec4(ColorSpace.linear(b.color), 1), light: light, fog: false))

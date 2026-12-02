@@ -96,6 +96,8 @@ extension GameSession {
             }
         }
         stats.save()
+        if aimScore >= 3000 { Progression.shared.unlock(.aimAce) }
+        Progression.shared.addXP(aimScore / 40)
         hud.set(\.aimResult, AimLabResult(score: aimScore, hits: aimHits, shots: aimShots, reaction: reaction, best: best))
         releasePointer()
     }

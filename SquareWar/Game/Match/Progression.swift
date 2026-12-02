@@ -1,0 +1,420 @@
+//
+//  Progression.swift
+//  Square War
+//
+//  Created by David Arsénio Martins.
+//
+
+import Foundation
+import Observation
+import simd
+
+/// A colour scheme for weapon models, unlocked with levels.
+enum WeaponSkin: String, CaseIterable, Codable, Identifiable {
+    case factory, desert, arctic, forest, crimson, cobalt, neon, gold
+
+    var id: String { rawValue }
+    var titleKey: String { "skin.\(rawValue)" }
+    var unlockLevel: Int {
+        switch self {
+        case .factory: 1
+        case .desert: 4
+        case .arctic: 8
+        case .forest: 12
+        case .crimson: 18
+        case .cobalt: 24
+        case .neon: 32
+        case .gold: 45
+        }
+    }
+
+    /// Multiplies the colour of the weapon body.
+    var tint: Vec3? {
+        switch self {
+        case .factory: nil
+        case .desert: Vec3(1.35, 1.1, 0.75)
+        case .arctic: Vec3(1.6, 1.65, 1.75)
+        case .forest: Vec3(0.75, 1.15, 0.7)
+        case .crimson: Vec3(1.5, 0.45, 0.4)
+        case .cobalt: Vec3(0.55, 0.8, 1.6)
+        case .neon: Vec3(0.6, 1.8, 1.4)
+        case .gold: Vec3(1.9, 1.5, 0.6)
+        }
+    }
+}
+
+/// A small pixel picture players put on walls with the spray key.
+enum SprayPattern: String, CaseIterable, Codable, Identifiable {
+    case square, star, skull, heart, arrow, crown, lightning, smile
+
+    var id: String { rawValue }
+    var titleKey: String { "spray.\(rawValue)" }
+    var unlockLevel: Int { [1, 3, 6, 10, 15, 21, 28, 38][SprayPattern.allCases.firstIndex(of: self) ?? 0] }
+
+    var color: Vec3 {
+        switch self {
+        case .square: Vec3(0.95, 0.7, 0.2)
+        case .star: Vec3(1, 0.85, 0.2)
+        case .skull: Vec3(0.92, 0.92, 0.9)
+        case .heart: Vec3(0.95, 0.25, 0.3)
+        case .arrow: Vec3(0.3, 0.75, 1)
+        case .crown: Vec3(1, 0.75, 0.15)
+        case .lightning: Vec3(0.55, 0.9, 1)
+        case .smile: Vec3(0.4, 0.95, 0.45)
+        }
+    }
+
+    /// 8×8 pixels, row by row from the top, "#" filled.
+    var rows: [String] {
+        switch self {
+        case .square: ["########", "#......#", "#.####.#", "#.#..#.#", "#.#..#.#", "#.####.#", "#......#", "########"]
+        case .star: ["...##...", "...##...", "########", ".######.", "..####..", ".##..##.", "##....##", "........"]
+        case .skull: [".######.", "########", "##.##.##", "##.##.##", "########", ".######.", ".#.##.#.", "........"]
+        case .heart: [".##..##.", "########", "########", "########", ".######.", "..####..", "...##...", "........"]
+        case .arrow: ["...##...", "..####..", ".######.", "########", "...##...", "...##...", "...##...", "...##..."]
+        case .crown: ["#..##..#", "##.##.##", "########", "########", "#.#..#.#", "########", "########", "........"]
+        case .lightning: ["....###.", "...###..", "..###...", ".######.", "...###..", "..###...", ".##.....", "#......."]
+        case .smile: [".######.", "#......#", "#.#..#.#", "#......#", "#.#..#.#", "#..##..#", "#......#", ".######."]
+        }
+    }
+}
+
+/// A spray painted on a wall.
+struct Spray {
+    var pattern: SprayPattern
+    var position: Vec3
+    var normal: Vec3
+    var owner: Int
+
+    func instances() -> [CubeInstance] {
+        var out: [CubeInstance] = []
+        let n = simd_normalize(normal)
+        let up: Vec3 = abs(n.y) > 0.9 ? Vec3(0, 0, -1) : Vec3(0, 1, 0)
+        let right = simd_normalize(simd_cross(up, n))
+        let realUp = simd_cross(n, right)
+        let pixel: Float = 0.11
+        let base = position + n * 0.012
+        let color = Vec4(ColorSpace.linear(pattern.color), 0.85)
+        for (y, row) in pattern.rows.enumerated() {
+            for (x, ch) in row.enumerated() where ch == "#" {
+                let c = base + right * ((Float(x) - 3.5) * pixel) + realUp * ((3.5 - Float(y)) * pixel)
+                let size = right * pixel + realUp * pixel + n * 0.004
+                out.append(.box(center: c, size: simd_abs(size) + Vec3(repeating: 0.001), color: color, light: 1))
+            }
+        }
+        return out
+    }
+}
+
+/// A local achievement.
+enum Achievement: String, CaseIterable, Codable, Identifiable {
+    case firstBlood, sharpshooter, wallbanger, demolition, defuser, rescuer, clutch, ecoWarrior, flashMaster,
+         marathon, champion, expertSlayer, armsRaceWinner, aimAce, graduate, collector
+
+    var id: String { rawValue }
+    var titleKey: String { "achievement.\(rawValue)" }
+    var detailKey: String { "achievement.\(rawValue).detail" }
+    var symbol: String {
+        switch self {
+        case .firstBlood: "drop.fill"
+        case .sharpshooter: "scope"
+        case .wallbanger: "square.split.1x2"
+        case .demolition: "burst.fill"
+        case .defuser: "scissors"
+        case .rescuer: "person.2.fill"
+        case .clutch: "bolt.shield.fill"
+        case .ecoWarrior: "dollarsign.circle"
+        case .flashMaster: "sun.max.fill"
+        case .marathon: "figure.run"
+        case .champion: "trophy.fill"
+        case .expertSlayer: "star.circle.fill"
+        case .armsRaceWinner: "arrow.triangle.2.circlepath"
+        case .aimAce: "target"
+        case .graduate: "graduationcap.fill"
+        case .collector: "paintpalette.fill"
+        }
+    }
+}
+
+/// A daily or weekly goal counted from game events.
+struct Challenge: Codable, Equatable, Identifiable {
+    enum Kind: String, Codable, CaseIterable {
+        case kills, headshots, wins, plants, defuses, rescues, grenadeHits, flashes, rounds, wallbangs, knifeKills, pistolKills
+    }
+
+    var kind: Kind
+    var target: Int
+    var progress = 0
+    var weekly: Bool
+    var xp: Int
+
+    var id: String { "\(weekly ? "w" : "d")-\(kind.rawValue)" }
+    var done: Bool { progress >= target }
+    var titleKey: String { "challenge.\(kind.rawValue)" }
+}
+
+/// Everything earned over time: XP, levels, unlocks, achievements, challenges and map stars.
+struct ProgressData: Codable, Equatable {
+    var xp = 0
+    var achievements: [String: Date] = [:]
+    var counters: [String: Int] = [:]
+    var daily: [Challenge] = []
+    var dailyDay = ""
+    var weekly: [Challenge] = []
+    var weeklyWeek = ""
+    var mapStars: [String: Int] = [:]
+    var missionsDone: [String: Int] = [:]
+    var skin: WeaponSkin = .factory
+    var spray: SprayPattern = .square
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        func v<T: Decodable>(_ key: CodingKeys, _ fallback: T) -> T { (try? c.decodeIfPresent(T.self, forKey: key)) ?? fallback }
+        xp = v(.xp, 0); achievements = v(.achievements, [:]); counters = v(.counters, [:])
+        daily = v(.daily, []); dailyDay = v(.dailyDay, ""); weekly = v(.weekly, []); weeklyWeek = v(.weeklyWeek, "")
+        mapStars = v(.mapStars, [:]); missionsDone = v(.missionsDone, [:]); skin = v(.skin, .factory); spray = v(.spray, .square)
+    }
+}
+
+@Observable
+final class Progression {
+    static let shared = Progression()
+    static let maxLevel = 50
+
+    private(set) var data: ProgressData
+    /// The newest unlocked achievement, shown as a toast.
+    var toast: Achievement?
+
+    private static var fileURL: URL? {
+        guard let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return nil }
+        let folder = dir.appendingPathComponent("SquareWar", isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder.appendingPathComponent("progress.json")
+    }
+
+    private init() {
+        if let url = Self.fileURL, let d = try? Data(contentsOf: url), let decoded = try? JSONDecoder().decode(ProgressData.self, from: d) {
+            data = decoded
+        } else {
+            data = ProgressData()
+        }
+        refreshChallenges()
+    }
+
+    func save() {
+        guard let url = Self.fileURL, let d = try? JSONEncoder().encode(data) else { return }
+        try? d.write(to: url, options: .atomic)
+    }
+
+    func reset() {
+        data = ProgressData()
+        refreshChallenges()
+        save()
+    }
+
+    // MARK: Levels
+
+    /// XP needed to go from `level` to the next one.
+    static func xpForLevel(_ level: Int) -> Int { 400 + (level - 1) * 120 }
+
+    static func level(forXP xp: Int) -> (level: Int, into: Int, needed: Int) {
+        var level = 1
+        var left = xp
+        while level < maxLevel && left >= xpForLevel(level) {
+            left -= xpForLevel(level)
+            level += 1
+        }
+        return (level, left, level < maxLevel ? xpForLevel(level) : 0)
+    }
+
+    var level: Int { Self.level(forXP: data.xp).level }
+    var levelProgress: Double {
+        let l = Self.level(forXP: data.xp)
+        return l.needed > 0 ? Double(l.into) / Double(l.needed) : 1
+    }
+
+    func addXP(_ amount: Int) {
+        guard amount > 0 else { return }
+        data.xp += amount
+        if WeaponSkin.allCases.allSatisfy({ $0.unlockLevel <= level }) { unlock(.collector) }
+        save()
+    }
+
+    // MARK: Cosmetics
+
+    var selectedSkin: WeaponSkin { data.skin.unlockLevel <= level ? data.skin : .factory }
+    var selectedSpray: SprayPattern? { data.spray.unlockLevel <= level ? data.spray : .square }
+
+    func select(skin: WeaponSkin) {
+        guard skin.unlockLevel <= level else { return }
+        data.skin = skin
+        save()
+    }
+
+    func select(spray: SprayPattern) {
+        guard spray.unlockLevel <= level else { return }
+        data.spray = spray
+        save()
+    }
+
+    static func crosshairUnlockLevel(_ c: CrosshairColor) -> Int {
+        let index = CrosshairColor.allCases.firstIndex(of: c) ?? 0
+        return index < 3 ? 1 : 2 + index * 3
+    }
+
+    // MARK: Achievements
+
+    func unlock(_ a: Achievement) {
+        guard data.achievements[a.rawValue] == nil else { return }
+        data.achievements[a.rawValue] = Date()
+        toast = a
+        data.xp += 100
+        save()
+    }
+
+    func isUnlocked(_ a: Achievement) -> Bool { data.achievements[a.rawValue] != nil }
+
+    private func count(_ key: String, by n: Int = 1) -> Int {
+        data.counters[key, default: 0] += n
+        return data.counters[key] ?? 0
+    }
+
+    // MARK: Map stars
+
+    func stars(for map: MapID) -> Int { data.mapStars[map.rawValue] ?? 0 }
+
+    func recordWin(on map: MapID, difficulty: BotDifficulty) {
+        let stars: Int
+        switch difficulty {
+        case .easy: stars = 1
+        case .normal: stars = 1
+        case .hard: stars = 2
+        case .expert: stars = 3
+        }
+        if stars > self.stars(for: map) { data.mapStars[map.rawValue] = stars }
+    }
+
+    // MARK: Missions
+
+    func missionStars(_ id: MissionID) -> Int { data.missionsDone[id.rawValue] ?? 0 }
+
+    func completeMission(_ id: MissionID, stars: Int) {
+        let first = data.missionsDone[id.rawValue] == nil
+        data.missionsDone[id.rawValue] = max(stars, data.missionsDone[id.rawValue] ?? 0)
+        if first { data.xp += 150 }
+        if MissionID.allCases.allSatisfy({ data.missionsDone[$0.rawValue] != nil }) { unlock(.graduate) }
+        save()
+    }
+
+    // MARK: Challenges
+
+    static func dayKey(_ date: Date = Date()) -> String {
+        let c = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: date)
+        return "\(c.year ?? 0)-\(c.month ?? 0)-\(c.day ?? 0)"
+    }
+
+    static func weekKey(_ date: Date = Date()) -> String {
+        let c = Calendar(identifier: .iso8601).dateComponents([.yearForWeekOfYear, .weekOfYear], from: date)
+        return "\(c.yearForWeekOfYear ?? 0)-W\(c.weekOfYear ?? 0)"
+    }
+
+    /// New daily and weekly challenges, picked from the date so everyone gets the same ones that day.
+    func refreshChallenges(now: Date = Date()) {
+        let day = Self.dayKey(now)
+        if data.dailyDay != day {
+            data.dailyDay = day
+            data.daily = Self.makeChallenges(seed: day, count: 3, weekly: false)
+        }
+        let week = Self.weekKey(now)
+        if data.weeklyWeek != week {
+            data.weeklyWeek = week
+            data.weekly = Self.makeChallenges(seed: week, count: 3, weekly: true)
+        }
+    }
+
+    static func makeChallenges(seed: String, count: Int, weekly: Bool) -> [Challenge] {
+        var hash: UInt64 = 1469598103934665603
+        for b in seed.utf8 { hash = (hash ^ UInt64(b)) &* 1099511628211 }
+        var rng = SeededRandom(seed: hash)
+        var kinds = Challenge.Kind.allCases.shuffledDeterministic(&rng)
+        var out: [Challenge] = []
+        for _ in 0..<count {
+            let kind = kinds.removeFirst()
+            let base: Int
+            switch kind {
+            case .kills: base = 25
+            case .headshots: base = 10
+            case .wins: base = 2
+            case .plants, .defuses, .rescues: base = 2
+            case .grenadeHits, .flashes: base = 5
+            case .rounds: base = 10
+            case .wallbangs, .knifeKills: base = 2
+            case .pistolKills: base = 8
+            }
+            let target = weekly ? base * 5 : base
+            out.append(Challenge(kind: kind, target: target, weekly: weekly, xp: weekly ? 1_200 : 300))
+        }
+        return out
+    }
+
+    private func advance(_ kind: Challenge.Kind, by n: Int = 1) {
+        for i in data.daily.indices where data.daily[i].kind == kind && !data.daily[i].done {
+            data.daily[i].progress += n
+            if data.daily[i].done { data.xp += data.daily[i].xp }
+        }
+        for i in data.weekly.indices where data.weekly[i].kind == kind && !data.weekly[i].done {
+            data.weekly[i].progress += n
+            if data.weekly[i].done { data.xp += data.weekly[i].xp }
+        }
+    }
+
+    // MARK: Events
+
+    func handle(_ event: GameEvent) {
+        refreshChallenges()
+        switch event {
+        case .kill(let weapon, let headshot, let wallbang, _):
+            advance(.kills)
+            if headshot { advance(.headshots) }
+            if wallbang { advance(.wallbangs); unlock(.wallbanger) }
+            if weapon == .knife { advance(.knifeKills) }
+            if weapon.spec.category == .pistol { advance(.pistolKills) }
+            unlock(.firstBlood)
+            if headshot && count("headshots") >= 100 { unlock(.sharpshooter) }
+        case .roundWon(let pistolsOnly, let clutch):
+            advance(.rounds)
+            if clutch >= 3 { unlock(.clutch) }
+            if pistolsOnly && count("ecoWins") >= 5 { unlock(.ecoWarrior) }
+        case .roundLost:
+            break
+        case .matchFinished(let won, let mode, let map, let difficulty):
+            if won {
+                advance(.wins)
+                recordWin(on: map, difficulty: difficulty)
+                if count("wins") >= 10 { unlock(.champion) }
+                if difficulty == .expert { unlock(.expertSlayer) }
+                if mode == .armsRace { unlock(.armsRaceWinner) }
+            }
+            if count("matches") >= 50 { unlock(.marathon) }
+            save()
+        case .bombPlanted:
+            advance(.plants)
+            if count("plants") >= 10 { unlock(.demolition) }
+        case .bombDefused:
+            advance(.defuses)
+            if count("defuses") >= 5 { unlock(.defuser) }
+        case .hostageRescued:
+            advance(.rescues)
+            if count("rescues") >= 10 { unlock(.rescuer) }
+        case .enemyFlashed:
+            advance(.flashes)
+            if count("flashes") >= 25 { unlock(.flashMaster) }
+        case .grenadeHit:
+            advance(.grenadeHits)
+        default:
+            break
+        }
+    }
+}
