@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// Lifetime statistics from training and aim sessions.
+/// Lifetime statistics from matches, training and aim sessions.
 struct StatsView: View {
     @State private var store = StatsStore.shared
     @State private var confirmReset = false
@@ -18,6 +18,37 @@ struct StatsView: View {
         let s = store.stats
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                SectionHeader(key: "stats.matches")
+                LazyVGrid(columns: columns, spacing: 10) {
+                    StatTile(title: "stats.played", value: "\(s.matchesPlayed)", symbol: "flag.fill")
+                    StatTile(title: "stats.winRate", value: percent(s.winRate), symbol: "trophy.fill")
+                    StatTile(title: "stats.kd", value: String(format: "%.2f", s.killDeathRatio), symbol: "chart.line.uptrend.xyaxis")
+                    StatTile(title: "stats.roundsWon", value: "\(s.roundsWon)", symbol: "checkmark.seal.fill")
+                    StatTile(title: "stats.assists", value: "\(s.assists)", symbol: "person.2.fill")
+                    StatTile(title: "stats.objectives", value: "\(s.bombsPlanted + s.bombsDefused + s.hostagesRescued)", symbol: "scope")
+                }
+                if !s.modePlayed.isEmpty {
+                    SectionHeader(key: "stats.byMode")
+                    VStack(spacing: 6) {
+                        ForEach(GameMode.allCases.filter { (s.modePlayed[$0.rawValue] ?? 0) > 0 }) { mode in
+                            let played = s.modePlayed[mode.rawValue] ?? 0
+                            let won = s.modeWins[mode.rawValue] ?? 0
+                            BreakdownRow(title: Text(mode.titleKey), value: String(format: L10n.string("stats.wonOf"), won, played),
+                                         fraction: Double(won) / Double(max(1, played)))
+                        }
+                    }
+                }
+                if !s.mapPlayed.isEmpty {
+                    SectionHeader(key: "stats.byMap")
+                    let most = Double(s.mapPlayed.values.max() ?? 1)
+                    VStack(spacing: 6) {
+                        ForEach(MapID.allCases.filter { (s.mapPlayed[$0.rawValue] ?? 0) > 0 }) { map in
+                            let played = s.mapPlayed[map.rawValue] ?? 0
+                            BreakdownRow(title: Text(LocalizedStringKey(map.titleKey)), value: String(format: L10n.string("stats.timesPlayed"), played),
+                                         fraction: Double(played) / most)
+                        }
+                    }
+                }
                 SectionHeader(key: "stats.combat")
                 LazyVGrid(columns: columns, spacing: 10) {
                     StatTile(title: "stats.kills", value: "\(s.kills)", symbol: "scope")
@@ -56,6 +87,33 @@ struct StatsView: View {
     private func duration(_ seconds: Double) -> String {
         let m = Int(seconds) / 60
         return m >= 60 ? "\(m / 60)h \(m % 60)m" : "\(m)m"
+    }
+}
+
+/// A labelled bar for per-mode and per-map figures.
+struct BreakdownRow: View {
+    let title: Text
+    let value: String
+    let fraction: Double
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                title.font(.callout.weight(.semibold))
+                Spacer()
+                Text(verbatim: value).font(.callout.monospacedDigit()).foregroundStyle(.secondary)
+            }
+            GeometryReader { g in
+                ZStack(alignment: .leading) {
+                    Rectangle().fill(Color.primary.opacity(0.08))
+                    Rectangle().fill(Palette.amber).frame(width: g.size.width * min(1, max(0, fraction)))
+                }
+            }
+            .frame(height: 6)
+            .clipShape(PixelCornerShape(step: 2))
+        }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
     }
 }
 
