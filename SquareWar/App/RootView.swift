@@ -14,7 +14,22 @@ enum GameMode: String, CaseIterable, Identifiable, Hashable {
     var id: String { rawValue }
     var titleKey: LocalizedStringKey { LocalizedStringKey("mode.\(rawValue)") }
     var detailKey: LocalizedStringKey { LocalizedStringKey("mode.\(rawValue).detail") }
-    var isAvailable: Bool { self == .freeTraining || self == .aimLab }
+    var isAvailable: Bool { true }
+    /// Modes with teams and bots.
+    var hasBots: Bool { self == .bombDefusal || self == .hostageRescue || self == .teamDeathmatch || self == .armsRace }
+    var isRoundBased: Bool { self == .bombDefusal || self == .hostageRescue }
+    var usesEconomy: Bool { isRoundBased }
+    var respawns: Bool { self == .teamDeathmatch || self == .armsRace || self == .freeTraining || self == .aimLab }
+    /// Maps this mode can be played on.
+    var maps: [MapID] {
+        switch self {
+        case .aimLab: [.aimRange]
+        case .freeTraining: MapID.allCases.filter { $0 != .aimRange }
+        case .bombDefusal: [.sandstoneCitadel, .frostbyteStation, .harbor17, .jungleRuins]
+        case .hostageRescue: [.blocktownOffice]
+        case .teamDeathmatch, .armsRace: [.pixelArena, .sandstoneCitadel, .frostbyteStation, .harbor17, .jungleRuins, .blocktownOffice]
+        }
+    }
 
     var symbol: String {
         switch self {
@@ -27,12 +42,18 @@ enum GameMode: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    var defaultMap: MapID { self == .aimLab ? .aimRange : .sandstoneCitadel }
+    var defaultMap: MapID { maps.first ?? .sandstoneCitadel }
 }
 
 struct GameConfig: Hashable {
     var mode: GameMode
     var map: MapID
+    var team: TeamChoice = .auto
+    var botsPerTeam = 5
+    var difficulty: BotDifficulty = .normal
+    var length: MatchLength = .short
+    var mission: MissionID?
+    var network: NetworkRole?
 }
 
 enum AppScreen: Equatable {

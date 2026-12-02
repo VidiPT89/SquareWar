@@ -12,6 +12,10 @@ struct PlayMenuView: View {
     @Environment(AppRouter.self) private var router
     @State private var mode: GameMode = .freeTraining
     @State private var map: MapID = .sandstoneCitadel
+    @State private var team: TeamChoice = .auto
+    @State private var bots = 5
+    @State private var length: MatchLength = .short
+    private var settings: AppSettings { AppSettings.shared }
 
     private let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
 
@@ -37,7 +41,7 @@ struct PlayMenuView: View {
                 SectionHeader(key: "play.map")
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 10) {
-                        ForEach(MapID.allCases.filter { $0 != .aimRange || mode == .aimLab }) { m in
+                        ForEach(mode.maps) { m in
                             MapCard(map: m, selected: m == map, enabled: allowed(m)) {
                                 AudioEngine.shared.play(allowed(m) ? .uiClick : .deny)
                                 if allowed(m) { map = m }
@@ -46,13 +50,15 @@ struct PlayMenuView: View {
                     }
                     .padding(.vertical, 2)
                 }
+                if mode.hasBots { matchOptions }
                 Text(mode.detailKey)
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Button {
                     AudioEngine.shared.play(.uiClick)
-                    router.start(GameConfig(mode: mode, map: map))
+                    router.start(GameConfig(mode: mode, map: map, team: team, botsPerTeam: bots,
+                                            difficulty: settings.botDifficulty, length: length))
                 } label: {
                     Label("play.start", systemImage: "play.fill").frame(maxWidth: .infinity)
                 }
@@ -62,8 +68,38 @@ struct PlayMenuView: View {
         .scrollIndicators(.hidden)
     }
 
-    private func allowed(_ m: MapID) -> Bool {
-        mode == .aimLab ? m == .aimRange : (m.isPlayable && m != .aimRange)
+    private func allowed(_ m: MapID) -> Bool { mode.maps.contains(m) }
+
+    @ViewBuilder private var matchOptions: some View {
+        @Bindable var settings = settings
+        SectionHeader(key: "play.options")
+        VStack(spacing: 10) {
+            OptionRow(key: "play.team") {
+                Picker("play.team", selection: $team) {
+                    ForEach(TeamChoice.allCases) { Text(LocalizedStringKey($0.titleKey)).tag($0) }
+                }
+            }
+            OptionRow(key: "play.difficulty") {
+                Picker("play.difficulty", selection: $settings.botDifficulty) {
+                    ForEach(BotDifficulty.allCases) { Text(LocalizedStringKey($0.titleKey)).tag($0) }
+                }
+            }
+            OptionRow(key: "play.players") {
+                Stepper(value: $bots, in: 1...5) {
+                    Text(verbatim: "\(bots) vs \(bots)").monospacedDigit()
+                }
+                .accessibilityValue(Text(verbatim: "\(bots)"))
+            }
+            if mode.isRoundBased {
+                OptionRow(key: "play.length") {
+                    Picker("play.length", selection: $length) {
+                        ForEach(MatchLength.allCases) { Text(LocalizedStringKey($0.titleKey)).tag($0) }
+                    }
+                }
+            }
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
     }
 }
 
@@ -164,5 +200,21 @@ struct MapThumbnail: View {
         case .pixelArena: (Color(red: 0.25, green: 0.2, blue: 0.4), Color(red: 0.9, green: 0.3, blue: 0.5), Color(red: 0.2, green: 0.2, blue: 0.3), Color(red: 0.3, green: 0.9, blue: 0.9))
         case .aimRange: (Color(red: 0.95, green: 0.62, blue: 0.4), Color(red: 0.78, green: 0.78, blue: 0.76), Color(red: 0.34, green: 0.35, blue: 0.37), Color(red: 0.9, green: 0.22, blue: 0.2))
         }
+    }
+}
+
+private struct OptionRow<Content: View>: View {
+    let key: LocalizedStringKey
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(key)
+                .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                .frame(minWidth: 90, alignment: .leading)
+            content.frame(maxWidth: .infinity, alignment: .trailing)
+        }
+        .padding(10)
+        .background(Color.primary.opacity(0.04), in: PixelCornerShape(step: 4))
     }
 }
