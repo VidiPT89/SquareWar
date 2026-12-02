@@ -61,7 +61,9 @@ struct MainMenuView: View {
         .onAppear {
             AudioEngine.shared.startMusic()
             withAnimation(.spring(response: 0.7, dampingFraction: 0.85).delay(0.1)) { appeared = true }
+            GameCenter.shared.showAccessPoint(true)
         }
+        .onDisappear { GameCenter.shared.showAccessPoint(false) }
     }
 
     private var scrim: some View {

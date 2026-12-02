@@ -49,6 +49,7 @@
 		7C8F1932F62EAAEEF627CA8C /* WeaponDatabase.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1D49E571E16C31B2BEF6208 /* WeaponDatabase.swift */; };
 		86159A73A144352BFD0C1B09 /* Block.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC437FC40CEDC05BC088BCE5 /* Block.swift */; };
 		8EFA90BF7ADC1CDDA2B2070C /* BuyMenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D8DEFD0AAA28CAF102F9BA1 /* BuyMenuView.swift */; };
+		900FF55A96B6D87956F8DCE2 /* GameCenterArtTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24648F68962F301AD3DD218C /* GameCenterArtTests.swift */; };
 		91A483924C9A6879F1680070 /* AudioCompat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48CC8DD6D54CBDB4441C0183 /* AudioCompat.swift */; };
 		95B9F44684B53C19C995D6CD /* SquareWarApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EF625C58F48B16F82951A30 /* SquareWarApp.swift */; };
 		98ECBB73932090841497C5C8 /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0648034C11932CD8D26FD6E8 /* L10n.swift */; };
@@ -78,6 +79,7 @@
 		DA27A831E84E03C38AFB8759 /* NetSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E59F9CCA7C40C3C66B42633 /* NetSync.swift */; };
 		DF648A35CB1B1D8CB2D9E5BD /* ProgressViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB385FB7C3A8325DE60651B5 /* ProgressViews.swift */; };
 		E28F60F10B24E2BAEB425095 /* ViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD2786018033756631E3E1B3 /* ViewModel.swift */; };
+		E39592A1CFF588F23E5E5DF3 /* GameCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CD6770F62A10FAB0473E184 /* GameCenter.swift */; };
 		ED1641A2D1D15DFA29B19582 /* RenderTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = DADF5215FADFE46BBABD5212 /* RenderTypes.swift */; };
 		F07BA0B05FE25B16D5CB60CB /* TextureAtlas.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7752BFE16B1B427F366B5E3 /* TextureAtlas.swift */; };
 		F4B6D299FF9BB09BBF3767EA /* EngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A3C69474AA2F5B8B6E75F25 /* EngineTests.swift */; };
@@ -103,11 +105,13 @@
 		0784305F531FB32B77074D07 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		0827242E4EEEB700CCCF368F /* Movement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Movement.swift; sourceTree = "<group>"; };
 		09E5FC7B6F3520D335A8E27A /* NavGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavGrid.swift; sourceTree = "<group>"; };
+		0CD6770F62A10FAB0473E184 /* GameCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCenter.swift; sourceTree = "<group>"; };
 		0D8DEFD0AAA28CAF102F9BA1 /* BuyMenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuyMenuView.swift; sourceTree = "<group>"; };
 		12B46B593F3774517934754D /* ScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
 		19152519B83E5773EF7B11EB /* MenuShowcase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuShowcase.swift; sourceTree = "<group>"; };
 		1CAEE8A3D0F00D00C8A86148 /* MatchHUD.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchHUD.swift; sourceTree = "<group>"; };
 		1D7D93B7E30D89A2DEB0FC0E /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
+		24648F68962F301AD3DD218C /* GameCenterArtTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCenterArtTests.swift; sourceTree = "<group>"; };
 		264E5C5822C5B3F1DC7DC4F3 /* World.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = World.swift; sourceTree = "<group>"; };
 		2783B69EB033656280A905D9 /* KeyBindings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyBindings.swift; sourceTree = "<group>"; };
 		282433F3F58B642EC6B27722 /* SquareWarTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SquareWarTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -214,6 +218,7 @@
 		111575E07F6AFCEED1160404 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				0CD6770F62A10FAB0473E184 /* GameCenter.swift */,
 				0648034C11932CD8D26FD6E8 /* L10n.swift */,
 				9C04B9013EFDB0122CD16074 /* MathUtils.swift */,
 				0784305F531FB32B77074D07 /* Theme.swift */,
@@ -288,6 +293,7 @@
 			isa = PBXGroup;
 			children = (
 				9A3C69474AA2F5B8B6E75F25 /* EngineTests.swift */,
+				24648F68962F301AD3DD218C /* GameCenterArtTests.swift */,
 				66555F6A2CCFF9A50CA7607C /* MatchTests.swift */,
 				12B46B593F3774517934754D /* ScreenshotTests.swift */,
 			);
@@ -534,6 +540,7 @@
 				6F0EE6F1B26134973663CCA7 /* Combat.swift in Sources */,
 				21F70054BA30B3B6A4983F10 /* CrosshairView.swift in Sources */,
 				FE2517BF0DD4BF5D0774F939 /* Dummy.swift in Sources */,
+				E39592A1CFF588F23E5E5DF3 /* GameCenter.swift in Sources */,
 				F51BA6C740232FF649C3E84F /* GameEvent.swift in Sources */,
 				B844B84F96193EE6815799FD /* GameSession.swift in Sources */,
 				F7A2FFDEFBE3F87619B07822 /* GameView.swift in Sources */,
@@ -600,6 +607,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F4B6D299FF9BB09BBF3767EA /* EngineTests.swift in Sources */,
+				900FF55A96B6D87956F8DCE2 /* GameCenterArtTests.swift in Sources */,
 				21AE9BA9E85081578D89E1CD /* MatchTests.swift in Sources */,
 				562C38AE3958CF670CBBE9E8 /* ScreenshotTests.swift in Sources */,
 			);
@@ -796,6 +804,8 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = "Config/SquareWar-iOS.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "Config/SquareWar-iOS.entitlements";
 				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Config/SquareWar-macOS.entitlements";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -835,6 +845,8 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = "Config/SquareWar-iOS.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "Config/SquareWar-iOS.entitlements";
 				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Config/SquareWar-macOS.entitlements";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				ENABLE_HARDENED_RUNTIME = YES;

@@ -285,6 +285,7 @@ final class Progression {
         data.xp += amount
         if WeaponSkin.allCases.allSatisfy({ $0.unlockLevel <= level }) { unlock(.collector) }
         save()
+        GameCenter.shared.submit(data.xp, to: .experience)
     }
 
     // MARK: Cosmetics
@@ -325,6 +326,8 @@ final class Progression {
         toast = a
         data.xp += 100
         save()
+        GameCenter.shared.report(a)
+        GameCenter.shared.submit(data.xp, to: .experience)
     }
 
     func isUnlocked(_ a: Achievement) -> Bool { data.achievements[a.rawValue] != nil }

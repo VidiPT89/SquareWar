@@ -22,6 +22,7 @@ struct SquareWarApp: App {
                 .onAppear {
                     AudioEngine.shared.start()
                     applyAppearance()
+                    GameCenter.shared.signIn()
                 }
                 .onChange(of: settings.appearance) { applyAppearance() }
                 .onChange(of: settings.masterVolume) { AudioEngine.shared.applyVolumes() }

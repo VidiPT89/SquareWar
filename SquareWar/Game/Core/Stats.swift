@@ -93,6 +93,8 @@ final class StatsStore {
     func save() {
         guard let url = Self.fileURL, let data = try? JSONEncoder().encode(stats) else { return }
         try? data.write(to: url, options: .atomic)
+        GameCenter.shared.submit(stats.kills, to: .kills)
+        GameCenter.shared.submit(stats.aimBestScore, to: .aimLab)
     }
 
     func reset() {
