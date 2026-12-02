@@ -1,0 +1,134 @@
+//
+//  GameView.swift
+//  Square War
+//
+//  Created by David Arsénio Martins.
+//
+
+import SwiftUI
+
+/// A match on screen: the Metal view, the HUD and the overlays (buy, pause, results).
+struct GameView: View {
+    let config: GameConfig
+    @Environment(AppRouter.self) private var router
+    @Environment(AppSettings.self) private var settings
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var session: GameSession?
+
+    var body: some View {
+        ZStack {
+            Color.black.ignoresSafeArea()
+            if let session {
+                MetalView(driver: session, preferredFPS: settings.fpsLimit,
+                          onMouseDown: { session.capturePointer() },
+                          onFPS: { session.hud.set(\.fps, $0) })
+                    .ignoresSafeArea()
+                HUDView(session: session)
+                #if os(iOS)
+                if !session.hud.paused && !session.hud.buyOpen && session.hud.aimResult == nil && !session.hud.loading {
+                    TouchControlsView(session: session)
+                }
+                #endif
+                if session.hud.buyOpen {
+                    Color.black.opacity(0.25).ignoresSafeArea()
+                        .onTapGesture { session.toggleBuy() }
+                    BuyMenuView(session: session)
+                        .padding(30)
+                        .transition(.scale(scale: 0.94).combined(with: .opacity))
+                }
+                if session.hud.paused {
+                    PauseMenuView(session: session, onLeave: leave)
+                        .transition(.opacity)
+                }
+                if let result = session.hud.aimResult {
+                    AimLabResultsView(result: result, onAgain: { session.restart() }, onLeave: leave)
+                        .transition(.opacity)
+                }
+            }
+            if session?.hud.loading ?? true {
+                LoadingView(config: config)
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.25), value: session?.hud.buyOpen)
+        .animation(.easeInOut(duration: 0.25), value: session?.hud.paused)
+        .animation(.easeInOut(duration: 0.5), value: session?.hud.loading)
+        .task {
+            let world = await MapStore.shared.fresh(config.map)
+            let s = GameSession(config: config, world: world)
+            s.start()
+            session = s
+        }
+        .onDisappear { session?.shutdown() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active, let session, !session.paused, !session.hud.loading { session.togglePause() }
+        }
+        #if os(iOS)
+        .statusBarHidden()
+        .persistentSystemOverlays(.hidden)
+        #endif
+    }
+
+    private func leave() {
+        session?.shutdown()
+        AudioEngine.shared.startMusic()
+        router.showMenu()
+    }
+}
+
+/// Shown while the map is built and meshed.
+private struct LoadingView: View {
+    let config: GameConfig
+    @State private var tip = Int.random(in: 1...8)
+
+    var body: some View {
+        ZStack {
+            Palette.ink.ignoresSafeArea()
+            GridPattern().stroke(Color.white.opacity(0.04), lineWidth: 1).ignoresSafeArea()
+            VStack(spacing: 22) {
+                MapThumbnail(map: config.map)
+                    .frame(width: 280, height: 150)
+                    .clipShape(PixelCornerShape(step: 6))
+                    .overlay(PixelCornerShape(step: 6).strokeBorder(Palette.amber.opacity(0.6), lineWidth: 2))
+                Text(LocalizedStringKey(config.map.titleKey))
+                    .font(.system(size: 30, weight: .heavy, design: .rounded))
+                    .textCase(.uppercase)
+                    .tracking(2)
+                    .foregroundStyle(.white)
+                Text(config.mode.titleKey)
+                    .font(.system(.callout, design: .rounded, weight: .heavy))
+                    .textCase(.uppercase)
+                    .tracking(3)
+                    .foregroundStyle(Palette.amber)
+                BlockLoader()
+                Text(LocalizedStringKey("tip.\(tip)"))
+                    .font(.callout)
+                    .foregroundStyle(.white.opacity(0.7))
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: 420)
+            }
+            .padding()
+        }
+        .environment(\.colorScheme, .dark)
+    }
+}
+
+/// Three blocks hopping in turn.
+struct BlockLoader: View {
+    var body: some View {
+        TimelineView(.animation) { timeline in
+            let t = timeline.date.timeIntervalSinceReferenceDate
+            HStack(spacing: 8) {
+                ForEach(0..<3, id: \.self) { i in
+                    let phase = (t * 2.4 - Double(i) * 0.25).truncatingRemainder(dividingBy: 1)
+                    let hop = max(0, sin(phase * .pi * 2)) * 12
+                    Rectangle()
+                        .fill(i == 1 ? Palette.amber : Palette.sand)
+                        .frame(width: 16, height: 16)
+                        .offset(y: -hop)
+                }
+            }
+            .frame(height: 32)
+        }
+    }
+}
