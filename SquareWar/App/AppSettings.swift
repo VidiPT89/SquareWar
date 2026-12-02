@@ -98,6 +98,13 @@ enum CrosshairColor: String, CaseIterable, Identifiable {
     }
 }
 
+/// How well bots react, aim and play as a team.
+enum BotDifficulty: String, CaseIterable, Identifiable, Codable {
+    case easy, normal, hard, expert
+    var id: String { rawValue }
+    var titleKey: String { "difficulty.\(rawValue)" }
+}
+
 /// Every user preference, persisted in UserDefaults and observed by the whole app.
 @Observable
 final class AppSettings {
@@ -117,6 +124,11 @@ final class AppSettings {
     var touchControlOpacity: Double { didSet { save(touchControlOpacity, "touchControlOpacity") } }
     var gyroAim: Bool { didSet { save(gyroAim, "gyroAim") } }
     var haptics: Bool { didSet { save(haptics, "haptics") } }
+    var autoFire: Bool { didSet { save(autoFire, "autoFire") } }
+    var gyroSensitivity: Double { didSet { save(gyroSensitivity, "gyroSensitivity") } }
+    var keyBindings: KeyBindings { didSet { saveJSON(keyBindings, "keyBindings") } }
+    /// Offsets of the touch buttons moved by the player, by button id, in points.
+    var touchLayout: [String: CGPoint] { didSet { saveJSON(touchLayout.mapValues { [$0.x, $0.y] }, "touchLayout") } }
 
     // Graphics
     var viewDistance: Double { didSet { save(viewDistance, "viewDistance") } }
@@ -145,6 +157,8 @@ final class AppSettings {
     var reduceFlashes: Bool { didSet { save(reduceFlashes, "reduceFlashes") } }
     var colorblindTeams: Bool { didSet { save(colorblindTeams, "colorblindTeams") } }
     var grenadeTrajectory: Bool { didSet { save(grenadeTrajectory, "grenadeTrajectory") } }
+    var botDifficulty: BotDifficulty { didSet { save(botDifficulty.rawValue, "botDifficulty") } }
+    var playerName: String { didSet { save(playerName, "playerName") } }
 
     /// Swaps every weapon name for an original fictional name at once.
     static var useFictionalWeaponNames: Bool { GameConstants.useFictionalWeaponNames }
@@ -160,6 +174,10 @@ final class AppSettings {
         touchControlOpacity = d.object(forKey: "touchControlOpacity") as? Double ?? 0.75
         gyroAim = d.bool(forKey: "gyroAim")
         haptics = d.object(forKey: "haptics") as? Bool ?? true
+        autoFire = d.bool(forKey: "autoFire")
+        gyroSensitivity = d.object(forKey: "gyroSensitivity") as? Double ?? 1
+        keyBindings = Self.loadJSON(KeyBindings.self, "keyBindings", d) ?? .standard
+        touchLayout = (Self.loadJSON([String: [Double]].self, "touchLayout", d) ?? [:]).compactMapValues { $0.count == 2 ? CGPoint(x: $0[0], y: $0[1]) : nil }
         viewDistance = d.object(forKey: "viewDistance") as? Double ?? 140
         fieldOfView = d.object(forKey: "fieldOfView") as? Double ?? 90
         fpsLimit = d.object(forKey: "fpsLimit") as? Int ?? 60
@@ -182,6 +200,8 @@ final class AppSettings {
         reduceFlashes = d.bool(forKey: "reduceFlashes")
         colorblindTeams = d.bool(forKey: "colorblindTeams")
         grenadeTrajectory = d.object(forKey: "grenadeTrajectory") as? Bool ?? true
+        botDifficulty = BotDifficulty(rawValue: d.string(forKey: "botDifficulty") ?? "") ?? .normal
+        playerName = d.string(forKey: "playerName") ?? "Player"
         if d.string(forKey: SettingsKey.language) == nil {
             d.set(language.rawValue, forKey: SettingsKey.language)
         }
@@ -195,6 +215,11 @@ final class AppSettings {
         zoomSensitivity = 1
         touchControlScale = 1
         touchControlOpacity = 0.75
+        keyBindings = .standard
+        touchLayout = [:]
+        autoFire = false
+        gyroAim = false
+        gyroSensitivity = 1
     }
 
     func resetCrosshair() {
@@ -208,5 +233,14 @@ final class AppSettings {
 
     private func save(_ value: Any, _ key: String) {
         defaults.set(value, forKey: key)
+    }
+
+    private func saveJSON<T: Encodable>(_ value: T, _ key: String) {
+        if let data = try? JSONEncoder().encode(value) { defaults.set(data, forKey: key) }
+    }
+
+    private static func loadJSON<T: Decodable>(_ type: T.Type, _ key: String, _ d: UserDefaults) -> T? {
+        guard let data = d.data(forKey: key) else { return nil }
+        return try? JSONDecoder().decode(type, from: data)
     }
 }

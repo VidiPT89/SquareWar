@@ -29,6 +29,7 @@ struct SettingsView: View {
     @Environment(AppSettings.self) private var settings
     @Environment(AppRouter.self) private var router
     @State private var tab: SettingsTab = .general
+    @State private var editingTouchLayout = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -103,20 +104,22 @@ struct SettingsView: View {
             SliderRow(title: "settings.touchSize", value: $s.touchControlScale, range: 0.7...1.4, step: 0.05) { "\(Int($0 * 100))%" }
             SliderRow(title: "settings.touchOpacity", value: $s.touchControlOpacity, range: 0.2...1, step: 0.05) { "\(Int($0 * 100))%" }
             ToggleRow(title: "settings.gyro", isOn: $s.gyroAim)
+            if settings.gyroAim {
+                SliderRow(title: "settings.gyroSensitivity", value: $s.gyroSensitivity, range: 0.2...3, step: 0.1) { String(format: "%.1f", $0) }
+            }
+            ToggleRow(title: "settings.autoFire", isOn: $s.autoFire)
             ToggleRow(title: "settings.haptics", isOn: $s.haptics)
+            Button {
+                editingTouchLayout = true
+            } label: {
+                Label("settings.touchLayout", systemImage: "hand.draw.fill").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(VoxelButtonStyle(kind: .secondary, compact: true))
         }
+        .fullScreenCover(isPresented: $editingTouchLayout) { TouchLayoutEditor() }
         #endif
         SettingCard(title: "settings.controls.keys") {
-            ForEach(KeyHelp.rows, id: \.action) { row in
-                HStack {
-                    Text(LocalizedStringKey(row.action)).font(.callout)
-                    Spacer()
-                    Text(verbatim: row.keys)
-                        .font(.system(.caption, design: .monospaced, weight: .bold))
-                        .padding(.horizontal, 8).padding(.vertical, 3)
-                        .background(Color.primary.opacity(0.08), in: PixelCornerShape(step: 2))
-                }
-            }
+            BindingsList()
         }
         Button("settings.reset") { settings.resetControls() }
             .buttonStyle(VoxelButtonStyle(kind: .secondary, compact: true))

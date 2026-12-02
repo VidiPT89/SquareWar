@@ -7,12 +7,94 @@
 
 import SwiftUI
 
+/// Every on-screen button, with its place on a landscape screen (fractions of width and height).
+enum TouchControl: String, CaseIterable, Identifiable {
+    case pause, buy, scoreboard, radio, weapon, grenade, reload, crouch, aim, jump, use, fire
+
+    var id: String { rawValue }
+
+    var symbol: String {
+        switch self {
+        case .pause: "pause.fill"
+        case .buy: "cart.fill"
+        case .scoreboard: "list.number"
+        case .radio: "antenna.radiowaves.left.and.right"
+        case .weapon: "arrow.triangle.2.circlepath"
+        case .grenade: "circle.circle"
+        case .reload: "arrow.clockwise"
+        case .crouch: "chevron.down.2"
+        case .aim: "scope"
+        case .jump: "arrow.up"
+        case .use: "hand.raised.fill"
+        case .fire: "flame.fill"
+        }
+    }
+
+    var titleKey: String { "touch.\(rawValue)" }
+
+    var defaultPoint: CGPoint {
+        switch self {
+        case .pause: CGPoint(x: 0.08, y: 0.09)
+        case .buy: CGPoint(x: 0.15, y: 0.09)
+        case .scoreboard: CGPoint(x: 0.22, y: 0.09)
+        case .radio: CGPoint(x: 0.29, y: 0.09)
+        case .weapon: CGPoint(x: 0.67, y: 0.5)
+        case .grenade: CGPoint(x: 0.77, y: 0.5)
+        case .reload: CGPoint(x: 0.67, y: 0.68)
+        case .crouch: CGPoint(x: 0.67, y: 0.86)
+        case .aim: CGPoint(x: 0.77, y: 0.68)
+        case .jump: CGPoint(x: 0.77, y: 0.86)
+        case .use: CGPoint(x: 0.89, y: 0.47)
+        case .fire: CGPoint(x: 0.89, y: 0.74)
+        }
+    }
+
+    var baseSize: CGFloat {
+        switch self {
+        case .pause, .buy, .scoreboard, .radio: 40
+        case .fire: 92
+        case .jump: 58
+        case .crouch, .aim: 52
+        default: 46
+        }
+    }
+
+    /// Held while touched (the rest are taps).
+    var heldAction: GameAction? {
+        switch self {
+        case .crouch: .crouch
+        case .aim: .aim
+        case .jump: .jump
+        case .use: .use
+        case .scoreboard: .scoreboard
+        default: nil
+        }
+    }
+
+    var tapAction: GameAction? {
+        switch self {
+        case .weapon: .nextWeapon
+        case .grenade: .slot4
+        case .reload: .reload
+        default: nil
+        }
+    }
+}
+
+extension AppSettings {
+    /// Where a touch button sits, as a fraction of the screen.
+    func touchPoint(_ control: TouchControl) -> CGPoint {
+        touchLayout[control.rawValue] ?? control.defaultPoint
+    }
+}
+
 #if os(iOS)
 /// On-screen controls for iPhone and iPad: a floating joystick on the left, look by dragging on the right,
-/// and buttons for every action.
+/// and buttons that can be moved anywhere in Settings.
 struct TouchControlsView: View {
     let session: GameSession
     @Environment(AppSettings.self) private var settings
+    @State private var radioOpen = false
 
     var body: some View {
         GeometryReader { proxy in
@@ -24,44 +106,135 @@ struct TouchControlsView: View {
                         .frame(width: proxy.size.width * 0.42)
                     LookArea { delta in session.input.touchLook += lookScale(delta) }
                 }
-                VStack {
-                    HStack {
-                        TouchButton(symbol: "pause.fill", size: 40 * scale, opacity: opacity) { session.togglePause() }
-                        TouchButton(symbol: "cart.fill", size: 40 * scale, opacity: opacity) { session.toggleBuy() }
-                        Spacer()
+                ForEach(TouchControl.allCases) { control in
+                    if isShown(control) {
+                        button(for: control, scale: scale, opacity: opacity)
+                            .position(x: settings.touchPoint(control).x * proxy.size.width, y: settings.touchPoint(control).y * proxy.size.height)
                     }
-                    Spacer()
                 }
-                .padding(.leading, 70)
-                .padding(.top, 14)
-                VStack {
-                    Spacer()
-                    HStack(alignment: .bottom, spacing: 12 * scale) {
-                        Spacer()
-                        VStack(spacing: 12 * scale) {
-                            TouchButton(symbol: "arrow.triangle.2.circlepath", size: 46 * scale, opacity: opacity) { session.input.tap(.nextWeapon) }
-                            TouchButton(symbol: "arrow.clockwise", size: 46 * scale, opacity: opacity) { session.input.tap(.reload) }
-                            HoldButton(symbol: "chevron.down.2", size: 52 * scale, opacity: opacity, action: .crouch, input: session.input)
-                        }
-                        VStack(spacing: 12 * scale) {
-                            TouchButton(symbol: "circle.circle", size: 46 * scale, opacity: opacity) { session.input.tap(.slot4) }
-                            HoldButton(symbol: "scope", size: 52 * scale, opacity: opacity, action: .aim, input: session.input)
-                            HoldButton(symbol: "arrow.up", size: 58 * scale, opacity: opacity, action: .jump, input: session.input)
-                        }
-                        FireButton(size: 92 * scale, opacity: opacity, input: session.input) { delta in session.input.touchLook += lookScale(delta) }
+                if radioOpen {
+                    RadioPicker { message in
+                        session.sendRadio(message)
+                        radioOpen = false
                     }
-                    .padding(.trailing, 60)
-                    .padding(.bottom, 28)
+                    .position(x: settings.touchPoint(.radio).x * proxy.size.width + 120, y: proxy.size.height * 0.42)
+                    .transition(.opacity)
                 }
             }
         }
         .ignoresSafeArea()
+        .animation(.easeOut(duration: 0.15), value: radioOpen)
+    }
+
+    private func isShown(_ control: TouchControl) -> Bool {
+        switch control {
+        case .scoreboard, .radio: session.config.mode.hasBots
+        case .buy: session.config.mode != .aimLab && session.config.mode != .armsRace
+        case .use: session.config.mode.isRoundBased || session.mission != nil
+        default: true
+        }
+    }
+
+    @ViewBuilder private func button(for control: TouchControl, scale: CGFloat, opacity: Double) -> some View {
+        let size = control.baseSize * scale
+        switch control {
+        case .fire:
+            FireButton(size: size, opacity: opacity, input: session.input) { delta in session.input.touchLook += lookScale(delta) }
+        case .pause:
+            TouchButton(control: control, size: size, opacity: opacity) { session.togglePause() }
+        case .buy:
+            TouchButton(control: control, size: size, opacity: opacity) { session.toggleBuy() }
+        case .radio:
+            TouchButton(control: control, size: size, opacity: opacity) { radioOpen.toggle() }
+        default:
+            if let held = control.heldAction {
+                HoldButton(control: control, size: size, opacity: opacity, action: held, input: session.input)
+            } else if let tap = control.tapAction {
+                TouchButton(control: control, size: size, opacity: opacity) { session.input.tap(tap) }
+            }
+        }
     }
 
     private func lookScale(_ delta: CGSize) -> Vec2 {
         let degreesPerPoint = 0.22 * settings.mouseSensitivity / 2.5
         let radians = Float(degreesPerPoint * .pi / 180)
         return Vec2(Float(delta.width) * radians, -Float(delta.height) * radians * (settings.invertY ? -1 : 1))
+    }
+}
+
+/// Radio lines to tap, for touch screens without number keys.
+private struct RadioPicker: View {
+    let onPick: (RadioMessage) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach([RadioMessage.followMe, .holdPosition, .goA, .goB, .needBackup, .enemySpotted, .affirmative], id: \.self) { message in
+                Button { onPick(message) } label: {
+                    Text(LocalizedStringKey(message.textKey))
+                        .font(.system(.callout, design: .rounded, weight: .bold))
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 12).padding(.vertical, 7)
+                        .background(.black.opacity(0.55), in: PixelCornerShape(step: 2))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .frame(width: 210)
+    }
+}
+
+/// Moves the touch buttons by dragging them; positions are saved for this device.
+struct TouchLayoutEditor: View {
+    @Environment(AppSettings.self) private var settings
+    @Environment(\.dismiss) private var dismiss
+    @State private var dragging: TouchControl?
+
+    var body: some View {
+        GeometryReader { proxy in
+            ZStack {
+                LinearGradient(colors: [Palette.night, Palette.ink], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
+                GridPattern().stroke(Color.white.opacity(0.05), lineWidth: 1).ignoresSafeArea()
+                VStack(spacing: 10) {
+                    Text("settings.touchLayout.help")
+                        .font(.system(.callout, design: .rounded, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.75))
+                    HStack(spacing: 10) {
+                        Button("settings.touchLayout.reset") { settings.touchLayout = [:] }
+                            .buttonStyle(VoxelButtonStyle(kind: .secondary, compact: true))
+                        Button("common.done") { dismiss() }
+                            .buttonStyle(VoxelButtonStyle(kind: .primary, compact: true))
+                    }
+                    .frame(maxWidth: 360)
+                }
+                .position(x: proxy.size.width / 2, y: proxy.size.height * 0.3)
+                ForEach(TouchControl.allCases) { control in
+                    let p = settings.touchPoint(control)
+                    let size = control.baseSize * CGFloat(settings.touchControlScale)
+                    Image(systemName: control.symbol)
+                        .font(.system(size: size * 0.38, weight: .bold))
+                        .foregroundStyle(dragging == control ? Palette.ink : .white)
+                        .frame(width: size, height: size)
+                        .background(dragging == control ? AnyShapeStyle(Palette.accentGradient) : AnyShapeStyle(Color.white.opacity(0.15)), in: Circle())
+                        .overlay(Circle().stroke(.white.opacity(0.6), lineWidth: 2))
+                        .position(x: p.x * proxy.size.width, y: p.y * proxy.size.height)
+                        .accessibilityLabel(Text(LocalizedStringKey(control.titleKey)))
+                        .gesture(
+                            DragGesture()
+                                .onChanged { value in
+                                    dragging = control
+                                    let x = min(0.97, max(0.03, value.location.x / proxy.size.width))
+                                    let y = min(0.95, max(0.05, value.location.y / proxy.size.height))
+                                    settings.touchLayout[control.rawValue] = CGPoint(x: x, y: y)
+                                }
+                                .onEnded { _ in dragging = nil }
+                        )
+                }
+            }
+        }
+        .ignoresSafeArea()
+        .environment(\.colorScheme, .dark)
+        .statusBarHidden()
     }
 }
 
@@ -79,6 +252,8 @@ private struct JoystickArea: View {
                 Circle().fill(.white.opacity(0.4)).frame(width: 54, height: 54).position(x: origin.x + knob.x, y: origin.y + knob.y)
             }
         }
+        .accessibilityElement()
+        .accessibilityLabel(Text("touch.move"))
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { value in
@@ -106,6 +281,8 @@ private struct LookArea: View {
     var body: some View {
         Color.clear
             .contentShape(Rectangle())
+            .accessibilityElement()
+            .accessibilityLabel(Text("touch.look"))
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { value in
@@ -118,14 +295,14 @@ private struct LookArea: View {
 }
 
 private struct TouchButton: View {
-    let symbol: String
+    let control: TouchControl
     let size: CGFloat
     let opacity: Double
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: symbol)
+            Image(systemName: control.symbol)
                 .font(.system(size: size * 0.38, weight: .bold))
                 .foregroundStyle(.white)
                 .frame(width: size, height: size)
@@ -134,11 +311,12 @@ private struct TouchButton: View {
         }
         .buttonStyle(.plain)
         .opacity(opacity)
+        .accessibilityLabel(Text(LocalizedStringKey(control.titleKey)))
     }
 }
 
 private struct HoldButton: View {
-    let symbol: String
+    let control: TouchControl
     let size: CGFloat
     let opacity: Double
     let action: GameAction
@@ -146,17 +324,24 @@ private struct HoldButton: View {
     @State private var pressed = false
 
     var body: some View {
-        Image(systemName: symbol)
+        Image(systemName: control.symbol)
             .font(.system(size: size * 0.38, weight: .bold))
             .foregroundStyle(pressed ? Palette.ink : .white)
             .frame(width: size, height: size)
             .background(pressed ? AnyShapeStyle(Palette.accentGradient) : AnyShapeStyle(Color.black.opacity(0.35)), in: Circle())
             .overlay(Circle().stroke(.white.opacity(0.5), lineWidth: 2))
             .opacity(opacity)
+            .accessibilityElement()
+            .accessibilityLabel(Text(LocalizedStringKey(control.titleKey)))
+            .accessibilityAddTraits(.isButton)
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { _ in
-                        if !pressed { pressed = true; input.touchHeld.insert(action) }
+                        if !pressed {
+                            pressed = true
+                            input.touchHeld.insert(action)
+                            if AppSettings.shared.haptics { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
+                        }
                     }
                     .onEnded { _ in
                         pressed = false
@@ -183,10 +368,17 @@ private struct FireButton: View {
             .background(pressed ? AnyShapeStyle(Palette.danger.gradient) : AnyShapeStyle(Palette.danger.opacity(0.4)), in: Circle())
             .overlay(Circle().stroke(.white.opacity(0.6), lineWidth: 3))
             .opacity(opacity)
+            .accessibilityElement()
+            .accessibilityLabel(Text("touch.fire"))
+            .accessibilityAddTraits(.isButton)
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { value in
-                        if !pressed { pressed = true; input.touchHeld.insert(.fire) }
+                        if !pressed {
+                            pressed = true
+                            input.touchHeld.insert(.fire)
+                            if AppSettings.shared.haptics { UIImpactFeedbackGenerator(style: .medium).impactOccurred() }
+                        }
                         if let last { onLook(CGSize(width: value.location.x - last.x, height: value.location.y - last.y)) }
                         last = value.location
                     }

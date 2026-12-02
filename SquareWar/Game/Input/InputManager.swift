@@ -13,11 +13,12 @@ import AppKit
 import Carbon.HIToolbox
 #endif
 
-enum GameAction: Hashable, CaseIterable {
+enum GameAction: String, Hashable, CaseIterable {
     case fire, aim, jump, crouch, walk, reload
     case slot1, slot2, slot3, slot4, slot5
     case lastWeapon, nextWeapon, previousWeapon
     case drop, use, inspect, buy, nightVision, scoreboard, pause
+    case radio1, radio2, radio3, spray
 }
 
 /// Input gathered for one frame from keyboard, mouse, touch and game controllers.
@@ -33,7 +34,8 @@ struct InputFrame {
     func wasPressed(_ a: GameAction) -> Bool { pressed.contains(a) }
 }
 
-/// Collects every input source into an `InputFrame`. On macOS it also captures the mouse while playing.
+/// Collects every input source into an `InputFrame`. On macOS it also captures the mouse while playing;
+/// on iPad a hardware mouse is read through GameController with the pointer locked.
 final class InputManager {
     var onPause: (() -> Void)?
     var onBuyToggle: (() -> Void)?
@@ -46,6 +48,12 @@ final class InputManager {
 
     private var previousHeld: Set<GameAction> = []
     private var wheelSteps = 0
+    private var hardwareMouseLook = Vec2.zero
+    private var hardwareMouseButtons: Set<Int> = []
+    private var mouseObserver: NSObjectProtocol?
+    #if os(iOS)
+    private let gyro = GyroAim()
+    #endif
 
     #if os(macOS)
     private var keysDown: Set<UInt16> = []
@@ -56,10 +64,16 @@ final class InputManager {
     private var resignObserver: NSObjectProtocol?
     #endif
 
+    private var bindings: KeyBindings { AppSettings.shared.keyBindings }
+
     /// Momentary press from a touch button (switch weapon, reload).
     func tap(_ action: GameAction) { touchTapped.insert(action) }
 
     func start() {
+        observeMice()
+        #if os(iOS)
+        if AppSettings.shared.gyroAim { gyro.start() }
+        #endif
         #if os(macOS)
         guard monitors.isEmpty else { return }
         let mask: NSEvent.EventTypeMask = [.keyDown, .keyUp, .flagsChanged, .mouseMoved, .leftMouseDragged, .rightMouseDragged, .otherMouseDragged,
@@ -80,6 +94,12 @@ final class InputManager {
     }
 
     func stop() {
+        if let mouseObserver { NotificationCenter.default.removeObserver(mouseObserver) }
+        mouseObserver = nil
+        for mouse in GCMouse.mice() { detach(mouse) }
+        #if os(iOS)
+        gyro.stop()
+        #endif
         #if os(macOS)
         release()
         for m in monitors { NSEvent.removeMonitor(m) }
@@ -87,6 +107,51 @@ final class InputManager {
         if let resignObserver { NotificationCenter.default.removeObserver(resignObserver) }
         resignObserver = nil
         #endif
+    }
+
+    // MARK: Hardware mouse through GameController (iPad)
+
+    private func observeMice() {
+        #if os(iOS)
+        for mouse in GCMouse.mice() { attach(mouse) }
+        mouseObserver = NotificationCenter.default.addObserver(forName: .GCMouseDidConnect, object: nil, queue: .main) { [weak self] note in
+            let mouse = note.object as? GCMouse
+            nonisolated(unsafe) let sendable = mouse
+            MainActor.assumeIsolated {
+                if let sendable { self?.attach(sendable) }
+            }
+        }
+        #endif
+    }
+
+    private func attach(_ mouse: GCMouse) {
+        guard let input = mouse.mouseInput else { return }
+        input.mouseMovedHandler = { [weak self] _, dx, dy in
+            Task { @MainActor in self?.hardwareMouseLook += Vec2(dx, -dy) }
+        }
+        let buttons: [(GCControllerButtonInput?, Int)] = [(input.leftButton, 0), (input.rightButton, 1), (input.middleButton, 2)]
+            + (input.auxiliaryButtons ?? []).enumerated().map { ($1, $0 + 3) }
+        for (button, number) in buttons {
+            button?.pressedChangedHandler = { [weak self] _, _, pressed in
+                Task { @MainActor in
+                    if pressed { self?.hardwareMouseButtons.insert(number) } else { self?.hardwareMouseButtons.remove(number) }
+                }
+            }
+        }
+        input.scroll.valueChangedHandler = { [weak self] _, _, y in
+            Task { @MainActor in
+                if y > 0.5 { self?.wheelSteps -= 1 } else if y < -0.5 { self?.wheelSteps += 1 }
+            }
+        }
+    }
+
+    private func detach(_ mouse: GCMouse) {
+        guard let input = mouse.mouseInput else { return }
+        input.mouseMovedHandler = nil
+        input.leftButton.pressedChangedHandler = nil
+        input.rightButton?.pressedChangedHandler = nil
+        input.middleButton?.pressedChangedHandler = nil
+        input.scroll.valueChangedHandler = nil
     }
 
     // MARK: Mouse capture (macOS)
@@ -119,7 +184,7 @@ final class InputManager {
                 if !event.isARepeat { onPause?() }
                 return nil
             }
-            if event.keyCode == UInt16(kVK_ANSI_B) && !event.isARepeat {
+            if let buyKey = bindings.key(for: .buy).macKeyCode, event.keyCode == buyKey && !event.isARepeat {
                 onBuyToggle?()
                 return captured ? nil : event
             }
@@ -135,6 +200,8 @@ final class InputManager {
             let flags = event.modifierFlags
             setKey(UInt16(kVK_Shift), flags.contains(.shift))
             setKey(UInt16(kVK_Control), flags.contains(.control))
+            setKey(UInt16(kVK_Option), flags.contains(.option))
+            setKey(UInt16(kVK_CapsLock), flags.contains(.capsLock))
             return nil
         case .mouseMoved, .leftMouseDragged, .rightMouseDragged, .otherMouseDragged:
             guard captured else { return event }
@@ -169,44 +236,49 @@ final class InputManager {
         var move = touchMove
         var look = touchLook
         touchLook = .zero
+        let binds = bindings
+        // 0.022° per point of mouse travel at sensitivity 1, the classic yaw factor.
+        let mouseScale = 0.022 * Float.pi / 180 * sensitivity
+        var pressedKeys: Set<KeyID> = []
 
         #if os(macOS)
         if captured {
-            let k = keysDown
-            func key(_ code: Int) -> Bool { k.contains(UInt16(code)) }
-            if key(kVK_ANSI_W) { move.y += 1 }
-            if key(kVK_ANSI_S) { move.y -= 1 }
-            if key(kVK_ANSI_D) { move.x += 1 }
-            if key(kVK_ANSI_A) { move.x -= 1 }
-            let map: [(Int, GameAction)] = [
-                (kVK_Space, .jump), (kVK_Control, .crouch), (kVK_ANSI_C, .crouch), (kVK_Shift, .walk), (kVK_ANSI_R, .reload),
-                (kVK_ANSI_1, .slot1), (kVK_ANSI_2, .slot2), (kVK_ANSI_3, .slot3), (kVK_ANSI_4, .slot4), (kVK_ANSI_5, .slot5),
-                (kVK_ANSI_Q, .lastWeapon), (kVK_ANSI_G, .drop), (kVK_ANSI_E, .use), (kVK_ANSI_F, .inspect), (kVK_ANSI_N, .nightVision),
-                (kVK_Tab, .scoreboard)
-            ]
-            for (code, action) in map where key(code) { held.insert(action) }
-            if mouseButtons.contains(0) { held.insert(.fire) }
-            if mouseButtons.contains(1) { held.insert(.aim) }
-            // 0.022° per point of mouse travel at sensitivity 1, the classic yaw factor.
-            let scale = 0.022 * Float.pi / 180 * sensitivity
-            look += Vec2(mouseLook.x * scale, -mouseLook.y * scale * (invertY ? -1 : 1))
+            for code in keysDown { if let key = KeyID.mac(keyCode: code) { pressedKeys.insert(key) } }
+            for b in mouseButtons { if let key = KeyID.mouse(button: b) { pressedKeys.insert(key) } }
+            look += Vec2(mouseLook.x * mouseScale, -mouseLook.y * mouseScale * (invertY ? -1 : 1))
         }
         mouseLook = .zero
         #else
         if let keyboard = GCKeyboard.coalesced?.keyboardInput {
-            func key(_ code: GCKeyCode) -> Bool { keyboard.button(forKeyCode: code)?.isPressed ?? false }
-            if key(.keyW) { move.y += 1 }
-            if key(.keyS) { move.y -= 1 }
-            if key(.keyD) { move.x += 1 }
-            if key(.keyA) { move.x -= 1 }
-            let map: [(GCKeyCode, GameAction)] = [
-                (.spacebar, .jump), (.leftControl, .crouch), (.keyC, .crouch), (.leftShift, .walk), (.keyR, .reload),
-                (.one, .slot1), (.two, .slot2), (.three, .slot3), (.four, .slot4), (.five, .slot5),
-                (.keyQ, .lastWeapon), (.keyG, .drop), (.keyE, .use), (.keyF, .inspect), (.keyN, .nightVision),
-                (.keyB, .buy), (.tab, .scoreboard), (.escape, .pause)
-            ]
-            for (code, action) in map where key(code) { held.insert(action) }
+            for key in KeyID.allCases {
+                if let code = key.gcKeyCode, keyboard.button(forKeyCode: code)?.isPressed == true { pressedKeys.insert(key) }
+            }
+            if keyboard.button(forKeyCode: .escape)?.isPressed == true { held.insert(.pause) }
         }
+        for b in hardwareMouseButtons { if let key = KeyID.mouse(button: b) { pressedKeys.insert(key) } }
+        look += Vec2(hardwareMouseLook.x * mouseScale, hardwareMouseLook.y * mouseScale * (invertY ? -1 : 1))
+        if AppSettings.shared.gyroAim {
+            gyro.start()
+            look += gyro.take() * Float(AppSettings.shared.gyroSensitivity) * Vec2(1, invertY ? -1 : 1)
+        } else {
+            gyro.stop()
+        }
+        #endif
+        hardwareMouseLook = .zero
+
+        if pressedKeys.contains(binds.key(for: .forward)) { move.y += 1 }
+        if pressedKeys.contains(binds.key(for: .back)) { move.y -= 1 }
+        if pressedKeys.contains(binds.key(for: .right)) { move.x += 1 }
+        if pressedKeys.contains(binds.key(for: .left)) { move.x -= 1 }
+        for action in BindableAction.allCases {
+            guard let gameAction = action.gameAction else { continue }
+            let key = binds.key(for: action)
+            if key != .none && pressedKeys.contains(key) { held.insert(gameAction) }
+        }
+        #if os(iOS)
+        if pressedKeys.contains(binds.key(for: .buy)) { held.insert(.buy) }
+        #else
+        held.remove(.buy)
         #endif
 
         // Game controllers
@@ -218,19 +290,10 @@ final class InputManager {
                 let curve = r * simd_length(r)
                 look += Vec2(curve.x, curve.y * (invertY ? -1 : 1)) * dt * 3.2 * (sensitivity / 2.5)
             }
-            if pad.rightTrigger.isPressed { held.insert(.fire) }
-            if pad.leftTrigger.isPressed { held.insert(.aim) }
-            if pad.buttonA.isPressed { held.insert(.jump) }
-            if pad.buttonB.isPressed { held.insert(.crouch) }
-            if pad.buttonX.isPressed { held.insert(.reload) }
-            if pad.buttonY.isPressed { held.insert(.nextWeapon) }
-            if pad.leftShoulder.isPressed { held.insert(.previousWeapon) }
-            if pad.rightShoulder.isPressed { held.insert(.slot4) }
-            if pad.dpad.up.isPressed { held.insert(.buy) }
-            if pad.dpad.down.isPressed { held.insert(.drop) }
-            if pad.dpad.left.isPressed { held.insert(.inspect) }
-            if pad.dpad.right.isPressed { held.insert(.use) }
-            if pad.leftThumbstickButton?.isPressed == true { held.insert(.walk) }
+            for action in BindableAction.allCases {
+                guard let gameAction = action.gameAction else { continue }
+                if binds.button(for: action).isPressed(on: pad) { held.insert(gameAction) }
+            }
             if pad.buttonMenu.isPressed { held.insert(.pause) }
         }
 
@@ -240,8 +303,12 @@ final class InputManager {
         frame.held = held
         frame.pressed = held.subtracting(previousHeld).union(touchTapped)
         frame.released = previousHeld.subtracting(held)
-        if wheelSteps > 0 { frame.pressed.insert(.nextWeapon) }
-        if wheelSteps < 0 { frame.pressed.insert(.previousWeapon) }
+        if wheelSteps != 0 {
+            let wheelKey: KeyID = wheelSteps > 0 ? .wheelDown : .wheelUp
+            for action in BindableAction.allCases where binds.key(for: action) == wheelKey {
+                if let a = action.gameAction { frame.pressed.insert(a) }
+            }
+        }
         wheelSteps = 0
         touchTapped.removeAll()
         previousHeld = held
