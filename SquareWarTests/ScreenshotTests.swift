@@ -11,6 +11,7 @@ import Metal
 import ImageIO
 import UniformTypeIdentifiers
 import simd
+import SwiftUI
 @testable import SquareWar
 
 /// Renders each map offscreen during a bot match, checks the image is not blank and times the frames.
@@ -49,13 +50,30 @@ struct ScreenshotTests {
         #expect(colours.count > 40, "frame looks blank: \(colours.count) colours")
         print("[frame] \(map.rawValue): GPU \(String(format: "%.2f", gpu)) ms at 1600×900 with 4× MSAA")
         if let folder = Self.folder {
-            let url = URL(fileURLWithPath: folder).appendingPathComponent("\(map.rawValue).png")
-            if let dest = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil) {
-                CGImageDestinationAddImage(dest, cg, nil)
-                CGImageDestinationFinalize(dest)
+            Self.write(cg, to: folder, name: map.rawValue)
+            // The same frame with the SwiftUI HUD on top, as the player sees it.
+            let settings = AppSettings.shared
+            let composed = ZStack {
+                Image(decorative: cg, scale: 1).resizable()
+                HUDView(session: session)
             }
+            .frame(width: 1600, height: 900)
+            .environment(settings)
+            .environment(AppRouter())
+            .environment(\.locale, settings.locale)
+            .environment(\.colorScheme, .dark)
+            let renderer = ImageRenderer(content: composed)
+            renderer.scale = 1
+            if let full = renderer.cgImage { Self.write(full, to: folder, name: "\(map.rawValue)-hud") }
         }
         session.shutdown()
+    }
+
+    private static func write(_ image: CGImage, to folder: String, name: String) {
+        let url = URL(fileURLWithPath: folder).appendingPathComponent("\(name).png")
+        guard let dest = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil) else { return }
+        CGImageDestinationAddImage(dest, image, nil)
+        CGImageDestinationFinalize(dest)
     }
 
     /// Times the simulation and frame building on the CPU for a full 5 against 5 match.

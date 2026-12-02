@@ -45,12 +45,13 @@ Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins 
 - ✅ Four skill levels with different reaction times, aim and spray control
 - ✅ They see only what is in front of them and not behind smoke, hear footsteps and shots, and are blinded by flashbangs
 - ✅ They follow a plan each round: rush, split or hold a site, plant and defuse, guard or rescue hostages, rotate when the bomb is heard
-- ✅ They buy according to the team's money (eco, force buy, full buy), throw smoke and flashbangs on their route, and answer radio commands (follow me, hold, regroup, go A or B)
+- ✅ They buy according to the team's money (eco, force buy, full buy), throw smoke and flashbangs on their route, answer radio commands (follow me, hold, regroup, go A or B) and fall back to save their weapons when a round is lost
 
 ### Economy and progression
 
 - ✅ Classic economy: kill rewards per weapon class, round win rewards, a growing loss bonus and objective bonuses
-- ✅ 50 levels of experience, 8 weapon finishes and 8 sprays to unlock, 16 achievements, daily and weekly challenges and stars per map
+- ✅ 50 levels of experience with unlocks: 8 generated weapon finishes (desert and forest camo, ice, lava, cobalt, neon, gold), 6 team uniforms, crosshair colours and 8 sprays
+- ✅ 16 achievements, daily and weekly challenges, stars per map, and statistics by mode and map (K/D, accuracy, headshots, favourite weapon, win rate)
 
 ### Engine and presentation
 
@@ -133,7 +134,7 @@ xcodebuild test -project SquareWar.xcodeproj -scheme SquareWar -destination 'pla
 
 Covers voxel raycasting, chunk meshing, hit zones and armour, recoil and weapon data, the economy and round rules, bot navigation on every map, full 5 against 5 bot matches, progression, network sync between a host and a client, offscreen rendering of every map with frame timing, and that every string exists in both languages.
 
-On an Apple Silicon Mac a 1600×900 frame with 4× MSAA takes 0.5 to 3 ms on the GPU and about 4 ms on the CPU for a 5 against 5 match.
+The screenshots above are rendered by these tests. On an Apple Silicon Mac a 1600×900 frame with 4× MSAA takes 0.3 to 3 ms on the GPU, and the simulation and scene of a 5 against 5 match take 1 to 4 ms on the CPU. Another test plays bot-only bomb rounds on four maps and checks that attackers plant the bomb in a fair share of them.
 
 ---
 
@@ -145,9 +146,9 @@ On an Apple Silicon Mac a 1600×900 frame with 4× MSAA takes 0.5 to 3 ms on the
 
 - ✅ **Modos**: desarmar a bomba, resgate de reféns, combate por equipas, corrida às armas, treino com dez lições, treino livre e treino de pontaria
 - ✅ **Seis mapas**: Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins e Pixel Arena, com escadas, vidro e madeira que partem e zonas com nome no radar
-- ✅ **Bots que jogam em equipa**: quatro níveis, veem e ouvem como um jogador, compram conforme o dinheiro da equipa, atiram granadas e respondem às ordens de rádio
+- ✅ **Bots que jogam em equipa**: quatro níveis, veem e ouvem como um jogador, compram conforme o dinheiro da equipa, atiram granadas, respondem às ordens de rádio e recuam para salvar a arma quando a ronda está perdida
 - ✅ **Economia clássica**: recompensas por abate e por ronda, bónus de derrotas seguidas e bónus de objetivo
-- ✅ **Progressão**: 50 níveis, acabamentos de armas e sprays para desbloquear, 16 conquistas, desafios diários e semanais e estrelas por mapa
+- ✅ **Progressão**: 50 níveis com acabamentos de armas gerados (camuflado, gelo, lava, ouro…), fardas de equipa, cores da mira e sprays para desbloquear, 16 conquistas, desafios diários e semanais, estrelas por mapa e estatísticas por modo e por mapa
 - ✅ **Rede local**: cria ou entra numa partida na mesma rede Wi-Fi, até 10 jogadores, com bots nos lugares vazios
 - ✅ **Motor Metal próprio**: chunks de 16³ gerados em paralelo, oclusão ambiente, luz do céu e de candeeiros, MSAA 4x
 - ✅ **Som espacial** sintetizado em código, sem ficheiros de áudio
