@@ -14,6 +14,9 @@ nonisolated enum Texture: UInt8, CaseIterable, Sendable {
     case logSide, logTop, lamp, clayRed, clayBlue, clayWhite, tiles, brick, bedrock
     case awningRed, awningCream, target, concrete, concreteDark, gravel, paintRed, paintBlue
     case hayTop, haySide, barrelTop, barrelSide
+    case ladder, snow, ice, water, containerTop, containerRed, containerBlue, containerGreen, containerYellow
+    case metalGrate, carpet, officeWall, ceilingTile, mossStone, darkPlanks, jungleLeaves, mud, steelBeam, hazard
+    case arenaBlue, arenaOrange, arenaWhite
 
     static let size = 16
 
@@ -72,6 +75,7 @@ nonisolated enum TextureGenerator {
     // swiftlint:disable:next cyclomatic_complexity function_body_length
     private static func color(_ t: Texture, _ x: Int, _ y: Int, _ s: Int) -> (RGB, Float) {
         let edge = x == 0 || y == 0 || x == 15 || y == 15
+        if let extra = extraColor(t, x, y, s, edge) { return extra }
         switch t {
         case .sand:
             var c = speckle(RGB(r: 0.89, g: 0.79, b: 0.56), x, y, s, 0.14)
@@ -242,6 +246,98 @@ nonisolated enum TextureGenerator {
             if y == 2 || y == 3 || y == 12 || y == 13 { c = RGB(r: 0.22, g: 0.3, b: 0.26) }
             if x == 0 || x == 15 { c = shade(c, 0.8) }
             return (c, 1)
+        default:
+            return (RGB(r: 1, g: 0, b: 1), 1)
+        }
+    }
+
+    /// Textures of the arctic, harbour, office, jungle and arena maps.
+    // swiftlint:disable:next cyclomatic_complexity function_body_length
+    private static func extraColor(_ t: Texture, _ x: Int, _ y: Int, _ s: Int, _ edge: Bool) -> (RGB, Float)? {
+        func container(_ base: RGB) -> (RGB, Float) {
+            var c = speckle(base, x, y, s, 0.06)
+            if x % 3 == 0 { c = shade(c, 0.78) } else if x % 3 == 1 { c = shade(c, 1.08) }
+            if y == 0 || y == 15 { c = shade(c, 0.6) }
+            if noise(x / 2, y / 2, s + 4) > 0.9 { c = mix(c, RGB(r: 0.45, g: 0.28, b: 0.18), 0.6) }
+            return (c, 1)
+        }
+        switch t {
+        case .ladder:
+            let rail = x == 2 || x == 3 || x == 12 || x == 13
+            let rung = (y % 4 == 1) && x > 2 && x < 13
+            if rail || rung { return (speckle(RGB(r: 0.58, g: 0.42, b: 0.24), x, y, s, 0.15), 1) }
+            return (RGB(r: 0, g: 0, b: 0), 0)
+        case .snow:
+            var c = speckle(RGB(r: 0.93, g: 0.95, b: 0.99), x, y, s, 0.06)
+            if noise(x, y, s + 2) > 0.92 { c = RGB(r: 0.82, g: 0.88, b: 0.96) }
+            return (c, 1)
+        case .ice:
+            var c = speckle(RGB(r: 0.68, g: 0.84, b: 0.96), x, y, s, 0.05)
+            if x == y || x + 3 == y || (x - y) == 7 { c = RGB(r: 0.9, g: 0.96, b: 1) }
+            return (c, 1)
+        case .water:
+            let wave = sin(Float(x) * 0.8 + Float(y) * 0.3) * 0.5 + 0.5
+            return (RGB(r: 0.16 + wave * 0.06, g: 0.38 + wave * 0.08, b: 0.6 + wave * 0.1), 0.62)
+        case .containerTop:
+            var c = speckle(RGB(r: 0.42, g: 0.42, b: 0.44), x, y, s, 0.08)
+            if edge { c = shade(c, 0.7) }
+            return (c, 1)
+        case .containerRed: return container(RGB(r: 0.72, g: 0.2, b: 0.15))
+        case .containerBlue: return container(RGB(r: 0.18, g: 0.34, b: 0.66))
+        case .containerGreen: return container(RGB(r: 0.2, g: 0.52, b: 0.3))
+        case .containerYellow: return container(RGB(r: 0.86, g: 0.64, b: 0.14))
+        case .metalGrate:
+            if x % 4 == 0 || y % 4 == 0 || edge { return (speckle(RGB(r: 0.45, g: 0.47, b: 0.5), x, y, s, 0.1), 1) }
+            return (RGB(r: 0, g: 0, b: 0), 0)
+        case .carpet:
+            var c = speckle(RGB(r: 0.28, g: 0.3, b: 0.4), x, y, s, 0.18)
+            if (x + y) % 8 == 0 { c = shade(c, 0.85) }
+            return (c, 1)
+        case .officeWall:
+            var c = speckle(RGB(r: 0.86, g: 0.83, b: 0.75), x, y, s, 0.04)
+            if y >= 12 { c = RGB(r: 0.45, g: 0.36, b: 0.28) }
+            if y == 11 { c = RGB(r: 0.6, g: 0.5, b: 0.38) }
+            return (c, 1)
+        case .ceilingTile:
+            var c = speckle(RGB(r: 0.9, g: 0.9, b: 0.88), x, y, s, 0.05)
+            if x == 0 || y == 0 { c = RGB(r: 0.7, g: 0.7, b: 0.7) }
+            if noise(x, y, s + 6) > 0.95 { c = shade(c, 0.85) }
+            return (c, 1)
+        case .mossStone:
+            var c = speckle(RGB(r: 0.52, g: 0.53, b: 0.52), x, y, s, 0.18)
+            if noise(x / 2, y / 2, s + 7) > 0.55 { c = speckle(RGB(r: 0.34, g: 0.5, b: 0.26), x, y, s + 3, 0.3) }
+            if y % 5 == 0 || (x + (y / 5) * 4) % 8 == 0 { c = shade(c, 0.72) }
+            return (c, 1)
+        case .darkPlanks:
+            var c = speckle(RGB(r: 0.36, g: 0.25, b: 0.15), x, y, s, 0.12)
+            if y % 4 == 3 { c = shade(c, 0.7) }
+            if (x + (y / 4) * 5) % 16 == 0 { c = shade(c, 0.8) }
+            return (c, 1)
+        case .jungleLeaves:
+            if noise(x, y, s + 3) < 0.12 { return (RGB(r: 0, g: 0, b: 0), 0) }
+            var c = speckle(RGB(r: 0.16, g: 0.42, b: 0.15), x, y, s, 0.45)
+            if noise(x, y, s + 8) > 0.86 { c = RGB(r: 0.3, g: 0.6, b: 0.22) }
+            return (c, 1)
+        case .mud:
+            var c = speckle(RGB(r: 0.38, g: 0.28, b: 0.18), x, y, s, 0.25)
+            if noise(x, y, s + 1) > 0.9 { c = RGB(r: 0.3, g: 0.22, b: 0.14) }
+            return (c, 1)
+        case .steelBeam:
+            var c = speckle(RGB(r: 0.42, g: 0.44, b: 0.48), x, y, s, 0.05)
+            if x < 2 || x > 13 { c = shade(c, 1.2) }
+            if (x == 4 || x == 11) && y % 4 == 2 { c = RGB(r: 0.7, g: 0.72, b: 0.75) }
+            return (c, 1)
+        case .hazard:
+            let stripe = ((x + y) / 4) % 2 == 0
+            return (speckle(stripe ? RGB(r: 0.92, g: 0.74, b: 0.1) : RGB(r: 0.12, g: 0.12, b: 0.12), x, y, s, 0.06), 1)
+        case .arenaBlue, .arenaOrange, .arenaWhite:
+            let base = t == .arenaBlue ? RGB(r: 0.22, g: 0.42, b: 0.86) : (t == .arenaOrange ? RGB(r: 0.96, g: 0.5, b: 0.1) : RGB(r: 0.9, g: 0.9, b: 0.92))
+            var c = speckle(base, x, y, s, 0.04)
+            if edge { c = shade(c, 0.78) }
+            if (x == 7 || x == 8) && (y == 7 || y == 8) { c = shade(c, 1.12) }
+            return (c, 1)
+        default:
+            return nil
         }
     }
 }

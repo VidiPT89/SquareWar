@@ -24,6 +24,7 @@ struct MoveEvents {
     var landed = false
     var landingSpeed: Float = 0
     var stepDistance: Float = 0
+    var climbing = false
 }
 
 /// Player body and classic FPS movement: ground friction, air strafing, limited bunny hopping,
@@ -48,6 +49,8 @@ struct PlayerBody {
     var jumpHeld = false
     /// Smoothed eye offset so steps and crouching do not snap the camera.
     var eyeSmoothing: Float = 0
+    /// True while on a ladder.
+    var climbing = false
 
     var height: Float { crouched ? Self.crouchHeight : Self.standHeight }
     var eyeHeight: Float { MathX.lerp(Self.standEye, Self.crouchEye, crouchBlend) }
@@ -68,9 +71,22 @@ struct PlayerBody {
         var wishSpeed = maxSpeed * min(1, wishLength)
         if crouched && onGround { wishSpeed *= 0.34 } else if intent.walk { wishSpeed *= 0.52 }
         let wishDir = wishLength > 0.001 ? simd_normalize(wish) : .zero
+        let medium = Self.medium(at: position, height: height, world: world)
+        if medium.water { wishSpeed *= 0.62 }
 
         timeSinceLanding += dt
-        if onGround {
+        climbing = medium.ladder && !(intent.jump && !jumpHeld)
+        if climbing {
+            // On a ladder: forward climbs, back goes down, sideways moves along it.
+            events.climbing = true
+            velocity.y = intent.forward * 3.4
+            if intent.forward == 0 { velocity.y = 0 }
+            let side = right * intent.strafe * 2.2 + forward * max(0, intent.forward) * 0.8
+            velocity.x = side.x
+            velocity.z = side.z
+            onGround = false
+            consecutiveJumps = 0
+        } else if onGround {
             if intent.jump && !jumpHeld {
                 velocity.y = Self.jumpSpeed
                 onGround = false
@@ -86,13 +102,14 @@ struct PlayerBody {
                 }
                 accelerate(wishDir, wishSpeed, accel: 2, dt: dt)
             } else {
-                applyFriction(dt: dt)
-                accelerate(wishDir, wishSpeed, accel: 9, dt: dt)
+                let ice = Self.standsOnIce(position, world: world)
+                applyFriction(dt: dt, scale: ice ? 0.12 : 1)
+                accelerate(wishDir, wishSpeed, accel: ice ? 1.6 : 9, dt: dt)
             }
         } else {
             airAccelerate(wishDir, wishSpeed, dt: dt)
-            velocity.y -= Self.gravity * dt
-            velocity.y = max(velocity.y, -40)
+            velocity.y -= Self.gravity * dt * (medium.water ? 0.45 : 1)
+            velocity.y = max(velocity.y, medium.water ? -4 : -40)
         }
         jumpHeld = intent.jump
 
@@ -120,11 +137,11 @@ struct PlayerBody {
         return events
     }
 
-    private mutating func applyFriction(dt: Float) {
+    private mutating func applyFriction(dt: Float, scale: Float = 1) {
         let speed = horizontalSpeed
         guard speed > 0.0001 else { velocity.x = 0; velocity.z = 0; return }
         let control = max(speed, 2.2)
-        let drop = control * 5.4 * dt
+        let drop = control * 5.4 * dt * scale
         let newSpeed = max(0, speed - drop) / speed
         velocity.x *= newSpeed
         velocity.z *= newSpeed
@@ -262,6 +279,26 @@ struct PlayerBody {
             }
         }
         return collided
+    }
+
+    /// Whether the body touches a ladder or stands in water.
+    static func medium(at p: Vec3, height: Float, world: World) -> (ladder: Bool, water: Bool) {
+        let hw = halfWidth - 0.05
+        var ladder = false, water = false
+        for y in Int(floor(p.y + 0.1))...Int(floor(p.y + height * 0.6)) {
+            for z in Int(floor(p.z - hw))...Int(floor(p.z + hw)) {
+                for x in Int(floor(p.x - hw))...Int(floor(p.x + hw)) {
+                    let info = world.block(x, y, z).info
+                    if info.climbable { ladder = true }
+                    if info.liquid && y == Int(floor(p.y + 0.1)) { water = true }
+                }
+            }
+        }
+        return (ladder, water)
+    }
+
+    static func standsOnIce(_ p: Vec3, world: World) -> Bool {
+        world.block(Int(floor(p.x)), Int(floor(p.y - 0.05)), Int(floor(p.z))).info.slippery
     }
 
     static func blockBox(_ x: Int, _ y: Int, _ z: Int, world: World) -> (min: Vec3, max: Vec3)? {

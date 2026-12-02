@@ -13,7 +13,7 @@ nonisolated enum MapID: String, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
     var titleKey: String { "map.\(rawValue)" }
-    var isPlayable: Bool { self == .sandstoneCitadel || self == .aimRange }
+    var isPlayable: Bool { true }
 }
 
 /// Helpers to write a map out of boxes.
@@ -85,6 +85,35 @@ nonisolated struct MapBuilder {
         }
     }
 
+    /// A ladder climbing from `y0` to `y1` in one column.
+    func ladder(x: Int, z: Int, from y0: Int, to y1: Int) {
+        for y in y0...y1 { world.put(x, y, z, .ladder) }
+    }
+
+    /// A hollow building: walls, floor and roof, empty inside.
+    func building(_ x0: Int, _ z0: Int, _ x1: Int, _ z1: Int, y: Int, height: Int, wall: Block, floor: Block, roof: Block?) {
+        fill(x0, y, z0, x1, y + height - 1, z1, wall)
+        fill(x0 + 1, y, z0 + 1, x1 - 1, y + height - 1, z1 - 1, .air)
+        fill(x0 + 1, y - 1, z0 + 1, x1 - 1, y - 1, z1 - 1, floor)
+        if let roof { fill(x0, y + height, z0, x1, y + height, z1, roof) }
+    }
+
+    /// A shipping container, six long and three wide.
+    func container(_ x: Int, _ y: Int, _ z: Int, alongX: Bool, block: Block) {
+        if alongX { fill(x, y, z, x + 5, y + 2, z + 2, block) } else { fill(x, y, z, x + 2, y + 2, z + 5, block) }
+    }
+
+    /// A tree with a round crown.
+    func tree(_ x: Int, _ y: Int, _ z: Int, height: Int, leaves: Block) {
+        fill(x, y, z, x, y + height - 1, z, .log)
+        let top = y + height
+        for dy in -2...1 {
+            let r = dy == 1 ? 1 : 2
+            for dx in -r...r { for dz in -r...r where abs(dx) + abs(dz) <= r + 1 { world.put(x + dx, top + dy, z + dz, leaves) } }
+        }
+        world.put(x, top - 1, z, .log)
+    }
+
     func lampsAlongCeiling(_ x0: Int, _ z0: Int, _ x1: Int, _ z1: Int, y: Int, spacing: Int) {
         for z in stride(from: min(z0, z1), through: max(z0, z1), by: spacing) {
             for x in stride(from: min(x0, x1), through: max(x0, x1), by: spacing) { world.put(x, y, z, .lamp) }
@@ -94,10 +123,18 @@ nonisolated struct MapBuilder {
 
 nonisolated enum MapLibrary {
     static func make(_ id: MapID) -> World {
+        let world: World
         switch id {
-        case .aimRange: aimRange()
-        default: sandstoneCitadel()
+        case .aimRange: world = aimRange()
+        case .sandstoneCitadel: world = sandstoneCitadel()
+        case .frostbyteStation: world = frostbyteStation()
+        case .harbor17: world = harbor17()
+        case .blocktownOffice: world = blocktownOffice()
+        case .jungleRuins: world = jungleRuins()
+        case .pixelArena: world = pixelArena()
         }
+        world.buildNav()
+        return world
     }
 
     // MARK: - Sandstone Citadel
@@ -279,7 +316,7 @@ nonisolated enum MapLibrary {
         b.fill(54, g, 10, 58, g, 14, .sandstoneChiseled)
         b.fill(55, g, 11, 57, g, 13, .grass)
         w.put(56, g + 1, 12, .leaves)
-        b.crates(61, g, 15, width: 2, depth: 2, height: 1)
+        b.crates(62, g, 11, width: 2, depth: 2, height: 1)
 
         // Light for the open areas at night-ish corners.
         for (lx, lz) in [(52, 92), (60, 92), (92, 102), (100, 94), (18, 46), (25, 46), (52, 36), (60, 36)] {
@@ -324,6 +361,18 @@ nonisolated enum MapLibrary {
             DummySpot(position: Vec3(30.5, fy, 18.5), yaw: 0, motion: .crouch, armored: true),
             DummySpot(position: Vec3(21.5, fy, 58.5), yaw: 0, motion: .still, armored: false),
             DummySpot(position: Vec3(70.5, Float(g + 3), 54.5), yaw: 0, motion: .strafe(1.5), armored: false)
+        ]
+        // A ladder up the side of the A platform.
+        b.ladder(x: 85, z: 33, from: g, to: g + 2)
+        w.put(84, g + 3, 33, .air)
+        w.holdSpots = [
+            [(Vec3(81.5, Float(g + 3), 30.5), Float.pi), (Vec3(96.5, fy, 20.5), Float.pi), (Vec3(88.5, fy, 33.5), Float.pi - 0.3)],
+            [(Vec3(14.5, fy, 20.5), Float.pi - 0.4), (Vec3(29.5, fy, 26.5), Float.pi + 0.4), (Vec3(22.5, fy, 16.5), Float.pi)]
+        ]
+        w.grenadeSpots = [
+            GrenadeSpot(team: .terrorist, from: Vec3(96.5, fy, 86.5), radius: 4, target: Vec3(96.5, fy, 70.5), kind: .smokeGrenade),
+            GrenadeSpot(team: .terrorist, from: Vec3(21.5, fy, 54.5), radius: 4, target: Vec3(21.5, fy, 38.5), kind: .smokeGrenade),
+            GrenadeSpot(team: .terrorist, from: Vec3(56.5, fy, 62.5), radius: 4, target: Vec3(56.5, fy, 44.5), kind: .smokeGrenade)
         ]
         w.computeLighting()
         return w

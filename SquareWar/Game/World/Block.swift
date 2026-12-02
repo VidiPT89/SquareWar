@@ -46,6 +46,27 @@ nonisolated enum Block: UInt8, CaseIterable, Sendable {
     case sandRipple
     case hay
     case barrel
+    case ladder
+    case snow
+    case ice
+    case water
+    case containerRed
+    case containerBlue
+    case containerGreen
+    case containerYellow
+    case metalGrate
+    case carpet
+    case officeWall
+    case ceilingTile
+    case mossStone
+    case darkPlanks
+    case jungleLeaves
+    case mud
+    case steelBeam
+    case hazard
+    case arenaBlue
+    case arenaOrange
+    case arenaWhite
 
     var info: BlockInfo { BlockInfo.table[Int(rawValue)] }
 }
@@ -75,6 +96,12 @@ nonisolated struct BlockInfo: Sendable {
     /// Hit points of breakable blocks (0 is unbreakable).
     var hitPoints: Int = 0
     var emission: UInt8 = 0
+    /// Ladders: soldiers inside climb up and down.
+    var climbable = false
+    /// Water: slows movement, no collision.
+    var liquid = false
+    /// Ice: very little friction.
+    var slippery = false
     var material: SurfaceMaterial = .stone
     var particleColor: Vec3 = Vec3(0.8, 0.7, 0.5)
 
@@ -161,6 +188,52 @@ nonisolated struct BlockInfo: Sendable {
             i.top = .hayTop; i.side = .haySide; i.bottom = .hayTop; i.material = .foliage; i.penetration = 0.8; i.particleColor = Vec3(0.85, 0.72, 0.3)
         case .barrel:
             i.top = .barrelTop; i.side = .barrelSide; i.bottom = .barrelTop; i.material = .metal; i.particleColor = Vec3(0.3, 0.45, 0.35)
+        case .ladder:
+            i.solid = false; i.opaque = false; i.cutout = true; i.lightTransparent = true; i.climbable = true
+            i.top = .ladder; i.side = .ladder; i.bottom = .ladder; i.material = .wood; i.penetration = 0.95; i.particleColor = Vec3(0.55, 0.4, 0.22)
+        case .snow:
+            i.top = .snow; i.side = .snow; i.bottom = .snow; i.material = .sand; i.particleColor = Vec3(0.95, 0.97, 1)
+        case .ice:
+            i.top = .ice; i.side = .ice; i.bottom = .ice; i.material = .glass; i.slippery = true; i.particleColor = Vec3(0.75, 0.88, 0.98)
+        case .water:
+            i.solid = false; i.opaque = false; i.translucent = true; i.lightTransparent = true; i.liquid = true
+            i.top = .water; i.side = .water; i.bottom = .water; i.material = .cloth; i.penetration = 1; i.particleColor = Vec3(0.3, 0.5, 0.7)
+        case .containerRed:
+            i.top = .containerTop; i.side = .containerRed; i.bottom = .containerTop; i.material = .metal; i.penetration = 0.55; i.particleColor = Vec3(0.7, 0.2, 0.15)
+        case .containerBlue:
+            i.top = .containerTop; i.side = .containerBlue; i.bottom = .containerTop; i.material = .metal; i.penetration = 0.55; i.particleColor = Vec3(0.2, 0.35, 0.7)
+        case .containerGreen:
+            i.top = .containerTop; i.side = .containerGreen; i.bottom = .containerTop; i.material = .metal; i.penetration = 0.55; i.particleColor = Vec3(0.2, 0.55, 0.3)
+        case .containerYellow:
+            i.top = .containerTop; i.side = .containerYellow; i.bottom = .containerTop; i.material = .metal; i.penetration = 0.55; i.particleColor = Vec3(0.85, 0.65, 0.15)
+        case .metalGrate:
+            i.opaque = false; i.cutout = true; i.lightTransparent = true; i.top = .metalGrate; i.side = .metalGrate; i.bottom = .metalGrate
+            i.material = .metal; i.penetration = 0.8; i.particleColor = Vec3(0.5, 0.52, 0.55)
+        case .carpet:
+            i.top = .carpet; i.side = .carpet; i.bottom = .carpet; i.material = .cloth; i.particleColor = Vec3(0.3, 0.32, 0.4)
+        case .officeWall:
+            i.top = .ceilingTile; i.side = .officeWall; i.bottom = .ceilingTile; i.material = .wood; i.penetration = 0.6; i.particleColor = Vec3(0.85, 0.82, 0.74)
+        case .ceilingTile:
+            i.top = .ceilingTile; i.side = .ceilingTile; i.bottom = .ceilingTile; i.particleColor = Vec3(0.9, 0.9, 0.88)
+        case .mossStone:
+            i.top = .mossStone; i.side = .mossStone; i.bottom = .stone; i.particleColor = Vec3(0.42, 0.5, 0.36)
+        case .darkPlanks:
+            i.top = .darkPlanks; i.side = .darkPlanks; i.bottom = .darkPlanks; i.material = .wood; i.penetration = 0.75; i.particleColor = Vec3(0.35, 0.24, 0.15)
+        case .jungleLeaves:
+            i.opaque = false; i.cutout = true; i.lightTransparent = true; i.top = .jungleLeaves; i.side = .jungleLeaves; i.bottom = .jungleLeaves
+            i.material = .foliage; i.penetration = 0.95; i.particleColor = Vec3(0.18, 0.45, 0.16)
+        case .mud:
+            i.top = .mud; i.side = .mud; i.bottom = .mud; i.material = .sand; i.particleColor = Vec3(0.38, 0.28, 0.18)
+        case .steelBeam:
+            i.top = .steelBeam; i.side = .steelBeam; i.bottom = .steelBeam; i.material = .metal; i.particleColor = Vec3(0.45, 0.47, 0.5)
+        case .hazard:
+            i.top = .hazard; i.side = .hazard; i.bottom = .hazard; i.material = .metal; i.particleColor = Vec3(0.9, 0.75, 0.1)
+        case .arenaBlue:
+            i.top = .arenaBlue; i.side = .arenaBlue; i.bottom = .arenaBlue; i.particleColor = Vec3(0.2, 0.4, 0.85)
+        case .arenaOrange:
+            i.top = .arenaOrange; i.side = .arenaOrange; i.bottom = .arenaOrange; i.particleColor = Vec3(0.95, 0.5, 0.1)
+        case .arenaWhite:
+            i.top = .arenaWhite; i.side = .arenaWhite; i.bottom = .arenaWhite; i.particleColor = Vec3(0.9, 0.9, 0.92)
         }
         return i
     }

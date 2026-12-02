@@ -18,7 +18,7 @@ nonisolated struct BlockPos: Hashable, Sendable {
     static func + (a: BlockPos, b: BlockPos) -> BlockPos { BlockPos(a.x + b.x, a.y + b.y, a.z + b.z) }
 }
 
-nonisolated enum Team: Sendable { case terrorist, counterTerrorist }
+nonisolated enum Team: String, Sendable, Codable { case terrorist, counterTerrorist }
 
 nonisolated struct SpawnPoint: Sendable {
     var position: Vec3
@@ -48,6 +48,15 @@ nonisolated struct DummySpot: Sendable {
     var yaw: Float
     var motion: Motion
     var armored: Bool
+}
+
+/// A place where bots throw a grenade on their way: standing near `from`, they aim at `target`.
+nonisolated struct GrenadeSpot: Sendable {
+    var team: Team
+    var from: Vec3
+    var radius: Float
+    var target: Vec3
+    var kind: WeaponID
 }
 
 /// Look of the sky for a map.
@@ -84,6 +93,11 @@ nonisolated struct VoxelGrid: Sendable {
     }
 
     @inline(__always) func index(_ x: Int, _ y: Int, _ z: Int) -> Int { (y * sizeZ + z) * sizeX + x }
+
+    mutating func set(_ x: Int, _ y: Int, _ z: Int, _ block: Block) {
+        guard inBounds(x, y, z) else { return }
+        blocks[index(x, y, z)] = block.rawValue
+    }
 
     /// Outside the map: solid below and around it (an invisible wall), air above.
     @inline(__always) func rawBlock(_ x: Int, _ y: Int, _ z: Int) -> UInt8 {
@@ -203,6 +217,14 @@ nonisolated final class World: @unchecked Sendable {
     var sites: [BombSite] = []
     var dummySpots: [DummySpot] = []
     var targetWall: (min: BlockPos, max: BlockPos)?
+    var hostageSpots: [Vec3] = []
+    var rescueZones: [MapZone] = []
+    var grenadeSpots: [GrenadeSpot] = []
+    /// Points defenders hold around each site, with the direction they watch.
+    var holdSpots: [[(position: Vec3, yaw: Float)]] = []
+    var nav: NavGrid?
+    var ladderTops: [Vec3] = []
+    private var original: [UInt8] = []
     var sky = SkyStyle(zenith: Vec3(0.24, 0.47, 0.82), horizon: Vec3(0.85, 0.82, 0.74),
                        sunColor: Vec3(1, 0.95, 0.85), sunDirection: simd_normalize(Vec3(0.45, 0.8, 0.35)),
                        ambient: 0.42, cloudiness: 0.5)
@@ -244,6 +266,36 @@ nonisolated final class World: @unchecked Sendable {
     }
 
     func computeLighting() { grid.computeLighting() }
+
+    /// Builds the bot navigation grid (call once the map is finished).
+    func buildNav() {
+        nav = NavGrid(grid: grid)
+        var tops: [Vec3] = []
+        for y in 1..<(sizeY - 1) {
+            for z in 0..<sizeZ {
+                for x in 0..<sizeX where block(x, y, z) == .ladder && block(x, y + 1, z) != .ladder {
+                    tops.append(Vec3(Float(x) + 0.5, Float(y) + 1, Float(z) + 0.5))
+                }
+            }
+        }
+        ladderTops = tops
+    }
+
+    /// Remembers the blocks as built, so broken glass and crates come back each round.
+    func snapshotOriginal() {
+        if original.isEmpty { original = grid.blocks }
+    }
+
+    func restoreOriginal() {
+        guard original.count == grid.blocks.count else { return }
+        for i in 0..<original.count where grid.blocks[i] != original[i] {
+            let x = i % sizeX
+            let z = (i / sizeX) % sizeZ
+            let y = i / (sizeX * sizeZ)
+            if let block = Block(rawValue: original[i]) { set(x, y, z, block) }
+        }
+        damage.removeAll()
+    }
 
     /// Changes a block during play and marks the affected chunks for remeshing.
     func set(_ x: Int, _ y: Int, _ z: Int, _ block: Block) {
