@@ -101,7 +101,7 @@ struct CombatTests {
         for id in WeaponID.allCases {
             let spec = id.spec
             #expect(spec.price >= 0)
-            if spec.category != .knife && spec.category != .grenade {
+            if spec.category != .knife && spec.category != .grenade && spec.category != .objective {
                 #expect(spec.damage > 0, "\(id)")
                 #expect(spec.magazine > 0, "\(id)")
                 #expect(spec.fireInterval > 0, "\(id)")

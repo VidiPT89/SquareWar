@@ -1,0 +1,279 @@
+//
+//  MatchTests.swift
+//  Square War
+//
+//  Created by David Arsénio Martins.
+//
+
+import Testing
+import Foundation
+import simd
+@testable import SquareWar
+
+struct EconomyTests {
+    @Test func lossBonus_growsWithTheStreakAndCaps() {
+        #expect(MatchRules.lossBonus(streak: 1) == 1_400)
+        #expect(MatchRules.lossBonus(streak: 2) == 1_900)
+        #expect(MatchRules.lossBonus(streak: 5) == 3_400)
+        #expect(MatchRules.lossBonus(streak: 9) == 3_400)
+        #expect(MatchRules.lossBonus(streak: 0) == 1_400)
+    }
+
+    @Test func killRewards_dependOnTheWeapon() {
+        #expect(MatchRules.killReward(.knife) == 1_500)
+        #expect(MatchRules.killReward(.mp5) == 600)
+        #expect(MatchRules.killReward(.m3) == 900)
+        #expect(MatchRules.killReward(.awp) == 100)
+        #expect(MatchRules.killReward(.ak47) == 300)
+    }
+
+    @Test func money_isClampedBetweenZeroAndTheMaximum() {
+        #expect(MatchRules.clamp(20_000) == 16_000)
+        #expect(MatchRules.clamp(-50) == 0)
+        #expect(MatchRules.clamp(4_200) == 4_200)
+    }
+
+    @Test func bombWin_paysMoreThanAnEliminationWin() {
+        #expect(MatchRules.winReward(reason: .bombExploded) > MatchRules.winReward(reason: .eliminated))
+    }
+}
+
+struct RoundRuleTests {
+    private func winner(_ mode: GameMode = .bombDefusal, t: Int = 5, ct: Int = 5, time: Float = 60, planted: Bool = false,
+                        exploded: Bool = false, defused: Bool = false, left: Int = 0, rescued: Int = 0) -> (Team, RoundEndReason)? {
+        MatchRules.roundWinner(mode: mode, attackersAlive: t, defendersAlive: ct, timeLeft: time, bombPlanted: planted,
+                               bombExploded: exploded, bombDefused: defused, hostagesLeft: left, hostagesRescued: rescued)
+    }
+
+    @Test func roundGoesOnWhileBothTeamsLive() {
+        #expect(winner() == nil)
+    }
+
+    @Test func eliminationEndsTheRound() {
+        #expect(winner(ct: 0)?.0 == .terrorist)
+        #expect(winner(t: 0)?.0 == .counterTerrorist)
+    }
+
+    @Test func plantedBombKeepsTheRoundAliveAfterAttackersDie() {
+        #expect(winner(t: 0, planted: true) == nil)
+        #expect(winner(t: 0, time: 0, planted: true) == nil)
+    }
+
+    @Test func bombOutcomesDecideTheRound() {
+        #expect(winner(planted: true, exploded: true)! == (.terrorist, .bombExploded))
+        #expect(winner(t: 0, planted: true, defused: true)! == (.counterTerrorist, .bombDefused))
+    }
+
+    @Test func timeRunsOutForTheAttackers() {
+        #expect(winner(time: 0)! == (.counterTerrorist, .timeExpired))
+        #expect(winner(.hostageRescue, time: 0, left: 2)! == (.terrorist, .timeExpired))
+    }
+
+    @Test func rescuingEveryHostageWins() {
+        #expect(winner(.hostageRescue, left: 0, rescued: 3)! == (.counterTerrorist, .hostagesRescued))
+        #expect(winner(.hostageRescue, left: 1, rescued: 2) == nil)
+    }
+
+    @Test func matchLengths() {
+        #expect(MatchLength.short.roundsToWin == 9)
+        #expect(MatchLength.long.roundsToWin == 16)
+        #expect(MatchLength.long.halftime == 15)
+    }
+}
+
+struct NavGridTests {
+    /// A flat floor with a wall in the middle and a gap at one end.
+    private func makeGrid() -> VoxelGrid {
+        var g = VoxelGrid(sizeX: 20, sizeY: 6, sizeZ: 20)
+        for z in 0..<20 { for x in 0..<20 { g.set(x, 0, z, .stone) } }
+        for z in 0..<17 { for y in 1...3 { g.set(10, y, z, .stone) } }
+        return g
+    }
+
+    @Test func pathGoesAroundTheWall() throws {
+        let nav = NavGrid(grid: makeGrid())
+        let path = try #require(nav.path(from: Vec3(3.5, 1, 3.5), to: Vec3(16.5, 1, 3.5)))
+        #expect(path.count > 10)
+        #expect(path.contains { $0.z > 16 })
+        #expect(simd_distance(path.last!, Vec3(16.5, 1, 3.5)) < 1)
+    }
+
+    @Test func noPathIntoAClosedBox() {
+        var g = makeGrid()
+        for y in 1...3 { for z in 17..<20 { g.set(10, y, z, .stone) } }
+        let nav = NavGrid(grid: g)
+        #expect(nav.path(from: Vec3(3.5, 1, 3.5), to: Vec3(16.5, 1, 3.5)) == nil)
+    }
+
+    @Test func stepsOfOneBlockAreClimbable() throws {
+        var g = makeGrid()
+        for z in 0..<20 { for x in 12..<20 { g.set(x, 1, z, .stone) } }
+        let nav = NavGrid(grid: g)
+        let path = try #require(nav.path(from: Vec3(11.5, 1, 18.5), to: Vec3(15.5, 2, 18.5)))
+        #expect(path.last!.y >= 2)
+    }
+
+    @Test func laddersLinkFloors() throws {
+        var g = VoxelGrid(sizeX: 8, sizeY: 12, sizeZ: 8)
+        for z in 0..<8 { for x in 0..<8 { g.set(x, 0, z, .stone); g.set(x, 6, z, .stone) } }
+        g.set(4, 6, 4, .air)
+        g.set(4, 6, 5, .air)
+        for y in 1...6 { g.set(4, y, 3, .stone) }
+        for y in 1...6 { g.set(4, y, 4, .ladder) }
+        let nav = NavGrid(grid: g)
+        let path = try #require(nav.path(from: Vec3(1.5, 1, 1.5), to: Vec3(1.5, 7, 1.5)))
+        #expect(path.last!.y > 6)
+    }
+}
+
+@MainActor
+struct MatchSimulationTests {
+    private func run(_ session: GameSession, seconds: Float) {
+        session.worldDidLoad()
+        let steps = Int(seconds * GameConstants.tickRate)
+        for _ in 0..<steps { session.tick(GameSession.tick) }
+    }
+
+    @Test func botsPlayFullRounds() {
+        let world = MapLibrary.make(.sandstoneCitadel)
+        let config = GameConfig(mode: .bombDefusal, map: .sandstoneCitadel, team: .attackers, botsPerTeam: 5, difficulty: .normal, length: .short)
+        let session = GameSession(config: config, world: world)
+        #expect(session.bots.count == 9)
+        // The player stays in spawn; the bots must end rounds on their own.
+        run(session, seconds: 400)
+        #expect(session.match.round > 1)
+        let kills = session.bots.map(\.line.kills).reduce(0, +)
+        #expect(kills > 0)
+        session.shutdown()
+    }
+
+    @Test func botsMoveAwayFromSpawn() {
+        let world = MapLibrary.make(.sandstoneCitadel)
+        let config = GameConfig(mode: .teamDeathmatch, map: .sandstoneCitadel, team: .defenders, botsPerTeam: 3, difficulty: .hard)
+        let session = GameSession(config: config, world: world)
+        let start = session.bots.map(\.body.position)
+        run(session, seconds: 12)
+        let moved = zip(start, session.bots.map(\.body.position)).filter { simd_distance($0, $1) > 5 }.count
+        #expect(moved >= session.bots.count / 2)
+        session.shutdown()
+    }
+
+    @Test func breakablesAreRestored() {
+        let world = MapLibrary.make(.sandstoneCitadel)
+        world.snapshotOriginal()
+        var found: BlockPos?
+        outer: for y in 0..<world.sizeY { for z in 0..<world.sizeZ { for x in 0..<world.sizeX where world.block(x, y, z).info.hitPoints > 0 {
+            found = BlockPos(x, y, z); break outer
+        } } }
+        guard let p = found else { return }
+        let original = world.block(p.x, p.y, p.z)
+        world.set(p.x, p.y, p.z, .air)
+        world.restoreOriginal()
+        #expect(world.block(p.x, p.y, p.z) == original)
+    }
+}
+
+struct ProgressionTests {
+    @Test func levelsNeedMoreXPAsTheyGrow() {
+        #expect(Progression.level(forXP: 0).level == 1)
+        #expect(Progression.level(forXP: 400).level == 2)
+        #expect(Progression.xpForLevel(10) > Progression.xpForLevel(2))
+        #expect(Progression.level(forXP: 10_000_000).level == Progression.maxLevel)
+    }
+
+    @Test func challengesAreTheSameForTheSameDay() {
+        let a = Progression.makeChallenges(seed: "2026-12-2", count: 3, weekly: false)
+        let b = Progression.makeChallenges(seed: "2026-12-2", count: 3, weekly: false)
+        #expect(a == b)
+        #expect(Set(a.map(\.kind)).count == 3)
+    }
+
+    @Test func radioMenusHaveFiveLinesEach() {
+        for n in 1...3 { #expect(RadioMessage.menu(n).count == 5) }
+    }
+}
+
+struct MapLayoutTests {
+    @Test(arguments: MapID.allCases.filter { $0 != .aimRange })
+    func everyMapIsWalkableBetweenItsKeyPoints(_ id: MapID) throws {
+        let world = MapLibrary.make(id)
+        let nav = try #require(world.nav)
+        #expect(world.spawnsT.count >= 5 && world.spawnsCT.count >= 5)
+        for spawn in world.spawnsT + world.spawnsCT {
+            let x = Int(floor(spawn.position.x)), y = Int(floor(spawn.position.y)), z = Int(floor(spawn.position.z))
+            #expect(!world.isSolid(x, y, z) && !world.isSolid(x, y + 1, z), "\(id) spawn blocked at \(spawn.position)")
+            #expect(world.isSolid(x, y - 1, z), "\(id) spawn floating at \(spawn.position)")
+        }
+        let t = world.spawnsT[0].position, ct = world.spawnsCT[0].position
+        #expect(nav.path(from: t, to: ct, maxExpanded: 200_000) != nil, "\(id) spawns not connected")
+        for site in world.sites {
+            #expect(nav.path(from: t, to: site.center, maxExpanded: 200_000) != nil, "\(id) site \(site.label) unreachable for attackers")
+            #expect(nav.path(from: ct, to: site.center, maxExpanded: 200_000) != nil, "\(id) site \(site.label) unreachable for defenders")
+        }
+        for h in world.hostageSpots {
+            #expect(nav.path(from: ct, to: h, maxExpanded: 200_000) != nil, "\(id) hostage at \(h) unreachable")
+        }
+        for spots in world.holdSpots {
+            for s in spots { #expect(nav.path(from: ct, to: s.position, maxExpanded: 200_000) != nil, "\(id) hold spot \(s.position) unreachable") }
+        }
+        for top in world.ladderTops {
+            #expect(nav.nearest(to: top) != nil, "\(id) ladder top \(top) has no node")
+        }
+    }
+
+    @Test func modesOfferOnlyMapsWithWhatTheyNeed() {
+        for map in GameMode.bombDefusal.maps { #expect(MapLibrary.make(map).sites.count == 2, "\(map)") }
+        for map in GameMode.hostageRescue.maps {
+            let w = MapLibrary.make(map)
+            #expect(!w.hostageSpots.isEmpty && !w.rescueZones.isEmpty, "\(map)")
+        }
+    }
+}
+
+@MainActor
+struct NetworkSyncTests {
+    @Test func hostAndClientStayInStep() throws {
+        let service = NetworkService.shared
+        // A lobby with the host (defenders) and one remote player (attackers).
+        let lobby = LobbyState(mode: GameMode.teamDeathmatch.rawValue, map: MapID.pixelArena.rawValue, length: MatchLength.short.rawValue,
+                               difficulty: BotDifficulty.easy.rawValue, botsPerTeam: 2,
+                               players: [LobbyPlayer(id: service.myID, name: "Host", team: .counterTerrorist, ready: true),
+                                         LobbyPlayer(id: "remote#1", name: "Guest", team: .terrorist, ready: true)])
+        service.testSetLobby(lobby)
+        var toClient: [Data] = []
+        service.loopback = { data, target in if target == "remote#1" || target == nil { toClient.append(data) } }
+        defer { service.loopback = nil; service.onMessage = nil }
+
+        let host = GameSession(config: GameConfig(mode: .teamDeathmatch, map: .pixelArena, team: .defenders, botsPerTeam: 2,
+                                                  difficulty: .easy, network: .host), world: MapLibrary.make(.pixelArena))
+        host.worldDidLoad()
+        let remote = try #require(host.bots.firstIndex { $0.remotePeer == "remote#1" })
+        #expect(host.bots[remote].team == .terrorist && host.bots[remote].name == "Guest")
+
+        let client = GameSession(config: GameConfig(mode: .teamDeathmatch, map: .pixelArena, team: .attackers, botsPerTeam: 2,
+                                                    difficulty: .easy, network: .client), world: MapLibrary.make(.pixelArena))
+        client.worldDidLoad()
+        let decoder = JSONDecoder()
+
+        // The guest walks forward for two seconds.
+        let start = host.bots[remote].body.position
+        for step in 0..<128 {
+            let input = NetInput(sequence: UInt32(step + 1), moveX: 0, moveY: 1, yaw: host.bots[remote].yaw, pitch: 0, held: [], pressed: [])
+            host.receive(.input(input), from: "remote#1")
+            host.tick(GameSession.tick)
+            host.hostBroadcast(GameSession.tick)
+            for data in toClient { if let m = try? decoder.decode(NetMessage.self, from: data) { client.receive(m, from: "host") } }
+            toClient.removeAll()
+        }
+        let moved = simd_distance(start, host.bots[remote].body.position)
+        #expect(moved > 5, "remote soldier did not move: \(moved)")
+        #expect(client.mySoldier == remote)
+        #expect(client.bots.count == host.bots.count, "client mirrors every other soldier")
+        // The client sees the host player where the host is.
+        let hostName = AppSettings.shared.playerName
+        let mirror = try #require(client.bots.firstIndex { $0.name == hostName && $0.team == .counterTerrorist })
+        #expect(simd_distance(client.netTargets[mirror], host.body.position) < 0.5)
+        host.shutdown()
+        client.shutdown()
+    }
+}
