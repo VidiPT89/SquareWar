@@ -2,6 +2,8 @@
 
 Square War signs the player in to Game Center at launch, reports achievements and submits three leaderboard scores. Progress is always kept on the device as well, so everything works without a Game Center account; achievements earned before signing in are sent on the next sign-in.
 
+The app record is **Square War** (`dev.ividi.squarewar`, SKU `squarewar-2026`, primary language Portuguese (Portugal)) in App Store Connect, with Game Center enabled and every leaderboard and achievement below already created, with both localisations and images.
+
 The capability is in `Config/SquareWar-iOS.entitlements` and `Config/SquareWar-macOS.entitlements` (`com.apple.developer.game-center`). Achievements and leaderboards only appear once they exist in App Store Connect with the identifiers below (**App › Services › Game Center**). Each achievement needs a 1024×1024 image; they are in [`docs/gamecenter`](gamecenter) and are drawn by `GameCenterArtTests`:
 
 ```bash
