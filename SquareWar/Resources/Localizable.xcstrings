@@ -4455,6 +4455,23 @@
         }
       }
     },
+    "profile.styles": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Team uniform"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Farda da equipa"
+          }
+        }
+      }
+    },
     "profile.unlockAt": {
       "extractionState": "manual",
       "localizations": {
@@ -6280,13 +6297,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Arctic"
+            "value": "Ice"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ártico"
+            "value": "Gelo"
           }
         }
       }
@@ -6314,13 +6331,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Crimson"
+            "value": "Lava"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carmesim"
+            "value": "Lava"
           }
         }
       }
@@ -6331,13 +6348,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desert"
+            "value": "Desert camo"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deserto"
+            "value": "Camuflado do deserto"
           }
         }
       }
@@ -6365,13 +6382,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Forest"
+            "value": "Forest camo"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Floresta"
+            "value": "Camuflado da floresta"
           }
         }
       }
@@ -6614,6 +6631,23 @@
         }
       }
     },
+    "stats.assists": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assists"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assistências"
+          }
+        }
+      }
+    },
     "stats.bestAccuracy": {
       "extractionState": "manual",
       "localizations": {
@@ -6644,6 +6678,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Melhor pontuação"
+          }
+        }
+      }
+    },
+    "stats.byMap": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maps played"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapas jogados"
+          }
+        }
+      }
+    },
+    "stats.byMode": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wins by mode"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vitórias por modo"
           }
         }
       }
@@ -6750,6 +6818,23 @@
         }
       }
     },
+    "stats.kd": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "K/D"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "K/D"
+          }
+        }
+      }
+    },
     "stats.kills": {
       "extractionState": "manual",
       "localizations": {
@@ -6767,6 +6852,40 @@
         }
       }
     },
+    "stats.matches": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matches"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partidas"
+          }
+        }
+      }
+    },
+    "stats.objectives": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objectives"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objetivos"
+          }
+        }
+      }
+    },
     "stats.other": {
       "extractionState": "manual",
       "localizations": {
@@ -6780,6 +6899,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Outros"
+          }
+        }
+      }
+    },
+    "stats.played": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Played"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jogadas"
           }
         }
       }
@@ -6835,6 +6971,23 @@
         }
       }
     },
+    "stats.roundsWon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rounds won"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rondas ganhas"
+          }
+        }
+      }
+    },
     "stats.sessions": {
       "extractionState": "manual",
       "localizations": {
@@ -6886,6 +7039,23 @@
         }
       }
     },
+    "stats.timesPlayed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d times"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d vezes"
+          }
+        }
+      }
+    },
     "stats.wallbangs": {
       "extractionState": "manual",
       "localizations": {
@@ -6899,6 +7069,142 @@
           "stringUnit": {
             "state": "translated",
             "value": "Através de paredes"
+          }
+        }
+      }
+    },
+    "stats.winRate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Win rate"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vitórias"
+          }
+        }
+      }
+    },
+    "stats.wonOf": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d won of %d"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d ganhas de %d"
+          }
+        }
+      }
+    },
+    "style.night": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Night ops"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operação noturna"
+          }
+        }
+      }
+    },
+    "style.royal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Royal"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Real"
+          }
+        }
+      }
+    },
+    "style.sand": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sand"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Areia"
+          }
+        }
+      }
+    },
+    "style.standard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Padrão"
+          }
+        }
+      }
+    },
+    "style.urban": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Urban"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Urbana"
+          }
+        }
+      }
+    },
+    "style.woodland": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Woodland"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bosque"
           }
         }
       }
