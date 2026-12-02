@@ -1,0 +1,212 @@
+//
+//  AppSettings.swift
+//  Square War
+//
+//  Created by David Arsénio Martins.
+//
+
+import SwiftUI
+import Observation
+
+nonisolated enum SettingsKey {
+    static let language = "appLanguage"
+    static let appearance = "appearance"
+}
+
+enum AppLanguage: String, CaseIterable, Identifiable {
+    case portuguese = "pt-PT"
+    case english = "en"
+
+    var id: String { rawValue }
+
+    var nativeName: String {
+        switch self {
+        case .portuguese: "Português (PT)"
+        case .english: "English"
+        }
+    }
+
+    /// First launch: Portuguese when the system prefers Portuguese, English otherwise.
+    static var systemDefault: AppLanguage {
+        let preferred = Locale.preferredLanguages.first ?? "en"
+        return preferred.hasPrefix("pt") ? .portuguese : .english
+    }
+}
+
+enum Appearance: String, CaseIterable, Identifiable {
+    case system, light, dark
+
+    var id: String { rawValue }
+
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: nil
+        case .light: .light
+        case .dark: .dark
+        }
+    }
+
+    var titleKey: LocalizedStringKey {
+        switch self {
+        case .system: "settings.appearance.system"
+        case .light: "settings.appearance.light"
+        case .dark: "settings.appearance.dark"
+        }
+    }
+}
+
+enum ParticleQuality: Int, CaseIterable, Identifiable {
+    case low, medium, high
+
+    var id: Int { rawValue }
+
+    var titleKey: LocalizedStringKey {
+        switch self {
+        case .low: "settings.quality.low"
+        case .medium: "settings.quality.medium"
+        case .high: "settings.quality.high"
+        }
+    }
+
+    var multiplier: Float {
+        switch self {
+        case .low: 0.35
+        case .medium: 0.7
+        case .high: 1
+        }
+    }
+}
+
+enum CrosshairColor: String, CaseIterable, Identifiable {
+    case green, yellow, cyan, white, red, magenta
+
+    var id: String { rawValue }
+
+    var color: Color {
+        switch self {
+        case .green: Color(red: 0.3, green: 1, blue: 0.35)
+        case .yellow: Color(red: 1, green: 0.85, blue: 0.1)
+        case .cyan: Color(red: 0.2, green: 0.95, blue: 1)
+        case .white: .white
+        case .red: Color(red: 1, green: 0.25, blue: 0.2)
+        case .magenta: Color(red: 1, green: 0.3, blue: 0.9)
+        }
+    }
+
+    var titleKey: LocalizedStringKey {
+        LocalizedStringKey("settings.crosshair.color.\(rawValue)")
+    }
+}
+
+/// Every user preference, persisted in UserDefaults and observed by the whole app.
+@Observable
+final class AppSettings {
+    static let shared = AppSettings()
+
+    @ObservationIgnored private let defaults = UserDefaults.standard
+
+    // General
+    var language: AppLanguage { didSet { defaults.set(language.rawValue, forKey: SettingsKey.language) } }
+    var appearance: Appearance { didSet { defaults.set(appearance.rawValue, forKey: SettingsKey.appearance) } }
+
+    // Controls
+    var mouseSensitivity: Double { didSet { save(mouseSensitivity, "mouseSensitivity") } }
+    var invertY: Bool { didSet { save(invertY, "invertY") } }
+    var zoomSensitivity: Double { didSet { save(zoomSensitivity, "zoomSensitivity") } }
+    var touchControlScale: Double { didSet { save(touchControlScale, "touchControlScale") } }
+    var touchControlOpacity: Double { didSet { save(touchControlOpacity, "touchControlOpacity") } }
+    var gyroAim: Bool { didSet { save(gyroAim, "gyroAim") } }
+    var haptics: Bool { didSet { save(haptics, "haptics") } }
+
+    // Graphics
+    var viewDistance: Double { didSet { save(viewDistance, "viewDistance") } }
+    var fieldOfView: Double { didSet { save(fieldOfView, "fieldOfView") } }
+    var fpsLimit: Int { didSet { save(fpsLimit, "fpsLimit") } }
+    var particleQuality: ParticleQuality { didSet { save(particleQuality.rawValue, "particleQuality") } }
+    var shadows: Bool { didSet { save(shadows, "shadows") } }
+    var showFPS: Bool { didSet { save(showFPS, "showFPS") } }
+    var crosshairColor: CrosshairColor { didSet { save(crosshairColor.rawValue, "crosshairColor") } }
+    var crosshairThickness: Double { didSet { save(crosshairThickness, "crosshairThickness") } }
+    var crosshairSize: Double { didSet { save(crosshairSize, "crosshairSize") } }
+    var crosshairGap: Double { didSet { save(crosshairGap, "crosshairGap") } }
+    var crosshairDot: Bool { didSet { save(crosshairDot, "crosshairDot") } }
+    var crosshairDynamic: Bool { didSet { save(crosshairDynamic, "crosshairDynamic") } }
+
+    // Audio
+    var masterVolume: Double { didSet { save(masterVolume, "masterVolume") } }
+    var effectsVolume: Double { didSet { save(effectsVolume, "effectsVolume") } }
+    var musicVolume: Double { didSet { save(musicVolume, "musicVolume") } }
+    var voiceVolume: Double { didSet { save(voiceVolume, "voiceVolume") } }
+
+    // Game
+    var showDamage: Bool { didSet { save(showDamage, "showDamage") } }
+    var showKillFeed: Bool { didSet { save(showKillFeed, "showKillFeed") } }
+    var showRadar: Bool { didSet { save(showRadar, "showRadar") } }
+    var reduceFlashes: Bool { didSet { save(reduceFlashes, "reduceFlashes") } }
+    var colorblindTeams: Bool { didSet { save(colorblindTeams, "colorblindTeams") } }
+    var grenadeTrajectory: Bool { didSet { save(grenadeTrajectory, "grenadeTrajectory") } }
+
+    /// Swaps every weapon name for an original fictional name at once.
+    static var useFictionalWeaponNames: Bool { GameConstants.useFictionalWeaponNames }
+
+    private init() {
+        let d = UserDefaults.standard
+        language = AppLanguage(rawValue: d.string(forKey: SettingsKey.language) ?? "") ?? .systemDefault
+        appearance = Appearance(rawValue: d.string(forKey: SettingsKey.appearance) ?? "") ?? .system
+        mouseSensitivity = d.object(forKey: "mouseSensitivity") as? Double ?? 2.5
+        invertY = d.bool(forKey: "invertY")
+        zoomSensitivity = d.object(forKey: "zoomSensitivity") as? Double ?? 1
+        touchControlScale = d.object(forKey: "touchControlScale") as? Double ?? 1
+        touchControlOpacity = d.object(forKey: "touchControlOpacity") as? Double ?? 0.75
+        gyroAim = d.bool(forKey: "gyroAim")
+        haptics = d.object(forKey: "haptics") as? Bool ?? true
+        viewDistance = d.object(forKey: "viewDistance") as? Double ?? 140
+        fieldOfView = d.object(forKey: "fieldOfView") as? Double ?? 90
+        fpsLimit = d.object(forKey: "fpsLimit") as? Int ?? 60
+        particleQuality = ParticleQuality(rawValue: d.object(forKey: "particleQuality") as? Int ?? 2) ?? .high
+        shadows = d.object(forKey: "shadows") as? Bool ?? true
+        showFPS = d.bool(forKey: "showFPS")
+        crosshairColor = CrosshairColor(rawValue: d.string(forKey: "crosshairColor") ?? "") ?? .green
+        crosshairThickness = d.object(forKey: "crosshairThickness") as? Double ?? 2
+        crosshairSize = d.object(forKey: "crosshairSize") as? Double ?? 9
+        crosshairGap = d.object(forKey: "crosshairGap") as? Double ?? 4
+        crosshairDot = d.bool(forKey: "crosshairDot")
+        crosshairDynamic = d.object(forKey: "crosshairDynamic") as? Bool ?? true
+        masterVolume = d.object(forKey: "masterVolume") as? Double ?? 0.8
+        effectsVolume = d.object(forKey: "effectsVolume") as? Double ?? 1
+        musicVolume = d.object(forKey: "musicVolume") as? Double ?? 0.55
+        voiceVolume = d.object(forKey: "voiceVolume") as? Double ?? 0.8
+        showDamage = d.object(forKey: "showDamage") as? Bool ?? true
+        showKillFeed = d.object(forKey: "showKillFeed") as? Bool ?? true
+        showRadar = d.object(forKey: "showRadar") as? Bool ?? true
+        reduceFlashes = d.bool(forKey: "reduceFlashes")
+        colorblindTeams = d.bool(forKey: "colorblindTeams")
+        grenadeTrajectory = d.object(forKey: "grenadeTrajectory") as? Bool ?? true
+        if d.string(forKey: SettingsKey.language) == nil {
+            d.set(language.rawValue, forKey: SettingsKey.language)
+        }
+    }
+
+    var locale: Locale { Locale(identifier: language.rawValue) }
+
+    func resetControls() {
+        mouseSensitivity = 2.5
+        invertY = false
+        zoomSensitivity = 1
+        touchControlScale = 1
+        touchControlOpacity = 0.75
+    }
+
+    func resetCrosshair() {
+        crosshairColor = .green
+        crosshairThickness = 2
+        crosshairSize = 9
+        crosshairGap = 4
+        crosshairDot = false
+        crosshairDynamic = true
+    }
+
+    private func save(_ value: Any, _ key: String) {
+        defaults.set(value, forKey: key)
+    }
+}

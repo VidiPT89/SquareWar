@@ -1,0 +1,168 @@
+//
+//  PlayMenuView.swift
+//  Square War
+//
+//  Created by David Arsénio Martins.
+//
+
+import SwiftUI
+
+/// Mode and map selection before a match.
+struct PlayMenuView: View {
+    @Environment(AppRouter.self) private var router
+    @State private var mode: GameMode = .freeTraining
+    @State private var map: MapID = .sandstoneCitadel
+
+    private let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                SectionHeader(key: "play.mode")
+                LazyVGrid(columns: columns, spacing: 10) {
+                    ForEach(GameMode.allCases) { m in
+                        ModeCard(mode: m, selected: m == mode) {
+                            guard m.isAvailable else {
+                                AudioEngine.shared.play(.deny)
+                                return
+                            }
+                            AudioEngine.shared.play(.uiClick)
+                            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                                mode = m
+                                map = m.defaultMap
+                            }
+                        }
+                    }
+                }
+                SectionHeader(key: "play.map")
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 10) {
+                        ForEach(MapID.allCases.filter { $0 != .aimRange || mode == .aimLab }) { m in
+                            MapCard(map: m, selected: m == map, enabled: allowed(m)) {
+                                AudioEngine.shared.play(allowed(m) ? .uiClick : .deny)
+                                if allowed(m) { map = m }
+                            }
+                        }
+                    }
+                    .padding(.vertical, 2)
+                }
+                Text(mode.detailKey)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button {
+                    AudioEngine.shared.play(.uiClick)
+                    router.start(GameConfig(mode: mode, map: map))
+                } label: {
+                    Label("play.start", systemImage: "play.fill").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(VoxelButtonStyle(kind: .primary))
+            }
+        }
+        .scrollIndicators(.hidden)
+    }
+
+    private func allowed(_ m: MapID) -> Bool {
+        mode == .aimLab ? m == .aimRange : (m.isPlayable && m != .aimRange)
+    }
+}
+
+private struct ModeCard: View {
+    let mode: GameMode
+    let selected: Bool
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Image(systemName: mode.symbol)
+                        .font(.title3.weight(.bold))
+                        .foregroundStyle(mode.isAvailable ? Palette.amber : .secondary)
+                    Spacer()
+                    if !mode.isAvailable { Badge(key: "common.comingSoon", color: .secondary) }
+                    else if selected { Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.amber) }
+                }
+                Text(mode.titleKey)
+                    .font(.system(.headline, design: .rounded, weight: .bold))
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, minHeight: 78, alignment: .topLeading)
+            .background(selected ? Palette.amber.opacity(0.16) : Color.primary.opacity(hovering ? 0.08 : 0.04), in: PixelCornerShape(step: 4))
+            .overlay(PixelCornerShape(step: 4).strokeBorder(selected ? Palette.amber : Color.primary.opacity(0.08), lineWidth: selected ? 2 : 1))
+            .opacity(mode.isAvailable ? 1 : 0.6)
+            .scaleEffect(hovering && mode.isAvailable ? 1.02 : 1)
+            .animation(.spring(response: 0.25), value: hovering)
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+    }
+}
+
+private struct MapCard: View {
+    let map: MapID
+    let selected: Bool
+    let enabled: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 6) {
+                MapThumbnail(map: map)
+                    .frame(width: 150, height: 84)
+                    .clipShape(PixelCornerShape(step: 3))
+                    .overlay(alignment: .topTrailing) {
+                        if !enabled { Image(systemName: "lock.fill").font(.caption).padding(6).foregroundStyle(.white) }
+                    }
+                Text(LocalizedStringKey(map.titleKey))
+                    .font(.system(.caption, design: .rounded, weight: .bold))
+                    .lineLimit(1)
+            }
+            .padding(6)
+            .background(selected ? Palette.amber.opacity(0.18) : .clear, in: PixelCornerShape(step: 4))
+            .overlay(PixelCornerShape(step: 4).strokeBorder(selected ? Palette.amber : .clear, lineWidth: 2))
+            .opacity(enabled ? 1 : 0.5)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// A small pixel-art picture of each map, drawn from its palette.
+struct MapThumbnail: View {
+    let map: MapID
+
+    var body: some View {
+        Canvas { context, size in
+            let palette = colors
+            let cell: CGFloat = 6
+            let cols = Int(size.width / cell) + 1, rows = Int(size.height / cell) + 1
+            for y in 0..<rows {
+                for x in 0..<cols {
+                    let h = Hash.unit(x, y, seed: map.rawValue.count * 7)
+                    let horizon = CGFloat(y) / CGFloat(rows)
+                    let color: Color
+                    if horizon < 0.42 { color = palette.sky.opacity(0.85 + Double(h) * 0.15) }
+                    else if horizon < 0.62 { color = (h > 0.5 ? palette.wall : palette.wall.opacity(0.85)) }
+                    else { color = h > 0.7 ? palette.accent : palette.ground }
+                    context.fill(Path(CGRect(x: CGFloat(x) * cell, y: CGFloat(y) * cell, width: cell, height: cell)), with: .color(color))
+                }
+            }
+        }
+    }
+
+    private var colors: (sky: Color, wall: Color, ground: Color, accent: Color) {
+        switch map {
+        case .sandstoneCitadel: (Color(red: 0.45, green: 0.66, blue: 0.92), Color(red: 0.86, green: 0.74, blue: 0.52), Color(red: 0.9, green: 0.8, blue: 0.56), Color(red: 0.8, green: 0.2, blue: 0.15))
+        case .frostbyteStation: (Color(red: 0.7, green: 0.8, blue: 0.9), Color(red: 0.55, green: 0.6, blue: 0.66), Color(red: 0.95, green: 0.97, blue: 1), Color(red: 0.6, green: 0.85, blue: 0.95))
+        case .harbor17: (Color(red: 0.55, green: 0.65, blue: 0.75), Color(red: 0.8, green: 0.35, blue: 0.2), Color(red: 0.35, green: 0.36, blue: 0.4), Color(red: 0.2, green: 0.45, blue: 0.7))
+        case .blocktownOffice: (Color(red: 0.6, green: 0.7, blue: 0.85), Color(red: 0.8, green: 0.8, blue: 0.78), Color(red: 0.5, green: 0.5, blue: 0.52), Color(red: 0.6, green: 0.85, blue: 0.95))
+        case .jungleRuins: (Color(red: 0.55, green: 0.75, blue: 0.7), Color(red: 0.45, green: 0.5, blue: 0.42), Color(red: 0.3, green: 0.5, blue: 0.22), Color(red: 0.45, green: 0.68, blue: 0.28))
+        case .pixelArena: (Color(red: 0.25, green: 0.2, blue: 0.4), Color(red: 0.9, green: 0.3, blue: 0.5), Color(red: 0.2, green: 0.2, blue: 0.3), Color(red: 0.3, green: 0.9, blue: 0.9))
+        case .aimRange: (Color(red: 0.95, green: 0.62, blue: 0.4), Color(red: 0.78, green: 0.78, blue: 0.76), Color(red: 0.34, green: 0.35, blue: 0.37), Color(red: 0.9, green: 0.22, blue: 0.2))
+        }
+    }
+}
