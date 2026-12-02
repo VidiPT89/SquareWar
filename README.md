@@ -9,25 +9,65 @@
 [![Report Bug](https://img.shields.io/badge/Report-Bug-red?style=for-the-badge)](https://github.com/VidiPT89/SquareWar/issues)
 [![Request Feature](https://img.shields.io/badge/Request-Feature-blue?style=for-the-badge)](https://github.com/VidiPT89/SquareWar/issues)
 
+🇬🇧 [English](#-features) · 🇵🇹 [Português](#-português)
+
 ---
+
+## 📸 Screenshots
+
+| | |
+|---|---|
+| ![Sandstone Citadel](docs/screenshots/sandstoneCitadel.jpg) | ![Frostbyte Station](docs/screenshots/frostbyteStation.jpg) |
+| **Sandstone Citadel** · bomb defusal | **Frostbyte Station** · bomb defusal |
+| ![Harbor 17](docs/screenshots/harbor17.jpg) | ![Blocktown Office](docs/screenshots/blocktownOffice.jpg) |
+| **Harbor 17** · bomb defusal | **Blocktown Office** · hostage rescue |
+| ![Jungle Ruins](docs/screenshots/jungleRuins.jpg) | ![Pixel Arena](docs/screenshots/pixelArena.jpg) |
+| **Jungle Ruins** · bomb defusal | **Pixel Arena** · team deathmatch and arms race |
 
 ## ✨ Features
 
-- ✅ **Custom Metal voxel engine**: 16³ chunks meshed in parallel, hidden-face culling, per-vertex ambient occlusion, sky and lamp light propagation, MSAA 4x
-- ✅ **Procedural pixel art**: every block texture is generated at 16×16 at launch, with mipmaps and a blocky sky with clouds and a square sun
-- ✅ **Animated splash screen**: voxel blocks fall and bounce into the logo, with debris and synthesised impact sounds
-- ✅ **Living main menu**: a camera orbits the Sandstone Citadel map behind the menus, with staggered animations and menu music
-- ✅ **Classic movement**: acceleration, friction, air strafing, crouch-jump, step-up on slabs and fall damage at a fixed 64 Hz tick
-- ✅ **24 weapons** with learnable spray patterns, wallbangs through wood, crates and glass, a silencer, scopes and a full buy menu
-- ✅ **Grenades**: HE with blast damage and block destruction, flashbangs that depend on where you look, smoke that fills corridors, with a path preview in training
-- ✅ **Free training**: unlimited money and dummies that stand, strafe and crouch, with hit zones (head ×4, stomach ×1.25, legs ×0.75) and armour
-- ✅ **Aim training**: 60 seconds of shrinking, moving targets, scored by speed and precision, with a saved best result
-- ✅ **Tactical HUD**: rotating radar, zone names, kill feed, damage numbers, dynamic crosshair, animated ammo and health
-- ✅ **Spatial audio**: HRTF and reverb with AVAudioEngine; every sound is synthesised in code, no audio files
-- ✅ **Every platform**: keyboard and mouse with pointer lock on Mac, game controllers, and touch controls with a floating joystick on iPhone and iPad
-- ✅ **Bilingual**: Portuguese (Portugal) and English, switchable live
-- ✅ **Themes**: System, Light and Dark
-- ✅ **Statistics**: kills, headshots, accuracy, wallbangs, favourite weapon and aim training records
+### Game modes
+
+- ✅ **Bomb defusal**: attackers plant at A or B, defenders stop them or defuse; rounds, buy time, half-time side switch, MVP and short (16 rounds) or long (30 rounds) matches
+- ✅ **Hostage rescue**: defenders lead the hostages to the rescue zone through a two-floor office
+- ✅ **Team deathmatch**: instant respawn with spawn protection, first team to the kill limit wins
+- ✅ **Arms race**: every kill swaps your weapon, through 16 weapons, ending with the knife
+- ✅ **Training**: ten guided lessons, from walking to winning a round, each scored with up to three stars
+- ✅ **Free training and aim training**: unlimited money, moving dummies, a grenade path preview and a 60-second target course with saved records
+- ✅ **Local network play**: host or join on the same Wi-Fi with MultipeerConnectivity, up to 10 players, empty places filled with bots
+
+### Six maps
+
+Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins and Pixel Arena, each with its own sky, ladders, breakable glass and wood, named zones on the radar and spots the bots know for holding and throwing grenades. Broken blocks are restored every round.
+
+### Bots that play as a team
+
+- ✅ Four skill levels with different reaction times, aim and spray control
+- ✅ They see only what is in front of them and not behind smoke, hear footsteps and shots, and are blinded by flashbangs
+- ✅ They follow a plan each round: rush, split or hold a site, plant and defuse, guard or rescue hostages, rotate when the bomb is heard
+- ✅ They buy according to the team's money (eco, force buy, full buy), throw smoke and flashbangs on their route, and answer radio commands (follow me, hold, regroup, go A or B)
+
+### Economy and progression
+
+- ✅ Classic economy: kill rewards per weapon class, round win rewards, a growing loss bonus and objective bonuses
+- ✅ 50 levels of experience, 8 weapon finishes and 8 sprays to unlock, 16 achievements, daily and weekly challenges and stars per map
+
+### Engine and presentation
+
+- ✅ **Custom Metal voxel engine**: 16³ chunks meshed in parallel, hidden-face culling, per-vertex ambient occlusion, sky and lamp light, MSAA 4x
+- ✅ **Procedural pixel art**: every texture is generated at launch, with a blocky sky, clouds and a square sun
+- ✅ **Animated splash screen and living menu**: falling blocks build the logo; a camera orbits a map behind the menus
+- ✅ **Classic movement**: acceleration, friction, air strafing, crouch-jump, ladders and fall damage at a fixed 64 Hz tick
+- ✅ **24 weapons** with learnable spray patterns, wallbangs, a silencer, scopes and a full buy menu
+- ✅ **Tactical HUD**: rotating radar with spotted enemies and the bomb, kill feed, scoreboard, round banners, radio menu, money popups
+- ✅ **Spatial audio**: HRTF and reverb with AVAudioEngine; every sound is synthesised in code
+
+### Every platform
+
+- ✅ **Mac**: keyboard and mouse with pointer lock, every key can be remapped
+- ✅ **iPhone and iPad**: floating joystick, buttons you can move, optional gyroscope aiming and fire-on-target; pointer lock with a keyboard and mouse on iPad
+- ✅ **Game controllers** on every device
+- ✅ **Bilingual**: Portuguese (Portugal) and English, switchable live; **themes**: System, Light and Dark
 
 ## 🛠️ Tech Stack
 
@@ -37,8 +77,9 @@
 | **SwiftUI** | Menus, HUD and overlays |
 | **Metal / MetalKit** | Voxel renderer and shaders |
 | **AVAudioEngine** | Spatial audio and synthesised sound |
-| **GameController** | Keyboard and gamepad input |
-| **Swift Testing** | Unit tests |
+| **GameController / CoreMotion** | Keyboard, gamepad and gyroscope input |
+| **MultipeerConnectivity** | Local network matches |
+| **Swift Testing** | Unit, simulation and render tests |
 | **XcodeGen** | Project generation |
 
 No external dependencies.
@@ -64,20 +105,25 @@ Pick the **SquareWar** scheme, choose **My Mac** or an iPhone/iPad and press **�
 
 ## 📖 Usage
 
-| Action | Mac | Touch |
+| Action | Mac (default keys) | Touch |
 |--------|-----|-------|
 | Move | W A S D | Left joystick |
-| Look | Mouse | Drag on the right |
-| Fire | Left click | Fire button |
+| Look | Mouse | Drag on the right, or tilt with the gyroscope |
+| Fire | Left click | Fire button, or automatic when on target |
 | Aim / zoom / silencer | Right click | Scope button |
-| Jump / crouch | Space / Ctrl or C | Buttons |
+| Jump / crouch | Space / Ctrl | Buttons |
 | Walk quietly | Shift | |
 | Reload / inspect | R / F | Reload button |
-| Weapons | 1 to 4, wheel, Q | Swap button |
-| Drop / use | G / E | |
-| Night vision | N | |
+| Weapons | 1 to 5, wheel, Q | Swap and grenade buttons |
+| Use, plant, defuse, lead hostage | E (hold) | Use button |
+| Drop | G | |
+| Radio | Z / X / C, then 1 to 5 | Radio button |
+| Scoreboard | Tab | Scoreboard button |
+| Spray | T | |
 | Buy menu | B | Cart button |
 | Pause | Esc | Pause button |
+
+Keys and controller buttons can be changed in **Settings › Controls**, and touch buttons can be moved in **Settings › Touch**.
 
 ## 🧪 Testing
 
@@ -85,7 +131,53 @@ Pick the **SquareWar** scheme, choose **My Mac** or an iPhone/iPad and press **�
 xcodebuild test -project SquareWar.xcodeproj -scheme SquareWar -destination 'platform=macOS'
 ```
 
-Covers voxel raycasting, chunk meshing, hit zones and armour, recoil and weapon data, and that every string exists in both languages.
+Covers voxel raycasting, chunk meshing, hit zones and armour, recoil and weapon data, the economy and round rules, bot navigation on every map, full 5 against 5 bot matches, progression, network sync between a host and a client, offscreen rendering of every map with frame timing, and that every string exists in both languages.
+
+On an Apple Silicon Mac a 1600×900 frame with 4× MSAA takes 0.5 to 3 ms on the GPU and about 4 ms on the CPU for a 5 against 5 match.
+
+---
+
+## 🇵🇹 Português
+
+> Um jogo de tiros tático em voxels para iPhone, iPad e Mac: recuo e movimento clássicos, vidro destrutível e um mundo feito só de blocos, desenhado por um motor Metal escrito de raiz.
+
+### ✨ Funcionalidades
+
+- ✅ **Modos**: desarmar a bomba, resgate de reféns, combate por equipas, corrida às armas, treino com dez lições, treino livre e treino de pontaria
+- ✅ **Seis mapas**: Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins e Pixel Arena, com escadas, vidro e madeira que partem e zonas com nome no radar
+- ✅ **Bots que jogam em equipa**: quatro níveis, veem e ouvem como um jogador, compram conforme o dinheiro da equipa, atiram granadas e respondem às ordens de rádio
+- ✅ **Economia clássica**: recompensas por abate e por ronda, bónus de derrotas seguidas e bónus de objetivo
+- ✅ **Progressão**: 50 níveis, acabamentos de armas e sprays para desbloquear, 16 conquistas, desafios diários e semanais e estrelas por mapa
+- ✅ **Rede local**: cria ou entra numa partida na mesma rede Wi-Fi, até 10 jogadores, com bots nos lugares vazios
+- ✅ **Motor Metal próprio**: chunks de 16³ gerados em paralelo, oclusão ambiente, luz do céu e de candeeiros, MSAA 4x
+- ✅ **Som espacial** sintetizado em código, sem ficheiros de áudio
+- ✅ **Todas as plataformas**: teclado e rato no Mac com teclas configuráveis, joystick, botões móveis e giroscópio no iPhone e iPad, comandos de jogo
+- ✅ **Bilingue** (Português de Portugal e Inglês) e **temas** Sistema, Claro e Escuro
+
+### 🚀 Como começar
+
+```bash
+git clone https://github.com/VidiPT89/SquareWar.git
+cd SquareWar
+xcodegen generate
+open SquareWar.xcodeproj
+```
+
+Escolhe o esquema **SquareWar**, seleciona **My Mac** ou um iPhone/iPad e carrega em **⌘R**. Requer macOS 14 ou iOS / iPadOS 17, Xcode 16 com a Metal Toolchain e o [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+
+### 📖 Controlos
+
+As teclas, os botões do comando e a posição dos botões de toque mudam-se nas **Definições**. Por omissão: W A S D para mover, rato para olhar e disparar, Espaço para saltar, Ctrl para agachar, R para recarregar, E (manter) para usar, armar e desarmar, B para comprar, Z / X / C para o rádio, Tab para o marcador e Esc para pausa.
+
+### 🧪 Testes
+
+```bash
+xcodebuild test -project SquareWar.xcodeproj -scheme SquareWar -destination 'platform=macOS'
+```
+
+Os testes cobrem o motor, as armas, a economia e as rondas, a navegação dos bots em todos os mapas, partidas completas de 5 contra 5, a sincronização em rede, o desenho de cada mapa fora do ecrã e as traduções.
+
+---
 
 ## 📄 License
 
