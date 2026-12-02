@@ -450,6 +450,9 @@ extension GameSession {
     // MARK: Bomb
 
     func giveBomb(to who: Combatant) {
+        // Only one soldier ever carries the bomb.
+        hasBomb = false
+        for i in bots.indices { bots[i].hasBomb = false }
         bomb = .carried(who)
         switch who {
         case .player: hasBomb = true

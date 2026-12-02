@@ -44,7 +44,7 @@ extension GameSession {
 
     /// Chooses where a bot should go next.
     func planBot(_ i: Int) {
-        guard bots.indices.contains(i), bots[i].alive else { return }
+        guard bots.indices.contains(i), bots[i].alive, !bots[i].saving else { return }
         var b = bots[i]
         b.path = []
         b.pathIndex = 0
@@ -457,6 +457,17 @@ extension GameSession {
             b.path = []
             b.goal = b.lastSeenPosition ?? b.goal
             if b.aggression < 0.35 && rng.unit() < 0.5 { b.goal = nil }
+            if mode == .bombDefusal && !bomb.isPlanted {
+                if b.hasBomb {
+                    // The carrier never chases: the bomb goes to the site.
+                    b.goal = siteCenter(b.targetSite)
+                } else if b.team == .terrorist && b.aggression < 0.7 {
+                    b.goal = siteCenter(b.targetSite) + Vec3(rng.range(-3, 3), 0, rng.range(-3, 3))
+                } else if b.team == .counterTerrorist && b.aggression < 0.75 {
+                    // Defenders go back to their angle instead of pushing out of the site.
+                    b.goal = bombGoal(for: b, index: i)
+                }
+            }
         }
         bots[i] = b
         // Objectives
@@ -491,13 +502,32 @@ extension GameSession {
         // Hearing: turn towards noise.
         if clock - b.heardTime < 1.5, let heard = b.heardPosition, b.state == .holding {
             b.holdYaw = atan2(heard.x - b.body.position.x, -(heard.z - b.body.position.z))
-            if b.aggression > 0.6 { b.goal = heard; b.path = []; b.state = .moving }
+            // In bomb defusal defenders keep their site; only the boldest go to look.
+            let leave: Float = mode == .bombDefusal && b.team == .counterTerrorist && !bomb.isPlanted ? 0.85 : 0.6
+            if b.aggression > leave && !b.saving { b.goal = heard; b.path = []; b.state = .moving }
         }
         bots[i] = b
     }
 
     private func decideBomb(_ i: Int) {
         var b = bots[i]
+        // Save: a lone attacker against three or more with too little time to plant falls back and keeps the gun.
+        if b.team == .terrorist && !bomb.isPlanted && !b.saving && match.phase == .live
+            && aliveCount(.terrorist) == 1 && aliveCount(.counterTerrorist) >= 3 && match.roundTimeLeft < 25
+            && (b.primary.map { $0.weapon.spec.price >= 2000 } ?? false) {
+            b.saving = true
+            if b.hasBomb { bots[i] = b; dropBomb(from: b.body.position); b = bots[i] }
+            let spawn = world.spawnsT.min { simd_distance($0.position, b.body.position) < simd_distance($1.position, b.body.position) }
+            b.goal = spawn?.position
+            b.path = []
+            b.state = .moving
+            botSay(i, .fallBack)
+        }
+        if b.saving {
+            if b.goal == nil { b.state = .holding; b.holdTimer = 99 }
+            bots[i] = b
+            return
+        }
         switch bomb {
         case .carried(let who) where who == .bot(i):
             if siteIndex(at: b.body.position) != nil && b.body.onGround {

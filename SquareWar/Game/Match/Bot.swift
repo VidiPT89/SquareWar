@@ -80,6 +80,8 @@ struct Bot {
     var grenades: [WeaponID: Int] = [:]
     var slot = 2
     var hasBomb = false
+    /// The round is lost: hide and keep the weapons for the next one.
+    var saving = false
     var armsRaceLevel = 0
 
     // Weapon state
@@ -178,6 +180,7 @@ struct Bot {
         health = 100
         alive = true
         deathTimer = 0
+        saving = false
         flashBlind = 0
         hitFlash = 0
         if !keepGear {

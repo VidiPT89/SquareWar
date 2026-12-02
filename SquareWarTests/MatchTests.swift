@@ -277,3 +277,40 @@ struct NetworkSyncTests {
         client.shutdown()
     }
 }
+
+@MainActor
+struct BotTacticsTests {
+    /// Plays bot-only rounds on a map (the player is a defender who stays dead) and counts how rounds end.
+    private func reasons(_ map: MapID, seconds: Float) -> (reasons: [RoundEndReason: Int], plants: Int) {
+        let session = GameSession(config: GameConfig(mode: .bombDefusal, map: map, team: .defenders, botsPerTeam: 5, difficulty: .normal, length: .long),
+                                  world: MapLibrary.make(map))
+        session.worldDidLoad()
+        var out: [RoundEndReason: Int] = [:]
+        var plants = 0
+        var lastRound = -1
+        var planted = false
+        for _ in 0..<Int(seconds * GameConstants.tickRate) {
+            if !session.dead { session.damagePlayer(500, from: session.body.position, attacker: nil, weapon: .knife) }
+            session.tick(GameSession.tick)
+            if session.bomb.isPlanted && !planted { plants += 1 }
+            planted = session.bomb.isPlanted
+            if session.match.phase == .ended && lastRound != session.match.round {
+                if let r = session.match.lastReason { out[r, default: 0] += 1 }
+                lastRound = session.match.round
+            }
+        }
+        session.shutdown()
+        return (out, plants)
+    }
+
+    @Test(arguments: [MapID.sandstoneCitadel, .frostbyteStation, .harbor17, .jungleRuins])
+    func attackersPlayForTheBomb(_ map: MapID) {
+        let r = reasons(map, seconds: 420)
+        let rounds = r.reasons.values.reduce(0, +)
+        print("[tactics] \(map.rawValue): \(rounds) rounds, \(r.plants) plants, \(r.reasons.map { "\($0.key)=\($0.value)" }.sorted().joined(separator: " "))")
+        #expect(rounds >= 4)
+        // Attackers should get the bomb down in a fair share of rounds, and rounds should rarely run out the clock.
+        #expect(Double(r.plants) >= Double(rounds) * 0.25)
+        #expect(Double(r.reasons[.timeExpired] ?? 0) <= Double(rounds) * 0.3)
+    }
+}
