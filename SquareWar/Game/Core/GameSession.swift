@@ -818,7 +818,9 @@ final class GameSession: FrameDriver {
             frame.opaque.append(contentsOf: d.instances(light: world.brightness(at: d.position + Vec3(0, 1, 0)), colorblind: colorblind))
         }
         for (i, b) in bots.enumerated() where (b.alive || b.deathTimer < 6) && i != watched {
-            frame.opaque.append(contentsOf: SoldierRenderer.instances(b.look(), light: world.brightness(at: b.body.position + Vec3(0, 1, 0)), colorblind: colorblind))
+            var look = b.look()
+            if hasMatch && b.team == playerTeam && !isNetClient { look.style = Progression.shared.selectedStyle }
+            frame.opaque.append(contentsOf: SoldierRenderer.instances(look, light: world.brightness(at: b.body.position + Vec3(0, 1, 0)), colorblind: colorblind))
         }
         for h in hostages where !h.rescued && (h.alive || h.deathTimer < 6) {
             frame.opaque.append(contentsOf: SoldierRenderer.instances(h.look, light: world.brightness(at: h.body.position + Vec3(0, 1, 0)), colorblind: colorblind))

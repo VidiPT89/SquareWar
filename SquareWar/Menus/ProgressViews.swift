@@ -99,9 +99,21 @@ struct ProfileView: View {
                 SettingCard(title: "profile.skins") {
                     unlockGrid(WeaponSkin.allCases, selected: progress.selectedSkin, level: progress.level,
                                unlock: \.unlockLevel, title: \.titleKey) { skin in
-                        Circle().fill(skin.tint.map { Color(red: Double(min(1, $0.x * 0.45)), green: Double(min(1, $0.y * 0.45)), blue: Double(min(1, $0.z * 0.45))) } ?? Color.gray)
-                            .frame(width: 22, height: 22)
+                        SkinSwatch(skin: skin).frame(width: 24, height: 24)
                     } select: { progress.select(skin: $0) }
+                }
+                SettingCard(title: "profile.styles") {
+                    unlockGrid(TeamStyle.allCases, selected: progress.selectedStyle, level: progress.level,
+                               unlock: \.unlockLevel, title: \.titleKey) { style in
+                        HStack(spacing: 2) {
+                            ForEach([Team.terrorist, .counterTerrorist], id: \.self) { team in
+                                let c = style.colors(for: team)?.uniform ?? (team == .terrorist ? Vec3(0.55, 0.24, 0.18) : Vec3(0.22, 0.34, 0.55))
+                                Rectangle().fill(Color(red: Double(c.x), green: Double(c.y), blue: Double(c.z)))
+                            }
+                        }
+                        .frame(width: 24, height: 24)
+                        .clipShape(PixelCornerShape(step: 2))
+                    } select: { progress.select(style: $0) }
                 }
                 SettingCard(title: "profile.sprays") {
                     unlockGrid(SprayPattern.allCases, selected: progress.selectedSpray ?? .square, level: progress.level,
@@ -247,5 +259,25 @@ struct SprayPreview: View {
                 }
             }
         }
+    }
+}
+
+/// A 3×3 sample of a weapon finish.
+struct SkinSwatch: View {
+    let skin: WeaponSkin
+
+    var body: some View {
+        Canvas { context, size in
+            let cell = size.width / 3
+            for y in 0..<3 {
+                for x in 0..<3 {
+                    let c = skin.color(base: Vec3(0.3, 0.3, 0.32), block: y * 3 + x + 1)
+                    context.fill(Path(CGRect(x: CGFloat(x) * cell, y: CGFloat(y) * cell, width: cell + 0.5, height: cell + 0.5)),
+                                 with: .color(Color(red: Double(c.x), green: Double(c.y), blue: Double(c.z))))
+                }
+            }
+        }
+        .clipShape(PixelCornerShape(step: 2))
+        .accessibilityHidden(true)
     }
 }

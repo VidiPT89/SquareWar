@@ -28,17 +28,60 @@ enum WeaponSkin: String, CaseIterable, Codable, Identifiable {
         }
     }
 
-    /// Multiplies the colour of the weapon body.
-    var tint: Vec3? {
+    /// The colours the pattern is made of (empty for the factory finish).
+    var palette: [Vec3] {
         switch self {
-        case .factory: nil
-        case .desert: Vec3(1.35, 1.1, 0.75)
-        case .arctic: Vec3(1.6, 1.65, 1.75)
-        case .forest: Vec3(0.75, 1.15, 0.7)
-        case .crimson: Vec3(1.5, 0.45, 0.4)
-        case .cobalt: Vec3(0.55, 0.8, 1.6)
-        case .neon: Vec3(0.6, 1.8, 1.4)
-        case .gold: Vec3(1.9, 1.5, 0.6)
+        case .factory: []
+        case .desert: [Vec3(0.78, 0.66, 0.45), Vec3(0.6, 0.47, 0.3), Vec3(0.88, 0.8, 0.62)]
+        case .arctic: [Vec3(0.86, 0.94, 1), Vec3(0.62, 0.8, 0.95), Vec3(0.97, 0.99, 1)]
+        case .forest: [Vec3(0.3, 0.42, 0.22), Vec3(0.2, 0.27, 0.15), Vec3(0.46, 0.5, 0.3)]
+        case .crimson: [Vec3(0.13, 0.1, 0.1), Vec3(0.18, 0.12, 0.1), Vec3(1, 0.42, 0.08)]
+        case .cobalt: [Vec3(0.2, 0.36, 0.78), Vec3(0.14, 0.24, 0.55)]
+        case .neon: [Vec3(0.15, 0.95, 0.85), Vec3(0.95, 0.2, 0.75)]
+        case .gold: [Vec3(0.95, 0.74, 0.25), Vec3(1, 0.88, 0.5)]
+        }
+    }
+
+    /// The colour of one block of a gun painted with this finish. Each block takes a colour of the pattern,
+    /// shaded by how light the original part was, so the gun keeps its shape.
+    func color(base: Vec3, block: Int) -> Vec3 {
+        let p = palette
+        guard !p.isEmpty else { return base }
+        let shade = 0.55 + 0.6 * simd_dot(base, Vec3(0.3, 0.59, 0.11)) / 0.35
+        let pick: Int
+        switch self {
+        case .crimson:
+            // Lava: dark rock with glowing cracks on about one block in four.
+            pick = Hash.unit(block, 11, seed: 31) < 0.27 ? 2 : (block % 2)
+            return pick == 2 ? p[2] : p[pick] * min(1.4, shade)
+        case .neon, .gold, .cobalt:
+            pick = block % p.count
+        default:
+            pick = min(p.count - 1, Int(Hash.unit(block, 7, seed: 19) * Float(p.count)))
+        }
+        return simd_min(Vec3(repeating: 1), p[pick] * min(1.3, shade))
+    }
+}
+
+/// Uniform colours for the player's own team. Attackers stay warm and defenders cool in every style,
+/// so the two teams are always told apart.
+enum TeamStyle: String, CaseIterable, Codable, Identifiable {
+    case standard, urban, woodland, sand, night, royal
+
+    var id: String { rawValue }
+    var titleKey: String { "style.\(rawValue)" }
+    var unlockLevel: Int { [1, 5, 10, 16, 26, 36][TeamStyle.allCases.firstIndex(of: self) ?? 0] }
+
+    /// Uniform, accent and trousers for a team, or nil for the standard look.
+    func colors(for team: Team) -> (uniform: Vec3, accent: Vec3, trousers: Vec3)? {
+        let t = team == .terrorist
+        switch self {
+        case .standard: return nil
+        case .urban: return t ? (Vec3(0.5, 0.3, 0.26), Vec3(0.62, 0.62, 0.6), Vec3(0.3, 0.3, 0.32)) : (Vec3(0.3, 0.38, 0.5), Vec3(0.7, 0.72, 0.74), Vec3(0.32, 0.33, 0.36))
+        case .woodland: return t ? (Vec3(0.55, 0.35, 0.16), Vec3(0.32, 0.4, 0.2), Vec3(0.26, 0.3, 0.18)) : (Vec3(0.2, 0.38, 0.45), Vec3(0.3, 0.42, 0.24), Vec3(0.22, 0.28, 0.18))
+        case .sand: return t ? (Vec3(0.7, 0.36, 0.2), Vec3(0.86, 0.74, 0.52), Vec3(0.62, 0.52, 0.36)) : (Vec3(0.3, 0.46, 0.62), Vec3(0.86, 0.76, 0.56), Vec3(0.6, 0.52, 0.38))
+        case .night: return t ? (Vec3(0.36, 0.12, 0.12), Vec3(0.85, 0.2, 0.15), Vec3(0.12, 0.11, 0.12)) : (Vec3(0.12, 0.18, 0.36), Vec3(0.3, 0.7, 1), Vec3(0.1, 0.11, 0.14))
+        case .royal: return t ? (Vec3(0.6, 0.14, 0.22), Vec3(0.95, 0.75, 0.3), Vec3(0.28, 0.1, 0.14)) : (Vec3(0.2, 0.22, 0.6), Vec3(0.95, 0.78, 0.3), Vec3(0.14, 0.14, 0.32))
         }
     }
 }
@@ -166,6 +209,7 @@ struct ProgressData: Codable, Equatable {
     var missionsDone: [String: Int] = [:]
     var skin: WeaponSkin = .factory
     var spray: SprayPattern = .square
+    var style: TeamStyle = .standard
 
     init() {}
 
@@ -175,6 +219,7 @@ struct ProgressData: Codable, Equatable {
         xp = v(.xp, 0); achievements = v(.achievements, [:]); counters = v(.counters, [:])
         daily = v(.daily, []); dailyDay = v(.dailyDay, ""); weekly = v(.weekly, []); weeklyWeek = v(.weeklyWeek, "")
         mapStars = v(.mapStars, [:]); missionsDone = v(.missionsDone, [:]); skin = v(.skin, .factory); spray = v(.spray, .square)
+        style = v(.style, .standard)
     }
 }
 
@@ -246,6 +291,14 @@ final class Progression {
 
     var selectedSkin: WeaponSkin { data.skin.unlockLevel <= level ? data.skin : .factory }
     var selectedSpray: SprayPattern? { data.spray.unlockLevel <= level ? data.spray : .square }
+
+    var selectedStyle: TeamStyle { data.style.unlockLevel <= level ? data.style : .standard }
+
+    func select(style: TeamStyle) {
+        guard style.unlockLevel <= level else { return }
+        data.style = style
+        save()
+    }
 
     func select(skin: WeaponSkin) {
         guard skin.unlockLevel <= level else { return }

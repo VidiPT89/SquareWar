@@ -166,7 +166,13 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Picker("settings.crosshair.color", selection: $s.crosshairColor) {
                         ForEach(CrosshairColor.allCases) { c in
-                            Text(c.titleKey).tag(c)
+                            let need = Progression.crosshairUnlockLevel(c)
+                            if need <= Progression.shared.level || c == s.crosshairColor {
+                                Text(c.titleKey).tag(c)
+                            } else {
+                                Text("\(Text(c.titleKey)) · \(Text(String(format: L10n.string("profile.unlockAt"), need)))").tag(c)
+                                    .selectionDisabled(true)
+                            }
                         }
                     }
                     ToggleRow(title: "settings.crosshair.dot", isOn: $s.crosshairDot)

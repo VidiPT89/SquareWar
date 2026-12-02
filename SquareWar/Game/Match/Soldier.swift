@@ -23,6 +23,7 @@ struct SoldierLook {
     var armor = false
     var weapon: WeaponID?
     var skinTone: Float = 0.5
+    var style: TeamStyle = .standard
     var muzzleFlash: Float = 0
     var climbing = false
     /// Hostages: hands tied, civilian clothes.
@@ -59,9 +60,9 @@ enum SoldierRenderer {
         var out: [CubeInstance] = []
         out.reserveCapacity(26)
         let t = look.team == .terrorist
-        let uniform: Vec3
-        let accent: Vec3
-        let trousers: Vec3
+        var uniform: Vec3
+        var accent: Vec3
+        var trousers: Vec3
         if look.civilian {
             uniform = Vec3(0.82, 0.8, 0.72)
             accent = Vec3(0.3, 0.3, 0.34)
@@ -74,6 +75,12 @@ enum SoldierRenderer {
             uniform = colorblind ? Vec3(0.2, 0.42, 0.88) : Vec3(0.22, 0.34, 0.55)
             accent = Vec3(0.55, 0.58, 0.62)
             trousers = Vec3(0.2, 0.24, 0.3)
+        }
+        if !look.civilian, let team = look.team, let custom = look.style.colors(for: team) {
+            // Colour-blind team colours win over the chosen style for the uniform.
+            if !colorblind { uniform = custom.uniform }
+            accent = custom.accent
+            trousers = custom.trousers
         }
         let skin = Vec3(0.92, 0.72, 0.56) * (0.7 + look.skinTone * 0.35)
         let flash = look.hitFlash

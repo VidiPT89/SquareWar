@@ -108,15 +108,15 @@ extension GameSession {
         if spec.model.dual {
             boxes += WeaponModel.boxes(for: id).map { var b = $0; b.center.x -= 0.3; return b }
         }
-        let sleeve = Vec3(0.36, 0.34, 0.26)
+        let sleeve = Progression.shared.selectedStyle.colors(for: playerTeam).map { $0.uniform * 0.85 } ?? Vec3(0.36, 0.34, 0.26)
         let glove = Vec3(0.14, 0.13, 0.12)
-        // The chosen finish tints the body of guns (not knives, grenades or the bomb).
-        let tint = spec.category == .knife || spec.category == .grenade || spec.category == .objective ? nil : Progression.shared.selectedSkin.tint
-        for b in boxes {
+        // The chosen finish paints the body of guns (not knives, grenades or the bomb).
+        let skin: WeaponSkin = spec.category == .knife || spec.category == .grenade || spec.category == .objective ? .factory : Progression.shared.selectedSkin
+        for (index, b) in boxes.enumerated() {
             var transform = b.transform
             if b.part == .magazine && magazineOffset != .zero { transform = .translation(magazineOffset) * transform }
             var color = b.color
-            if let tint, b.part != .magazine { color = simd_min(Vec3(repeating: 1), color * tint) }
+            if b.part != .magazine { color = skin.color(base: color, block: index) }
             out.append(CubeInstance(model: base * transform, color: Vec4(ColorSpace.linear(color), 1), light: light, fog: false))
         }
         for b in WeaponModel.arms(for: id, sleeve: sleeve, glove: glove) {
