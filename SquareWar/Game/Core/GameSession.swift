@@ -145,6 +145,10 @@ final class GameSession: FrameDriver {
     var netTargets: [Vec3] = []
     var lastShots: [UInt16] = []
     var clientBannerMVP: String?
+    var pingAccumulator: Float = 0
+    /// Round trip in milliseconds: to each peer on the host, to the host on a client.
+    var peerPing: [String: Int] = [:]
+    var netPings: [Int: Int] = [:]
     var bombWasPlantedThisRound = false
     var lastObjectiveBy: Combatant?
     var clutchEnemies = 0

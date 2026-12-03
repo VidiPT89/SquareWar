@@ -59,6 +59,8 @@ struct ScoreRow: Identifiable, Equatable {
     var money: Int?
     var isPlayer: Bool
     var bomb: Bool
+    /// Network round trip in milliseconds, shown only in network matches.
+    var ping: Int? = nil
 }
 
 struct RoundBanner: Equatable {

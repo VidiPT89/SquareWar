@@ -5203,6 +5203,23 @@
         }
       }
     },
+    "score.ping": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ping"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ping"
+          }
+        }
+      }
+    },
     "score.player": {
       "extractionState": "manual",
       "localizations": {

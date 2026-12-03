@@ -693,10 +693,12 @@ extension GameSession {
         } else {
             hud.set(\.roundBanner, nil)
         }
-        var rows: [ScoreRow] = [ScoreRow(id: -1, name: settings.playerName, team: playerTeam, line: playerLine, alive: !dead, money: money, isPlayer: true, bomb: hasBomb)]
+        var rows: [ScoreRow] = [ScoreRow(id: -1, name: settings.playerName, team: playerTeam, line: playerLine, alive: !dead, money: money, isPlayer: true, bomb: hasBomb,
+                                         ping: isNetClient ? peerPing.values.first : (isNetHost ? 0 : nil))]
         for (i, b) in bots.enumerated() {
             rows.append(ScoreRow(id: i, name: b.name, team: b.team, line: b.line, alive: b.alive,
-                                 money: b.team == playerTeam && !isNetClient ? b.money : nil, isPlayer: false, bomb: b.hasBomb))
+                                 money: b.team == playerTeam && !isNetClient ? b.money : nil, isPlayer: false, bomb: b.hasBomb,
+                                 ping: isNetHost ? b.remotePeer.flatMap { peerPing[$0] } : (isNetClient ? netPings[i] : nil)))
         }
         rows.sort { $0.line.score != $1.line.score ? $0.line.score > $1.line.score : $0.line.kills > $1.line.kills }
         hud.set(\.scoreRows, rows)

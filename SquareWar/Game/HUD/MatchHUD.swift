@@ -131,6 +131,9 @@ struct RoundBannerView: View {
 struct ScoreboardView: View {
     let hud: HUDModel
 
+    /// The ping column appears only when someone in the match is on the network.
+    private var showPing: Bool { hud.scoreRows.contains { $0.ping != nil } }
+
     var body: some View {
         VStack(spacing: 10) {
             ForEach([Team.terrorist, .counterTerrorist], id: \.self) { team in
@@ -147,7 +150,7 @@ struct ScoreboardView: View {
                     .padding(.horizontal, 12).padding(.vertical, 6)
                     header
                     ForEach(hud.scoreRows.filter { $0.team == team }) { row in
-                        ScoreRowView(row: row)
+                        ScoreRowView(row: row, showPing: showPing)
                     }
                 }
                 .background(.black.opacity(0.55), in: PixelCornerShape(step: 4))
@@ -168,6 +171,7 @@ struct ScoreboardView: View {
                 Text("score.deaths")
                 Text("score.mvp")
                 Text("score.points")
+                if showPing { Text("score.ping") }
             }
             .frame(width: 54)
         }
@@ -180,6 +184,12 @@ struct ScoreboardView: View {
 
 private struct ScoreRowView: View {
     let row: ScoreRow
+    let showPing: Bool
+
+    private var pingColor: Color {
+        guard let p = row.ping else { return .white.opacity(0.4) }
+        return p < 60 ? Palette.success : (p < 120 ? Palette.gold : Palette.danger)
+    }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -196,6 +206,7 @@ private struct ScoreRowView: View {
                 Text(verbatim: "\(row.line.deaths)")
                 Text(verbatim: row.line.mvps > 0 ? "★\(row.line.mvps)" : "")
                 Text(verbatim: "\(row.line.score)")
+                if showPing { Text(verbatim: row.ping.map { "\($0)" } ?? "BOT").foregroundStyle(pingColor) }
             }
             .frame(width: 54)
             .monospacedDigit()

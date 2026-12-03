@@ -71,6 +71,8 @@ struct NetSoldier: Codable, Equatable {
     var assists: Int
     var score: Int
     var mvps: Int
+    /// Round trip to the host in milliseconds (nil for bots and for the host itself).
+    var ping: Int? = nil
 }
 
 /// The receiving client's own state.
@@ -140,6 +142,9 @@ enum NetMessage: Codable {
     case radio(String)
     case snapshot(NetSnapshot)
     case event(NetEvent)
+    /// Round-trip measurement: the other side answers a ping with the same time as a pong.
+    case ping(Double)
+    case pong(Double)
     case leave
 }
 

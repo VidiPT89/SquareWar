@@ -63,6 +63,10 @@ extension GameSession {
             if let i = bots.firstIndex(where: { $0.remotePeer == id }), let m = RadioMessage(rawValue: raw) {
                 addChat(L10n.string(m.textKey), sender: bots[i].name, team: bots[i].team)
             }
+        case .ping(let sent):
+            NetworkService.shared.send(.pong(sent), to: id, reliable: false)
+        case .pong(let sent):
+            peerPing[id] = Int(((Date().timeIntervalSince1970 - sent) * 1000).rounded())
         case .snapshot(let s) where isNetClient:
             apply(s)
         case .event(let e) where isNetClient:
@@ -234,8 +238,17 @@ extension GameSession {
         bots[i] = b
     }
 
+    /// Measures the round trip once a second.
+    func sendPings(_ dt: Float) {
+        pingAccumulator += dt
+        guard pingAccumulator >= 1 else { return }
+        pingAccumulator = 0
+        NetworkService.shared.broadcast(.ping(Date().timeIntervalSince1970), reliable: false)
+    }
+
     /// Sends each remote player the match as seen from their soldier.
     func hostBroadcast(_ dt: Float) {
+        sendPings(dt)
         snapshotAccumulator += dt
         guard snapshotAccumulator >= Self.snapshotInterval else { return }
         snapshotAccumulator = 0
@@ -250,7 +263,8 @@ extension GameSession {
                                        vx: b.body.velocity.x, vy: b.body.velocity.y, vz: b.body.velocity.z, yaw: b.yaw, pitch: b.pitch,
                                        crouch: b.body.crouchBlend, alive: b.alive, weapon: b.weapon.rawValue, shots: UInt16(truncatingIfNeeded: b.burstLeft),
                                        helmet: b.helmet, armor: b.armor > 0, bomb: b.hasBomb, kills: b.line.kills, deaths: b.line.deaths,
-                                       assists: b.line.assists, score: b.line.score, mvps: b.line.mvps))
+                                       assists: b.line.assists, score: b.line.score, mvps: b.line.mvps,
+                                       ping: b.remotePeer.flatMap { peerPing[$0] }))
         }
         var bombName = "none"
         var bombPosition = Vec3.zero
@@ -314,6 +328,7 @@ extension GameSession {
 
     /// Sends the local controls to the host.
     func clientSendInput(dt: Float) {
+        sendPings(dt)
         inputAccumulator += dt
         guard inputAccumulator >= Self.inputInterval else { return }
         inputAccumulator = 0
@@ -416,7 +431,9 @@ extension GameSession {
             netTargets = others.map { Vec3($0.x, $0.y, $0.z) }
             lastShots = others.map(\.shots)
         }
+        netPings = [:]
         for (i, o) in others.enumerated() {
+            if let p = o.ping { netPings[i] = p }
             var b = bots[i]
             b.name = o.name
             b.team = o.team
