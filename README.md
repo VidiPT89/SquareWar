@@ -4,7 +4,7 @@
   <img src="docs/SquareWar_logo.jpeg" alt="Square War" width="720">
 </p>
 
-> A voxel tactical shooter for iPhone, iPad and Mac: classic recoil and movement, destructible glass and a world made entirely of blocks, rendered by a Metal engine written from scratch.
+> **Small Blocks. Big Battles.** A voxel tactical shooter for iPhone, iPad and Mac: classic recoil and movement, destructible glass and a world made entirely of blocks, rendered by a Metal engine written from scratch.
 
 [![Report Bug](https://img.shields.io/badge/Report-Bug-red?style=for-the-badge)](https://github.com/VidiPT89/SquareWar/issues)
 [![Request Feature](https://img.shields.io/badge/Request-Feature-blue?style=for-the-badge)](https://github.com/VidiPT89/SquareWar/issues)
@@ -30,7 +30,10 @@
 
 - ✅ **Bomb defusal**: attackers plant at A or B, defenders stop them or defuse; rounds, buy time, half-time side switch, MVP and short (16 rounds) or long (30 rounds) matches
 - ✅ **Hostage rescue**: defenders lead the hostages to the rescue zone through a two-floor office
+- ✅ **Wingman**: two against two on a single bomb site, 90-second rounds and a 12-round match
 - ✅ **Team deathmatch**: instant respawn with spawn protection, first team to the kill limit wins
+- ✅ **King of the hill**: a team scores while it holds the hill alone; the hill moves every minute
+- ✅ **Free for all**: no teams, everyone against everyone, first to 25 kills
 - ✅ **Arms race**: every kill swaps your weapon, through 16 weapons, ending with the knife
 - ✅ **Training**: ten guided lessons, from walking to winning a round, each scored with up to three stars
 - ✅ **Free training and aim training**: unlimited money, moving dummies, a grenade path preview and a 60-second target course with saved records
@@ -42,7 +45,7 @@ Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins 
 
 ### Bots that play as a team
 
-- ✅ Four skill levels with different reaction times, aim and spray control
+- ✅ Five skill levels, from Beginner (slow, no grenades) to Expert, with different reaction times, aim and spray control
 - ✅ They see only what is in front of them and not behind smoke, hear footsteps and shots, and are blinded by flashbangs
 - ✅ They follow a plan each round: rush, split or hold a site, plant and defuse, guard or rescue hostages, rotate when the bomb is heard
 - ✅ They buy according to the team's money (eco, force buy, full buy), throw smoke and flashbangs on their route, answer radio commands (follow me, hold, regroup, go A or B) and fall back to save their weapons when a round is lost
@@ -52,7 +55,8 @@ Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins 
 
 - ✅ Classic economy: kill rewards per weapon class, round win rewards, a growing loss bonus and objective bonuses
 - ✅ 50 levels of experience with unlocks: 8 generated weapon finishes (desert and forest camo, ice, lava, cobalt, neon, gold), 6 team uniforms, crosshair colours and 8 sprays
-- ✅ 16 achievements and 3 leaderboards in **Game Center** (see [docs/GameCenter.md](docs/GameCenter.md)), daily and weekly challenges, stars per map, and statistics by mode and map (K/D, accuracy, headshots, favourite weapon, win rate)
+- ✅ 16 achievements and 3 leaderboards in **Game Center** (see [docs/GameCenter.md](docs/GameCenter.md)), daily and weekly challenges, stars per map, and statistics by mode and map (K/D, accuracy, headshots, best kill streak, time played, favourite weapon, map and mode, win rate)
+- ✅ **Safe saves**: progress and statistics are versioned, keep a backup of the previous save and recover from a damaged file
 
 ### Engine and presentation
 
@@ -73,6 +77,8 @@ Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins 
 - ✅ **iPhone and iPad**: floating joystick, buttons you can move, optional gyroscope aiming and fire-on-target; pointer lock with a keyboard and mouse on iPad
 - ✅ **Game controllers** on every device
 - ✅ **Bilingual**: Portuguese (Portugal) and English, switchable live; **themes**: System, Light and Dark
+- ✅ **Settings for everyone**: separate volumes for weapons, footsteps, ambience and the interface, HUD size and opacity, crosshair opacity, a left-handed touch layout, a battery saver and a button that deletes every local save
+- ✅ **Change team** from the pause menu in offline team matches
 
 ## 🛠️ Tech Stack
 
@@ -137,7 +143,7 @@ Keys and controller buttons can be changed in **Settings › Controls**, and tou
 xcodebuild test -project SquareWar.xcodeproj -scheme SquareWar -destination 'platform=macOS'
 ```
 
-Covers voxel raycasting, chunk meshing, hit zones and armour, recoil and weapon data, the economy and round rules, bot navigation on every map, full 5 against 5 bot matches, progression, network sync between a host and a client, offscreen rendering of every map with frame timing, and that every string exists in both languages.
+Covers save versioning and recovery, the Wingman, King of the hill and free-for-all rules, changing team, voxel raycasting, chunk meshing, hit zones and armour, recoil and weapon data, the economy and round rules, bot navigation on every map, full 5 against 5 bot matches, progression, network sync between a host and a client, offscreen rendering of every map with frame timing, and that every string exists in both languages.
 
 The screenshots above are rendered by these tests. On an Apple Silicon Mac a 1600×900 frame with 4× MSAA takes 0.3 to 3 ms on the GPU, and the simulation and scene of a 5 against 5 match take 1 to 4 ms on the CPU. Another test plays bot-only bomb rounds on four maps and checks that attackers plant the bomb in a fair share of them.
 
@@ -145,21 +151,23 @@ The screenshots above are rendered by these tests. On an Apple Silicon Mac a 160
 
 ## 🇵🇹 Português
 
-> Um jogo de tiros tático em voxels para iPhone, iPad e Mac: recuo e movimento clássicos, vidro destrutível e um mundo feito só de blocos, desenhado por um motor Metal escrito de raiz.
+> **Pequenos Blocos. Grandes Batalhas.** Um jogo de tiros tático em voxels para iPhone, iPad e Mac: recuo e movimento clássicos, vidro destrutível e um mundo feito só de blocos, desenhado por um motor Metal escrito de raiz.
 
 ### ✨ Funcionalidades
 
-- ✅ **Modos**: desarmar a bomba, resgate de reféns, combate por equipas, corrida às armas, treino com dez lições, treino livre e treino de pontaria
+- ✅ **Modos**: desarmar a bomba, resgate de reféns, Wingman (2 contra 2 num só local), combate por equipas, rei da colina, todos contra todos, corrida às armas, treino com dez lições, treino livre e treino de pontaria
 - ✅ **Seis mapas**: Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins e Pixel Arena, com escadas, vidro e madeira que partem e zonas com nome no radar
-- ✅ **Bots que jogam em equipa**: quatro níveis, veem e ouvem como um jogador, compram conforme o dinheiro da equipa, atiram granadas, respondem às ordens de rádio e recuam para salvar a arma quando a ronda está perdida; abrem os locais em conjunto com um flash ou uma HE, para armar e para retomar a bomba
+- ✅ **Bots que jogam em equipa**: cinco níveis, de Iniciante a Especialista, veem e ouvem como um jogador, compram conforme o dinheiro da equipa, atiram granadas, respondem às ordens de rádio e recuam para salvar a arma quando a ronda está perdida; abrem os locais em conjunto com um flash ou uma HE, para armar e para retomar a bomba
 - ✅ **Economia clássica**: recompensas por abate e por ronda, bónus de derrotas seguidas e bónus de objetivo
-- ✅ **Progressão**: 50 níveis com acabamentos de armas gerados (camuflado, gelo, lava, ouro…), fardas de equipa, cores da mira e sprays para desbloquear, 16 conquistas e 3 tabelas de classificação no Game Center, desafios diários e semanais, estrelas por mapa e estatísticas por modo e por mapa
+- ✅ **Progressão**: 50 níveis com acabamentos de armas gerados (camuflado, gelo, lava, ouro…), fardas de equipa, cores da mira e sprays para desbloquear, 16 conquistas e 3 tabelas de classificação no Game Center, desafios diários e semanais, estrelas por mapa e estatísticas por modo e por mapa, com melhor série de abates, tempo de jogo e mapa e modo favoritos
+- ✅ **Gravação segura**: o progresso e as estatísticas têm versão, guardam uma cópia da gravação anterior e recuperam de um ficheiro estragado
 - ✅ **Kill-cam, Arsenal e dicas**: depois de morrer, a câmara mostra quem te abateu; o Arsenal mostra cada arma em 3D com os valores e o padrão de recuo; dicas curtas aparecem uma vez nas primeiras partidas
 - ✅ **Rede local**: cria ou entra numa partida na mesma rede Wi-Fi, até 10 jogadores, com bots nos lugares vazios
 - ✅ **Motor Metal próprio**: chunks de 16³ gerados em paralelo, oclusão ambiente, luz do céu e de candeeiros, MSAA 4x
 - ✅ **Som espacial** sintetizado em código, sem ficheiros de áudio
 - ✅ **Todas as plataformas**: teclado e rato no Mac com teclas configuráveis, joystick, botões móveis e giroscópio no iPhone e iPad, comandos de jogo
 - ✅ **Bilingue** (Português de Portugal e Inglês) e **temas** Sistema, Claro e Escuro
+- ✅ **Definições para todos**: volumes separados para armas, passos, ambiente e interface, tamanho e opacidade do HUD, opacidade da mira, disposição para canhotos, poupança de bateria e um botão para apagar os dados locais; **mudar de equipa** no menu de pausa
 
 ### 🚀 Como começar
 
