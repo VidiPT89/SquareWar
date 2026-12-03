@@ -387,7 +387,7 @@ nonisolated extension MapLibrary {
     // MARK: - Skyline Rooftops
 
     /// City rooftops high above the street, joined by railed bridges: a helipad at A
-    /// and a billboard roof at B. Glass railings keep everyone on the roofs.
+    /// and a billboard roof at B. Parapets and railed bridges keep everyone on the roofs.
     static func skylineRooftops() -> World {
         let w = World(sizeX: 96, sizeY: 44, sizeZ: 96)
         w.name = "Skyline Rooftops"
@@ -419,11 +419,18 @@ nonisolated extension MapLibrary {
                     w.put(roof.x0, y, z, .glass); w.put(roof.x1, y, z, .glass)
                 }
             }
-            // A glass railing two blocks tall around the edge.
-            b.fill(roof.x0, r, roof.z0, roof.x1, r + 1, roof.z0, .glass)
-            b.fill(roof.x0, r, roof.z1, roof.x1, r + 1, roof.z1, .glass)
-            b.fill(roof.x0, r, roof.z0, roof.x0, r + 1, roof.z1, .glass)
-            b.fill(roof.x1, r, roof.z0, roof.x1, r + 1, roof.z1, .glass)
+            // A parapet two blocks tall around the edge, solid with a window every few blocks,
+            // so the roofs do not all see each other across the gaps.
+            for x in roof.x0...roof.x1 {
+                let block: Block = x % 5 == 0 ? .glass : .concreteDark
+                b.fill(x, r, roof.z0, x, r + 1, roof.z0, block)
+                b.fill(x, r, roof.z1, x, r + 1, roof.z1, block)
+            }
+            for z in roof.z0...roof.z1 {
+                let block: Block = z % 5 == 0 ? .glass : .concreteDark
+                b.fill(roof.x0, r, z, roof.x0, r + 1, z, block)
+                b.fill(roof.x1, r, z, roof.x1, r + 1, z, block)
+            }
         }
 
         /// A walkway between two roofs, three wide, with a railing each side and the ends opened.
@@ -432,13 +439,17 @@ nonisolated extension MapLibrary {
             b.fill(x0, r - 2, z0, x1, r - 2, z1, .steelBeam)
             b.fill(x0, r, z0, x1, r + 1, z1, .air)
             if alongX {
-                b.fill(x0, r, z0 - 1, x1, r + 1, z0 - 1, .glass)
-                b.fill(x0, r, z1 + 1, x1, r + 1, z1 + 1, .glass)
+                b.fill(x0, r, z0 - 1, x1, r, z0 - 1, .steelBeam)
+                b.fill(x0, r, z1 + 1, x1, r, z1 + 1, .steelBeam)
+                b.fill(x0, r + 1, z0 - 1, x1, r + 1, z0 - 1, .glass)
+                b.fill(x0, r + 1, z1 + 1, x1, r + 1, z1 + 1, .glass)
                 b.fill(x0 - 1, r, z0, x0 - 1, r + 1, z1, .air)
                 b.fill(x1 + 1, r, z0, x1 + 1, r + 1, z1, .air)
             } else {
-                b.fill(x0 - 1, r, z0, x0 - 1, r + 1, z1, .glass)
-                b.fill(x1 + 1, r, z0, x1 + 1, r + 1, z1, .glass)
+                b.fill(x0 - 1, r, z0, x0 - 1, r, z1, .steelBeam)
+                b.fill(x1 + 1, r, z0, x1 + 1, r, z1, .steelBeam)
+                b.fill(x0 - 1, r + 1, z0, x0 - 1, r + 1, z1, .glass)
+                b.fill(x1 + 1, r + 1, z0, x1 + 1, r + 1, z1, .glass)
                 b.fill(x0, r, z0 - 1, x1, r + 1, z0 - 1, .air)
                 b.fill(x0, r, z1 + 1, x1, r + 1, z1 + 1, .air)
             }
