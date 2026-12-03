@@ -323,7 +323,7 @@ struct NetworkSyncTests {
 struct BotTacticsTests {
     /// Plays bot-only rounds on a map (the player is a defender who stays dead) and counts how rounds end.
     private func reasons(_ map: MapID, seconds: Float) -> (reasons: [RoundEndReason: Int], plants: Int) {
-        let session = GameSession(config: GameConfig(mode: .bombDefusal, map: map, team: .defenders, botsPerTeam: 5, difficulty: .normal, length: .long),
+        let session = GameSession(config: GameConfig(mode: .bombDefusal, map: map, team: .defenders, botsPerTeam: 5, difficulty: .normal, length: .long, seed: 17),
                                   world: MapLibrary.make(map))
         session.worldDidLoad()
         var out: [RoundEndReason: Int] = [:]
@@ -344,7 +344,8 @@ struct BotTacticsTests {
         return (out, plants)
     }
 
-    @Test(arguments: [MapID.sandstoneCitadel, .frostbyteStation, .harbor17, .jungleRuins])
+    @Test(arguments: [MapID.sandstoneCitadel, .frostbyteStation, .harbor17, .jungleRuins,
+                      .metroLine, .millbrookVillage, .reactorPlant, .skylineRooftops])
     func attackersPlayForTheBomb(_ map: MapID) {
         let r = reasons(map, seconds: 420)
         let rounds = r.reasons.values.reduce(0, +)
@@ -831,5 +832,33 @@ struct MapEditorTests {
         store.reload()
         #expect(store.map(map.id)?.siteA != nil)
         session.shutdown()
+    }
+
+    @Test func boxesFillAndUndo() throws {
+        let map = CustomMap.blank(name: "Box")
+        let session = GameSession(config: GameConfig(mode: .freeTraining, map: .pixelArena, customMap: map.id, editing: true), world: map.makeWorld())
+        session.worldDidLoad()
+        let g = CustomMap.ground
+        session.applyBox(from: BlockPos(10, g, 10), to: BlockPos(13, g + 2, 12), block: .stone)
+        #expect(session.world.block(10, g, 10) == .stone && session.world.block(13, g + 2, 12) == .stone)
+        session.editorUndo()
+        #expect(session.world.block(10, g, 10) == .air && session.world.block(13, g + 2, 12) == .air)
+        // Bedrock can never be cleared.
+        session.applyBox(from: BlockPos(0, 0, 0), to: BlockPos(3, g - 1, 3), block: .air)
+        #expect(session.world.block(1, 0, 1) == .bedrock)
+        session.shutdown()
+    }
+
+    @Test func sharedMapsComeInAsNewMaps() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("import-\(UUID().uuidString)")
+        let store = CustomMapStore.shared
+        store.folderOverride = folder
+        defer { store.folderOverride = nil; store.reload(); try? FileManager.default.removeItem(at: folder) }
+        let original = store.create(name: "Sent")
+        let file = try #require(store.shareFile(for: original))
+        let imported = try #require(store.importMap(from: Data(contentsOf: file)))
+        #expect(imported.id != original.id && imported.name == "Sent")
+        #expect(store.maps.count == 2)
+        #expect(store.importMap(from: Data("not a map".utf8)) == nil)
     }
 }
