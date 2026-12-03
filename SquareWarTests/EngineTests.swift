@@ -312,3 +312,17 @@ struct AimAssistTests {
         session.shutdown()
     }
 }
+
+@Suite struct MusicTests {
+    /// Every loop is audible, never clips and is long enough not to grate.
+    @Test(arguments: MusicTrack.allCases)
+    func loopsAreCleanAndAudible(_ track: MusicTrack) {
+        let samples = track.render()
+        #expect(Double(samples.count) / SoundSynth.sampleRate > 15)
+        #expect(!samples.contains { !$0.isFinite })
+        let peak = samples.map(abs).max() ?? 0
+        let rms = sqrt(samples.reduce(0) { $0 + $1 * $1 } / Float(samples.count))
+        #expect(peak <= 0.81)
+        #expect(rms > 0.03)
+    }
+}

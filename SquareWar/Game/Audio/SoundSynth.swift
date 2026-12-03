@@ -484,4 +484,95 @@ nonisolated enum SoundSynth {
         for i in 0..<total { s[i] = tanh(s[i] * 1.1) * 0.8 }
         return s
     }
+
+    // MARK: - Match and campaign music
+
+    /// A tense loop for matches: a low drone, pulsing sixteenth bass, toms and a sparse bell, quiet enough to hear footsteps over.
+    static func matchMusic() -> [Float] {
+        loop(bpm: 112, bars: 8, seed: 7171,
+             chords: [[146.83, 174.61, 220], [116.54, 146.83, 174.61], [130.81, 164.81, 196], [110, 138.59, 164.81]],
+             roots: [73.42, 58.27, 65.41, 55], padLevel: 0.6, padCutoff: 700, sixteenthBass: true, snare: false,
+             toms: true, arpLevel: 0.035, arpEvery: 2)
+    }
+
+    /// A marching loop for the campaign: snare rolls, a firm bass and a brighter arpeggio.
+    static func campaignMusic() -> [Float] {
+        loop(bpm: 100, bars: 8, seed: 9191,
+             chords: [[196, 233.08, 293.66], [155.56, 196, 233.08], [174.61, 220, 261.63], [146.83, 185, 220]],
+             roots: [98, 77.78, 87.31, 73.42], padLevel: 0.8, padCutoff: 1200, sixteenthBass: false, snare: true,
+             toms: false, arpLevel: 0.06, arpEvery: 1)
+    }
+
+    /// The shared recipe of the loops: a pad per chord (two bars each), bass, drums and an echoed arpeggio that wraps around.
+    private static func loop(bpm: Float, bars: Int, seed: UInt64, chords: [[Float]], roots: [Float], padLevel: Float,
+                             padCutoff: Float, sixteenthBass: Bool, snare: Bool, toms: Bool, arpLevel: Float, arpEvery: Int) -> [Float] {
+        let beat = 60 / bpm
+        let total = Int(Float(bars * 4) * beat * Float(sampleRate))
+        let barSamples = Int(4 * beat * Float(sampleRate))
+        var s = [Float](repeating: 0, count: total)
+        var noise = Noise(seed: seed)
+        var hatHP = OnePole(cutoff: 7000)
+        var snareHP = OnePole(cutoff: 1800)
+        var padLP = OnePole(cutoff: padCutoff)
+        for i in 0..<total {
+            let t = Float(i) / Float(sampleRate)
+            let bar = i / barSamples
+            let chord = chords[(bar / 2) % chords.count]
+            let root = roots[(bar / 2) % roots.count]
+            let inPair = Float(i % (barSamples * 2)) / Float(barSamples * 2)
+            var pad: Float = 0
+            for (k, f) in chord.enumerated() {
+                for d: Float in [-0.7, 0.7] {
+                    let ph = (f * (1 + d / 400) * t + Float(k) * 0.17).truncatingRemainder(dividingBy: 1)
+                    pad += (ph * 2 - 1) * 0.05
+                }
+            }
+            let swell = min(1, inPair * 5) * (1 - max(0, inPair - 0.9) * 6)
+            var v = padLP.lowpass(pad) * swell * padLevel
+            // A drone an octave under the root keeps the tension.
+            v += sin(2 * .pi * root / 2 * t) * 0.08
+            let beatPos = t / beat
+            let division: Float = sixteenthBass ? 4 : 2
+            let pulse = (beatPos * division).truncatingRemainder(dividingBy: 1)
+            v += (sin(2 * .pi * root * t) + 0.35 * sin(4 * .pi * root * t)) * exp(-pulse * 6) * (sixteenthBass ? 0.16 : 0.22)
+            let beatFrac = beatPos.truncatingRemainder(dividingBy: 1)
+            let beatIndex = Int(beatPos) % 4
+            let kt = beatFrac * beat
+            if beatIndex == 0 || (beatIndex == 2 && !toms) {
+                v += sin(2 * .pi * (45 + 90 * exp(-kt * 30)) * kt) * exp(-kt * 9) * 0.42
+            }
+            if toms && (beatIndex == 2 || (beatIndex == 3 && beatFrac > 0.5)) {
+                let tt = beatIndex == 3 ? (beatFrac - 0.5) * beat : kt
+                v += sin(2 * .pi * (beatIndex == 3 ? 95 : 120) * tt) * exp(-tt * 12) * 0.25
+            }
+            if snare && beatIndex % 2 == 1 {
+                v += snareHP.highpass(noise.next()) * exp(-kt * 22) * 0.22 + sin(2 * .pi * 190 * kt) * exp(-kt * 30) * 0.1
+            } else if snare && bar % 2 == 1 && beatIndex == 3 {
+                // A short roll into the next bar.
+                let roll = (beatFrac * 8).truncatingRemainder(dividingBy: 1)
+                v += snareHP.highpass(noise.next()) * exp(-roll * 4) * 0.06 * beatFrac
+            }
+            let hatPhase = (beatPos * 2).truncatingRemainder(dividingBy: 1)
+            v += hatHP.highpass(noise.next()) * exp(-hatPhase * beat * 70) * 0.05
+            s[i] = v
+        }
+        let step = Int(beat / 2 * Float(sampleRate)) * arpEvery
+        let pattern = [0, 2, 1, 2, 0, 1, 2, 1]
+        let echo = Int(beat * 0.75 * Float(sampleRate))
+        var noteIndex = 0
+        for start in stride(from: 0, to: total, by: step) {
+            let chord = chords[(start / barSamples / 2) % chords.count]
+            let f = chord[pattern[noteIndex % pattern.count]] * 2
+            noteIndex += 1
+            let length = Int(0.3 * sampleRate)
+            for j in 0..<length {
+                let t = Float(j) / Float(sampleRate)
+                let v = (sin(2 * .pi * f * t) + 0.3 * sin(6 * .pi * f * t)) * exp(-t * 12) * arpLevel
+                s[(start + j) % total] += v
+                s[(start + j + echo) % total] += v * 0.4
+            }
+        }
+        for i in 0..<total { s[i] = tanh(s[i] * 1.1) * 0.8 }
+        return s
+    }
 }

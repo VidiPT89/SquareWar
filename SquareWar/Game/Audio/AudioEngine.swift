@@ -25,11 +25,12 @@ final class AudioEngine {
     private var nextSpatial = 0
     private var nextFlat = 0
     private var buffers: [SoundID: [AVAudioPCMBuffer]] = [:]
-    private var musicBuffer: AVAudioPCMBuffer?
+    private var musicBuffers: [MusicTrack: AVAudioPCMBuffer] = [:]
+    private var wantedTrack: MusicTrack = .menu
+    private var playingTrack: MusicTrack?
     private let format = AVAudioFormat(standardFormatWithSampleRate: SoundSynth.sampleRate, channels: 1)
     private var started = false
     private var wantsMusic = false
-    private var musicPlaying = false
     private(set) var isReady = false
 
     private init() {}
@@ -85,9 +86,11 @@ final class AudioEngine {
             }.value
             for (id, variants) in rendered { buffers[id] = variants.compactMap(makeBuffer) }
             isReady = true
-            let music = await Task.detached(priority: .utility) { SoundSynth.menuMusic() }.value
-            musicBuffer = makeBuffer(music)
-            if wantsMusic { startMusic() }
+            for track in MusicTrack.allCases {
+                let music = await Task.detached(priority: .utility) { track.render() }.value
+                musicBuffers[track] = makeBuffer(music)
+                if wantsMusic && wantedTrack == track { startMusic(track) }
+            }
         }
     }
 
@@ -104,7 +107,7 @@ final class AudioEngine {
     func applyVolumes() {
         let s = AppSettings.shared
         effectsMixer.outputVolume = Float(s.masterVolume * s.effectsVolume)
-        musicPlayer.volume = Float(s.masterVolume * s.musicVolume) * 0.55
+        musicPlayer.volume = Float(s.masterVolume * s.musicVolume) * (playingTrack ?? wantedTrack).level
         ambiencePlayer.volume = Float(s.worldVolume) * 0.5 * ambienceShade
     }
 
@@ -171,23 +174,49 @@ final class AudioEngine {
             up: AVAudio3DVector(x: 0, y: 1, z: 0))
     }
 
-    func startMusic() {
+    /// Plays a track in a loop; switching tracks starts the new one from the top.
+    func startMusic(_ track: MusicTrack = .menu) {
         wantsMusic = true
-        guard let musicBuffer, engine.isRunning, !musicPlaying else { return }
-        musicPlayer.scheduleBuffer(musicBuffer, at: nil, options: .loops)
+        wantedTrack = track
+        guard playingTrack != track, let buffer = musicBuffers[track], engine.isRunning else { return }
+        if playingTrack != nil { musicPlayer.stop() }
+        musicPlayer.scheduleBuffer(buffer, at: nil, options: .loops)
+        playingTrack = track
+        applyVolumes()
         musicPlayer.startPlaying()
-        musicPlaying = true
     }
 
     func stopMusic() {
         wantsMusic = false
-        guard musicPlaying else { return }
+        guard playingTrack != nil else { return }
         musicPlayer.stop()
-        musicPlaying = false
+        playingTrack = nil
     }
 
     /// Stops every effect still sounding (leaving a match).
     func stopEffects() {
         for node in spatialPool + flatPool { node.stop() }
+    }
+}
+
+/// The music loops, all synthesised at launch.
+enum MusicTrack: CaseIterable, Sendable {
+    case menu, match, campaign
+
+    nonisolated func render() -> [Float] {
+        switch self {
+        case .menu: SoundSynth.menuMusic()
+        case .match: SoundSynth.matchMusic()
+        case .campaign: SoundSynth.campaignMusic()
+        }
+    }
+
+    /// How loud the track sits under the music volume: quieter in play, so footsteps stay clear.
+    var level: Float {
+        switch self {
+        case .menu: 0.55
+        case .match: 0.28
+        case .campaign: 0.36
+        }
     }
 }

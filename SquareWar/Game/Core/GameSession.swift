@@ -357,7 +357,11 @@ final class GameSession: FrameDriver {
 
     func start() {
         input.start()
-        audio.stopMusic()
+        if AppSettings.shared.matchMusic && !config.editing {
+            audio.startMusic(config.campaign != nil ? .campaign : .match)
+        } else {
+            audio.stopMusic()
+        }
         audio.startAmbience(config.map.ambience)
         sessionStart = Date()
     }

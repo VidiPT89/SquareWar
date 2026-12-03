@@ -299,6 +299,7 @@ struct SettingsView: View {
             SliderRow(title: "settings.volume.master", value: $s.masterVolume, range: 0...1, step: 0.05) { "\(Int($0 * 100))%" }
             SliderRow(title: "settings.volume.effects", value: $s.effectsVolume, range: 0...1, step: 0.05) { "\(Int($0 * 100))%" }
             SliderRow(title: "settings.volume.music", value: $s.musicVolume, range: 0...1, step: 0.05) { "\(Int($0 * 100))%" }
+            ToggleRow(title: "settings.matchMusic", isOn: $s.matchMusic)
             SliderRow(title: "settings.volume.voice", value: $s.voiceVolume, range: 0...1, step: 0.05) { "\(Int($0 * 100))%" }
         }
         SettingCard(title: "settings.volume.mix") {

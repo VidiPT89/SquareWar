@@ -10694,6 +10694,23 @@
         }
       }
     },
+    "settings.matchMusic": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music during matches"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Música durante as partidas"
+          }
+        }
+      }
+    },
     "settings.particles": {
       "extractionState": "manual",
       "localizations": {
