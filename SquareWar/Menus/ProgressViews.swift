@@ -70,7 +70,8 @@ struct StarRow: View {
             }
         }
         .font(.caption)
-        .accessibilityHidden(true)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: L10n.format("a11y.stars", count, max)))
     }
 }
 
@@ -242,6 +243,7 @@ struct ProfileView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityValue(Text(open ? "profile.unlocked" : "profile.locked"))
+                .accessibilityAddTraits(item == selected ? .isSelected : [])
             }
         }
     }

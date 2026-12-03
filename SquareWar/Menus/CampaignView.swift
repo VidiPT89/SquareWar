@@ -77,6 +77,7 @@ struct CampaignView: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityHint(unlocked ? Text("") : Text("campaign.locked"))
+        .accessibilityAddTraits(selected == chapter ? .isSelected : [])
     }
 
     private func briefing(_ chapter: CampaignChapter) -> some View {

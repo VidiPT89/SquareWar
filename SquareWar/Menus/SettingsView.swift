@@ -76,6 +76,7 @@ struct SettingsView: View {
                             .background(tab == t ? AnyShapeStyle(Palette.accentGradient) : AnyShapeStyle(Color.primary.opacity(0.06)), in: PixelCornerShape(step: 3))
                     }
                     .buttonStyle(.plain)
+                    .accessibilityAddTraits(tab == t ? .isSelected : [])
                 }
             }
         }

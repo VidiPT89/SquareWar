@@ -147,6 +147,7 @@ private struct ModeCard: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
@@ -175,6 +176,8 @@ private struct MapCard: View {
             .opacity(enabled ? 1 : 0.5)
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityValue(enabled ? Text("") : Text("profile.locked"))
     }
 }
 

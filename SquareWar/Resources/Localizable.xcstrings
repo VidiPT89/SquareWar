@@ -1,6 +1,23 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "a11y.stars": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d of %d stars"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d de %d estrelas"
+          }
+        }
+      }
+    },
     "about.description": {
       "extractionState": "manual",
       "localizations": {
