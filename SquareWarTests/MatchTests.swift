@@ -746,3 +746,39 @@ struct CampaignTests {
         session.shutdown()
     }
 }
+
+@MainActor
+struct SpectatorTests {
+    @Test func aLateDeviceWatchesEveryone() throws {
+        let service = NetworkService.shared
+        let lobby = LobbyState(mode: GameMode.teamDeathmatch.rawValue, map: MapID.pixelArena.rawValue, length: MatchLength.short.rawValue,
+                               difficulty: BotDifficulty.easy.rawValue, botsPerTeam: 2,
+                               players: [LobbyPlayer(id: service.myID, name: "Host", team: .counterTerrorist, ready: true)])
+        service.testSetLobby(lobby)
+        service.testAddSpectator("watcher#1")
+        var toWatcher: [Data] = []
+        service.loopback = { data, target in if target == "watcher#1" || target == nil { toWatcher.append(data) } }
+        defer { service.loopback = nil; service.onMessage = nil; service.stop() }
+
+        let host = GameSession(config: GameConfig(mode: .teamDeathmatch, map: .pixelArena, team: .defenders, botsPerTeam: 2,
+                                                  difficulty: .easy, network: .host), world: MapLibrary.make(.pixelArena))
+        host.worldDidLoad()
+        let watcher = GameSession(config: GameConfig(mode: .teamDeathmatch, map: .pixelArena, team: .defenders, botsPerTeam: 2,
+                                                     difficulty: .easy, network: .client, spectator: true), world: MapLibrary.make(.pixelArena))
+        watcher.worldDidLoad()
+        #expect(watcher.dead, "a spectator has no soldier")
+        let decoder = JSONDecoder()
+        for _ in 0..<64 {
+            host.tick(GameSession.tick)
+            host.hostBroadcast(GameSession.tick)
+            for data in toWatcher { if let m = try? decoder.decode(NetMessage.self, from: data) { watcher.receive(m, from: "host") } }
+            toWatcher.removeAll()
+        }
+        #expect(watcher.mySoldier == nil)
+        #expect(watcher.bots.count == host.bots.count + 1, "the host's own soldier is watched too")
+        watcher.updateSpectatorCamera()
+        #expect(watcher.spectating != nil)
+        host.shutdown()
+        watcher.shutdown()
+    }
+}
