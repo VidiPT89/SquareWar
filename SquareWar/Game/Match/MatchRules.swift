@@ -63,6 +63,10 @@ enum MatchLength: String, CaseIterable, Identifiable, Hashable {
 /// Every number of the round rules and the economy, in one place.
 nonisolated enum MatchRules {
     static let startMoney = 800
+    static let friendlyFireScale: Float = 0.5
+    /// Overtime: halves of three rounds, each team starting every half with this much money.
+    static let overtimeHalf = 3
+    static let overtimeMoney = 10_000
     static let maxMoney = 16_000
     static let roundWinReward = 3_250
     static let bombWinReward = 3_500
@@ -117,7 +121,7 @@ nonisolated enum MatchRules {
 
     static func clamp(_ money: Int) -> Int { min(maxMoney, max(0, money)) }
 
-    /// Money for a kill with a weapon (knife 1500, AWP 100, SMG 600, shotgun 900, the rest 300).
+    /// Money for a kill with a weapon (knife 1500, heavy sniper 100, SMG 600, shotgun 900, the rest 300).
     static func killReward(_ weapon: WeaponID) -> Int {
         let spec = weapon.spec
         switch spec.category {
@@ -171,6 +175,8 @@ struct MatchState {
     var wavesCleared = 0
     var winnerSquad: Int?
     var switchedSides = false
+    /// Overtime periods started after a draw in regulation (0 while in regulation).
+    var overtime = 0
 
     func squad(of team: Team) -> Int { squadTeam[0] == team ? 0 : 1 }
     func score(of team: Team) -> Int { squadScore[squad(of: team)] }

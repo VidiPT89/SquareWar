@@ -14,10 +14,15 @@ struct MatchTopBar: View {
     var body: some View {
         let hud = session.hud
         let mode = session.config.mode
-        if mode == .freeForAll {
-            FreeForAllBar(hud: hud)
-        } else {
-            teamBar(hud: hud, mode: mode)
+        VStack(spacing: 4) {
+            if mode == .freeForAll {
+                FreeForAllBar(hud: hud)
+            } else {
+                teamBar(hud: hud, mode: mode)
+            }
+            if session.settings.showCompass {
+                CompassStrip(yaw: hud.playerYaw, marks: hud.compassMarks, team: hud.playerTeam)
+            }
         }
     }
 
@@ -39,9 +44,9 @@ struct MatchTopBar: View {
                             .foregroundStyle(hud.roundPhase == .freeze ? Palette.amber : .white)
                     }
                     if mode.isRoundBased {
-                        Text(String(format: L10n.string("hud.round"), hud.round))
+                        Text(String(format: L10n.string(hud.overtime ? "hud.overtimeRound" : "hud.round"), hud.round))
                             .font(.system(.caption2, design: .rounded, weight: .heavy))
-                            .foregroundStyle(.white.opacity(0.7))
+                            .foregroundStyle(hud.overtime ? Palette.amber : .white.opacity(0.7))
                     } else if mode == .armsRace {
                         Text(String(format: L10n.string("hud.armsRaceLevel"), hud.armsRaceLevel + 1, MatchRules.armsRaceLadder.count))
                             .font(.system(.caption2, design: .rounded, weight: .heavy))
@@ -621,5 +626,64 @@ struct AchievementToast: View {
         .background(.black.opacity(0.75), in: PixelCornerShape(step: 4))
         .overlay(PixelCornerShape(step: 4).strokeBorder(Palette.gold.opacity(0.6), lineWidth: 1.5))
         .transition(.move(edge: .top).combined(with: .opacity))
+    }
+}
+
+/// A heading strip under the scores: the four points, ticks every 15 degrees, and the named places ahead.
+struct CompassStrip: View {
+    let yaw: Float
+    let marks: [CompassMark]
+    let team: Team
+
+    /// Half the angle the strip covers, either side of straight ahead.
+    private let halfSpan: Float = .pi / 3
+
+    var body: some View {
+        Canvas { context, size in
+            let mid = size.width / 2
+            func x(for bearing: Float) -> CGFloat? {
+                var rel = bearing - yaw
+                rel = atan2(sin(rel), cos(rel))
+                guard abs(rel) <= halfSpan else { return nil }
+                return mid + CGFloat(rel / halfSpan) * (mid - 8)
+            }
+            for step in 0..<24 {
+                let bearing = Float(step) * .pi / 12
+                guard let px = x(for: bearing) else { continue }
+                let cardinal = step % 6 == 0
+                let fade = 1 - abs(Double(px - mid) / Double(mid))
+                if cardinal {
+                    let name = L10n.string(["compass.n", "compass.e", "compass.s", "compass.w"][step / 6])
+                    context.draw(Text(verbatim: name).font(.system(size: 11, weight: .heavy, design: .rounded)).foregroundStyle(.white.opacity(0.35 + fade * 0.65)),
+                                 at: CGPoint(x: px, y: size.height * 0.42))
+                } else {
+                    let h: CGFloat = step % 2 == 0 ? 6 : 3
+                    context.fill(Path(CGRect(x: px - 0.75, y: size.height - h - 2, width: 1.5, height: h)), with: .color(.white.opacity(0.25 + fade * 0.5)))
+                }
+            }
+            for mark in marks {
+                guard let px = x(for: mark.bearing) else { continue }
+                let color: Color
+                switch mark.kind {
+                case .site, .hill: color = Palette.amber
+                case .ourFlag: color = team == .terrorist ? Palette.terrorist : Palette.counterTerrorist
+                case .theirFlag: color = team == .terrorist ? Palette.counterTerrorist : Palette.terrorist
+                }
+                let box = CGRect(x: px - 8, y: 1, width: 16, height: 14)
+                context.fill(Path(box), with: .color(.black.opacity(0.55)))
+                context.stroke(Path(box), with: .color(color), lineWidth: 1.2)
+                if mark.label.isEmpty {
+                    context.draw(Image(systemName: "flag.fill"), in: box.insetBy(dx: 3, dy: 2))
+                } else {
+                    context.draw(Text(verbatim: mark.label).font(.system(size: 10, weight: .heavy, design: .rounded)).foregroundStyle(color),
+                                 at: CGPoint(x: box.midX, y: box.midY))
+                }
+            }
+            context.fill(Path(CGRect(x: mid - 1, y: size.height - 9, width: 2, height: 9)), with: .color(Palette.amber))
+        }
+        .frame(width: 240, height: 26)
+        .background(.black.opacity(0.3), in: PixelCornerShape(step: 2))
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }

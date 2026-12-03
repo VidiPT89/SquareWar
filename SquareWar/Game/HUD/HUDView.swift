@@ -159,7 +159,7 @@ private struct CrosshairLayer: View {
     let hud: HUDModel
 
     var body: some View {
-        CrosshairView(spread: hud.spread, hitMarker: hud.hitMarker, headshotMarker: hud.headshotMarker)
+        CrosshairView(spread: hud.spread, hitMarker: hud.hitMarker, headshotMarker: hud.headshotMarker, dark: hud.aimOnBright)
     }
 }
 

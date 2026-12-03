@@ -152,12 +152,12 @@ extension GameSession {
         let amount = FireZone.damagePerSecond * FireZone.biteInterval * fire.intensity
         guard amount > 0.5 else { return }
         let owner = fire.owner
-        if !dead, fire.burns(body.position), owner == .player || hostile(owner, .player) || !hasMatch {
-            damagePlayer(amount, from: fire.center, attacker: owner == .player ? nil : owner, weapon: .incendiary)
+        if !dead, fire.burns(body.position), owner == .player || canHurt(owner, .player) || !hasMatch {
+            damagePlayer(amount * hurtScale(owner, .player), from: fire.center, attacker: owner == .player ? nil : owner, weapon: .incendiary)
         }
-        for (i, b) in bots.enumerated() where b.alive && (hostile(owner, .bot(i)) || owner == .bot(i)) && fire.burns(b.body.position) {
+        for (i, b) in bots.enumerated() where b.alive && (canHurt(owner, .bot(i)) || owner == .bot(i)) && fire.burns(b.body.position) {
             let center = b.body.position + Vec3(0, 0.4, 0)
-            damageBot(i, zone: .legs, amount: amount, weapon: .incendiary, attacker: owner == .bot(i) ? nil : owner,
+            damageBot(i, zone: .legs, amount: amount * hurtScale(owner, .bot(i)), weapon: .incendiary, attacker: owner == .bot(i) ? nil : owner,
                       direction: Vec3(0, 1, 0), point: center, wallbang: false, explosive: true)
         }
         for (i, d) in dummies.enumerated() where d.alive && fire.burns(d.position) {
@@ -227,17 +227,17 @@ extension GameSession {
                 armor = max(0, armor - absorbed * 0.5)
                 damage -= absorbed
             }
-            if owner == .player || hostile(owner, .player) || !hasMatch {
-                damagePlayer(damage, from: p, attacker: owner == .player ? nil : owner, weapon: .heGrenade)
+            if owner == .player || canHurt(owner, .player) || !hasMatch {
+                damagePlayer(damage * hurtScale(owner, .player), from: p, attacker: owner == .player ? nil : owner, weapon: .heGrenade)
             }
         }
         let spec = WeaponID.heGrenade.spec
-        for (i, b) in bots.enumerated() where b.alive && (hostile(owner, .bot(i)) || owner == .bot(i)) {
+        for (i, b) in bots.enumerated() where b.alive && (canHurt(owner, .bot(i)) || owner == .bot(i)) {
             let center = b.body.position + Vec3(0, 1, 0)
             let dist = simd_distance(center, p)
             guard dist < radius, world.lineOfSight(from: damageSource, to: center) else { continue }
             let damage = 98 * pow(1 - dist / radius, 1.3)
-            damageBot(i, zone: .chest, amount: damage, weapon: .heGrenade, attacker: owner == .bot(i) ? nil : owner,
+            damageBot(i, zone: .chest, amount: damage * hurtScale(owner, .bot(i)), weapon: .heGrenade, attacker: owner == .bot(i) ? nil : owner,
                       direction: simd_normalize(center - p), point: center, wallbang: false, explosive: true)
             if owner == .player { emit(.grenadeHit(.heGrenade)) }
         }

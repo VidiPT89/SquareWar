@@ -320,32 +320,43 @@ extension GameSession {
         bombWasPlantedThisRound = false
         lastObjectiveBy = nil
         clutchEnemies = 0
-        if match.squadScore.contains(where: { $0 >= roundsToWin }) {
+        if match.squadScore.contains(where: { $0 >= winTarget }) {
             finishMatch(winner: winner, reason: reason)
-        } else if match.round >= maxRounds {
+        } else if match.round >= roundLimit {
             let s = match.squadScore
-            finishMatch(winner: s[0] == s[1] ? nil : match.squadTeam[s[0] > s[1] ? 0 : 1], reason: reason)
+            if s[0] == s[1] && mode.hasTeams {
+                // A draw goes to overtime: two halves of three rounds with full money, until one squad leads.
+                match.overtime += 1
+                addChat(L10n.format("chat.overtime", match.overtime), sender: nil, team: playerTeam)
+            } else {
+                finishMatch(winner: s[0] == s[1] ? nil : match.squadTeam[s[0] > s[1] ? 0 : 1], reason: reason)
+            }
         }
     }
 
     private func nextRound() {
         match.round += 1
         if match.round == halftime + 1 && !match.switchedSides {
-            switchSides()
+            switchSides(money: MatchRules.startMoney)
+        } else if match.overtime > 0 {
+            let intoOvertime = match.round - maxRounds - 1
+            if intoOvertime >= 0 && intoOvertime % MatchRules.overtimeHalf == 0 {
+                switchSides(money: MatchRules.overtimeMoney)
+            }
         }
         startRound()
     }
 
-    private func switchSides() {
+    private func switchSides(money startMoney: Int) {
         match.switchedSides = true
         playerTeam = playerTeam.opposite
         match.squadTeam = [match.squadTeam[0].opposite, match.squadTeam[1].opposite]
         match.lossStreak = [.terrorist: 0, .counterTerrorist: 0]
-        money = MatchRules.startMoney
+        money = mode.usesEconomy ? startMoney : money
         dead = true
         for i in bots.indices {
             bots[i].team = bots[i].team.opposite
-            bots[i].money = MatchRules.startMoney
+            if mode.usesEconomy { bots[i].money = startMoney }
             bots[i].alive = false
             bots[i].primary = nil
             bots[i].pistol = nil
@@ -717,6 +728,7 @@ extension GameSession {
             hud.set(\.scoreCT, c)
         }
         hud.set(\.round, match.round)
+        hud.set(\.overtime, mode.isRoundBased && match.round > maxRounds)
         hud.set(\.playerTeam, playerTeam)
         hud.set(\.aliveT, aliveCount(.terrorist))
         hud.set(\.aliveCT, aliveCount(.counterTerrorist))

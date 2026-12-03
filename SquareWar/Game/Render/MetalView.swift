@@ -32,11 +32,14 @@ struct MetalView: NSViewRepresentable {
     var renderScale = 1.0
     var onMouseDown: (() -> Void)?
     var onFPS: ((Int) -> Void)?
+    /// Called once when Metal could not be set up, so the screen can explain instead of staying black.
+    var onUnavailable: (() -> Void)?
 
     func makeCoordinator() -> MetalCoordinator { MetalCoordinator() }
 
     func makeNSView(context: Context) -> GameMTKView {
         let view = GameMTKView(frame: .zero, device: context.coordinator.renderer?.device)
+        if context.coordinator.renderer == nil, let onUnavailable { DispatchQueue.main.async { onUnavailable() } }
         configure(view, context: context)
         return view
     }
@@ -67,11 +70,14 @@ struct MetalView: UIViewRepresentable {
     var renderScale = 1.0
     var onMouseDown: (() -> Void)?
     var onFPS: ((Int) -> Void)?
+    /// Called once when Metal could not be set up, so the screen can explain instead of staying black.
+    var onUnavailable: (() -> Void)?
 
     func makeCoordinator() -> MetalCoordinator { MetalCoordinator() }
 
     func makeUIView(context: Context) -> MTKView {
         let view = MTKView(frame: .zero, device: context.coordinator.renderer?.device)
+        if context.coordinator.renderer == nil, let onUnavailable { DispatchQueue.main.async { onUnavailable() } }
         view.colorPixelFormat = Renderer.colorFormat
         view.depthStencilPixelFormat = Renderer.depthFormat
         view.sampleCount = Renderer.sampleCount

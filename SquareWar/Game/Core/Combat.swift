@@ -249,12 +249,12 @@ extension GameSession {
                 if let d = t.intersect(origin: origin, direction: direction) { entityHits.append((d, .target(i))) }
             }
         }
-        for (i, b) in bots.enumerated() where !isNetClient && b.alive && shooter != .bot(i) && (hostile(shooter, .bot(i)) || !hasMatch) {
+        for (i, b) in bots.enumerated() where !isNetClient && b.alive && shooter != .bot(i) && (canHurt(shooter, .bot(i)) || !hasMatch) {
             if let hit = SoldierShape.intersect(position: b.body.position, yaw: b.yaw, crouch: b.body.crouchBlend, origin: origin, direction: direction) {
                 entityHits.append((hit.distance, .bot(i, hit.zone)))
             }
         }
-        if !isNetClient && shooter != .player && !dead && hostile(shooter, .player) {
+        if !isNetClient && shooter != .player && !dead && canHurt(shooter, .player) {
             if let hit = SoldierShape.intersect(position: body.position, yaw: yaw, crouch: body.crouchBlend, origin: origin, direction: direction) {
                 entityHits.append((hit.distance, .player(hit.zone)))
             }
@@ -285,9 +285,9 @@ extension GameSession {
                 case .target(let i):
                     hitTarget(i, at: point)
                 case .bot(let i, let zone):
-                    damageBot(i, zone: zone, amount: ranged, weapon: spec.id, attacker: shooter, direction: direction, point: point, wallbang: wallbang)
+                    damageBot(i, zone: zone, amount: ranged * hurtScale(shooter, .bot(i)), weapon: spec.id, attacker: shooter, direction: direction, point: point, wallbang: wallbang)
                 case .player(let zone):
-                    playerHit(zone: zone, amount: ranged, spec: spec, attacker: shooter, direction: direction, wallbang: wallbang)
+                    playerHit(zone: zone, amount: ranged * hurtScale(shooter, .player), spec: spec, attacker: shooter, direction: direction, wallbang: wallbang)
                 case .hostage(let i):
                     damageHostage(i, amount: ranged, attacker: shooter, point: point, direction: direction)
                 }

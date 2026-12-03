@@ -236,6 +236,10 @@ extension GameSession {
         b.hitFlash = 1
         let real = min(before, dealt)
         if let attacker { b.damageTakenFrom[attacker, default: 0] += real }
+        if attacker == .player && !hostile(.player, .bot(i)) && clock - friendlyWarningAt > 3 {
+            friendlyWarningAt = clock
+            addChat(L10n.string("chat.friendlyHit"), sender: nil, team: playerTeam)
+        }
         if case .bot(let a)? = attacker, bots.indices.contains(a), let peer = bots[a].remotePeer {
             netEvent(.hit(headshot: zone == .head && !explosive, damage: Int(real.rounded())), to: peer)
         }

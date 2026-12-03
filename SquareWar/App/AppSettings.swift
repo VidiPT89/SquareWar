@@ -163,6 +163,12 @@ final class AppSettings {
 
     // Game
     var showDamage: Bool { didSet { save(showDamage, "showDamage") } }
+    var showHitMarker: Bool { didSet { save(showHitMarker, "showHitMarker") } }
+    var showCompass: Bool { didSet { save(showCompass, "showCompass") } }
+    /// The crosshair turns dark over bright blocks so it stays readable on snow and sand.
+    var adaptiveCrosshair: Bool { didSet { save(adaptiveCrosshair, "adaptiveCrosshair") } }
+    /// Bullets, fire and grenades also hurt teammates, at half strength.
+    var friendlyFire: Bool { didSet { save(friendlyFire, "friendlyFire") } }
     var showKillFeed: Bool { didSet { save(showKillFeed, "showKillFeed") } }
     var showRadar: Bool { didSet { save(showRadar, "showRadar") } }
     var reduceFlashes: Bool { didSet { save(reduceFlashes, "reduceFlashes") } }
@@ -174,9 +180,6 @@ final class AppSettings {
     var grenadeTrajectory: Bool { didSet { save(grenadeTrajectory, "grenadeTrajectory") } }
     var botDifficulty: BotDifficulty { didSet { save(botDifficulty.rawValue, "botDifficulty") } }
     var playerName: String { didSet { save(playerName, "playerName") } }
-
-    /// Swaps every weapon name for an original fictional name at once.
-    static var useFictionalWeaponNames: Bool { GameConstants.useFictionalWeaponNames }
 
     private init() {
         let d = UserDefaults.standard
@@ -217,6 +220,10 @@ final class AppSettings {
         worldVolume = d.object(forKey: "worldVolume") as? Double ?? 1
         interfaceVolume = d.object(forKey: "interfaceVolume") as? Double ?? 1
         showDamage = d.object(forKey: "showDamage") as? Bool ?? true
+        showHitMarker = d.object(forKey: "showHitMarker") as? Bool ?? true
+        showCompass = d.object(forKey: "showCompass") as? Bool ?? true
+        adaptiveCrosshair = d.object(forKey: "adaptiveCrosshair") as? Bool ?? true
+        friendlyFire = d.bool(forKey: "friendlyFire")
         showKillFeed = d.object(forKey: "showKillFeed") as? Bool ?? true
         showRadar = d.object(forKey: "showRadar") as? Bool ?? true
         reduceFlashes = d.bool(forKey: "reduceFlashes")

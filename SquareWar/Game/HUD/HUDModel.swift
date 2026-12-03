@@ -48,6 +48,15 @@ struct DamageEntry: Identifiable, Equatable {
     var time: Double
 }
 
+/// A named place on the compass strip: a bomb site, the hill or a flag.
+struct CompassMark: Equatable {
+    enum Kind: Equatable { case site, hill, ourFlag, theirFlag }
+    var label: String
+    /// Direction from the player, in radians clockwise from north (-z).
+    var bearing: Float
+    var kind: Kind
+}
+
 struct RadarBlip: Equatable {
     var x: Float
     var z: Float
@@ -150,6 +159,8 @@ final class HUDModel {
     var reloadProgress: Double = 0
     var slots: [WeaponSlotInfo] = []
     var spread: Double = 0
+    /// The block under the crosshair is bright, so an adaptive crosshair turns dark.
+    var aimOnBright = false
     var hitMarker: Double = 0
     var headshotMarker = false
     var scoped = false
@@ -166,6 +177,7 @@ final class HUDModel {
     var dead = false
     var respawnIn = 0
     var radarBlips: [RadarBlip] = []
+    var compassMarks: [CompassMark] = []
     var playerX: Float = 0
     var playerZ: Float = 0
     var playerYaw: Float = 0
@@ -178,6 +190,8 @@ final class HUDModel {
     var scoreT = 0
     var scoreCT = 0
     var round = 1
+    /// The round is past regulation: overtime.
+    var overtime = false
     var playerTeam: Team = .terrorist
     var aliveT = 0
     var aliveCT = 0

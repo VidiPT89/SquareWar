@@ -16,6 +16,10 @@ extension GameSession {
     var maxRounds: Int { mode == .wingman ? (config.length == .short ? 12 : 16) : config.length.maxRounds }
     var roundsToWin: Int { maxRounds / 2 + 1 }
     var halftime: Int { maxRounds / 2 }
+    /// Rounds that end the current period: regulation, then six more for each overtime.
+    var roundLimit: Int { maxRounds + match.overtime * MatchRules.overtimeHalf * 2 }
+    /// Rounds a squad needs now: more than half of regulation, plus three for each overtime.
+    var winTarget: Int { roundsToWin + match.overtime * MatchRules.overtimeHalf }
     var roundTime: Float { mode == .wingman ? MatchRules.wingmanRoundTime : MatchRules.roundTime }
 
     /// The two numbers on the end-of-match screen: rounds, team kills, hill seconds, or the player's kills against the best bot.

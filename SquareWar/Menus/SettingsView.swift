@@ -209,6 +209,7 @@ struct SettingsView: View {
                         }
                     }
                     ToggleRow(title: "settings.crosshair.dot", isOn: $s.crosshairDot)
+                    ToggleRow(title: "settings.crosshair.adaptive", isOn: $s.adaptiveCrosshair)
                     ToggleRow(title: "settings.crosshair.dynamic", isOn: $s.crosshairDynamic)
                 }
             }
@@ -243,6 +244,8 @@ struct SettingsView: View {
             SliderRow(title: "settings.hudScale", value: $s.hudScale, range: 0.8...1.25, step: 0.05) { "\(Int(($0 * 100).rounded()))%" }
             SliderRow(title: "settings.hudOpacity", value: $s.hudOpacity, range: 0.4...1, step: 0.05) { "\(Int(($0 * 100).rounded()))%" }
             ToggleRow(title: "settings.showDamage", isOn: $s.showDamage)
+            ToggleRow(title: "settings.hitMarker", isOn: $s.showHitMarker)
+            ToggleRow(title: "settings.compass", isOn: $s.showCompass)
             ToggleRow(title: "settings.killFeed", isOn: $s.showKillFeed)
             ToggleRow(title: "settings.radar", isOn: $s.showRadar)
             ToggleRow(title: "settings.trajectory", isOn: $s.grenadeTrajectory)
@@ -256,6 +259,10 @@ struct SettingsView: View {
             }
             .buttonStyle(VoxelButtonStyle(kind: .secondary, compact: true))
             .disabled(tipsReset)
+        }
+        SettingCard(title: "settings.game.match") {
+            ToggleRow(title: "settings.friendlyFire", isOn: $s.friendlyFire)
+            Text("settings.friendlyFire.detail").font(.caption).foregroundStyle(.secondary)
         }
         SettingCard(title: "settings.game.accessibility") {
             ToggleRow(title: "settings.reduceFlashes", isOn: $s.reduceFlashes)

@@ -109,6 +109,9 @@ final class GameSession: FrameDriver {
     var sway = Vec2.zero
     var lastLook = Vec2.zero
     var hitMarkerTimer: Float = 0
+    /// When the player was last told they hit a teammate.
+    var friendlyWarningAt: Double = -10
+    private var aimCheckTimer: Float = 0
     var headshotMarker = false
     var damageAngle: Double?
     var damageAngleTimer: Float = 0
@@ -802,6 +805,16 @@ final class GameSession: FrameDriver {
         return mode == .freeForAll || team(of: a) != team(of: b)
     }
 
+    /// Whether a can damage b: enemies always, teammates too when friendly fire is on.
+    func canHurt(_ a: Combatant, _ b: Combatant) -> Bool {
+        hostile(a, b) || (a != b && settings.friendlyFire && hasMatch && mode.hasTeams)
+    }
+
+    /// Damage scale of a hit: friendly fire bites at half strength.
+    func hurtScale(_ a: Combatant, _ b: Combatant) -> Float {
+        hostile(a, b) || a == b ? 1 : MatchRules.friendlyFireScale
+    }
+
     func team(of c: Combatant) -> Team {
         switch c {
         case .player: playerTeam
@@ -1020,7 +1033,45 @@ final class GameSession: FrameDriver {
 
     // MARK: HUD
 
+    /// The places the compass names: bomb sites in bomb modes, the hill, and both flags.
+    func compassMarks() -> [CompassMark] {
+        func bearing(_ p: Vec3) -> Float { let d = p - body.position; return atan2(d.x, -d.z) }
+        var marks: [CompassMark] = []
+        if mode.hasBomb {
+            for site in world.sites { marks.append(CompassMark(label: site.label, bearing: bearing(site.center), kind: .site)) }
+        }
+        if mode == .kingOfTheHill {
+            marks.append(CompassMark(label: activeHill.label, bearing: bearing(activeHill.center), kind: .hill))
+        }
+        if mode == .captureTheFlag {
+            for team in [playerTeam, playerTeam.opposite] {
+                if case .carried(.player)? = flags[team] { continue }
+                marks.append(CompassMark(label: "", bearing: bearing(flagPosition(team)), kind: team == playerTeam ? .ourFlag : .theirFlag))
+            }
+        }
+        return marks
+    }
+
+    /// Whether the block straight ahead is bright enough to wash out a light crosshair.
+    func aimIsOnBright() -> Bool {
+        var bright = false
+        VoxelRaycast.traverse(origin: body.eyePosition, direction: MathX.forward(yaw: yaw, pitch: pitch), maxDistance: 90, isSolid: { x, y, z in
+            world.isSolid(x, y, z)
+        }, visit: { hit in
+            let c = world.block(at: hit.block).info.particleColor
+            bright = simd_dot(c, Vec3(0.299, 0.587, 0.114)) > 0.7
+            return false
+        })
+        return bright
+    }
+
     private func updateHUD(dt: Float) {
+        aimCheckTimer -= dt
+        if aimCheckTimer <= 0 {
+            aimCheckTimer = 0.1
+            hud.set(\.aimOnBright, settings.adaptiveCrosshair && aimIsOnBright())
+            hud.set(\.compassMarks, settings.showCompass && hasMatch ? compassMarks() : [])
+        }
         hud.set(\.health, Int(ceil(health)))
         hud.set(\.armor, Int(armor))
         hud.set(\.helmet, helmet)
@@ -1037,7 +1088,7 @@ final class GameSession: FrameDriver {
         hud.set(\.reloading, reloadTimer > 0)
         hud.set(\.reloadProgress, reloadTimer > 0 ? (Double(1 - reloadTimer / activeSpec.reloadTime) * 20).rounded() / 20 : 0)
         hud.set(\.spread, (Double(min(1, currentInaccuracy() / 0.11)) * 40).rounded() / 40)
-        hud.set(\.hitMarker, (Double(hitMarkerTimer) * 10).rounded() / 10)
+        hud.set(\.hitMarker, settings.showHitMarker ? (Double(hitMarkerTimer) * 10).rounded() / 10 : 0)
         hud.set(\.headshotMarker, headshotMarker)
         hud.set(\.scoped, zoomLevel > 0 && activeSpec.category == .sniper)
         let blind = settings.reduceFlashes ? min(0.7, flashBlind / 2) : min(1, flashBlind / 1.6)

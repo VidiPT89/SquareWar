@@ -14,6 +14,7 @@ struct GameView: View {
     @Environment(AppSettings.self) private var settings
     @Environment(\.scenePhase) private var scenePhase
     @State private var session: GameSession?
+    @State private var renderFailed = false
 
     var body: some View {
         ZStack {
@@ -21,7 +22,8 @@ struct GameView: View {
             if let session {
                 MetalView(driver: session, preferredFPS: settings.effectiveFPS, renderScale: settings.renderScale,
                           onMouseDown: { session.capturePointer() },
-                          onFPS: { session.hud.set(\.fps, $0) })
+                          onFPS: { session.hud.set(\.fps, $0) },
+                          onUnavailable: { renderFailed = true })
                     .ignoresSafeArea()
                 HUDView(session: session)
                 #if os(iOS)
@@ -61,7 +63,9 @@ struct GameView: View {
                         .transition(.opacity)
                 }
             }
-            if session?.hud.loading ?? true {
+            if renderFailed {
+                LoadFailedView(onBack: leave)
+            } else if session?.hud.loading ?? true {
                 LoadingView(config: config)
                     .transition(.opacity)
             }
@@ -148,5 +152,32 @@ struct BlockLoader: View {
             }
             .frame(height: 32)
         }
+    }
+}
+
+/// Shown when the map cannot be drawn on this device: a clear message and the way back, never a black screen.
+private struct LoadFailedView: View {
+    let onBack: () -> Void
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.system(size: 40, weight: .heavy))
+                .foregroundStyle(Palette.amber)
+            Text("load.fail")
+                .font(.system(.title3, design: .rounded, weight: .heavy))
+                .multilineTextAlignment(.center)
+            Text("load.fail.detail")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 420)
+            Button("common.back", action: onBack)
+                .buttonStyle(VoxelButtonStyle(kind: .primary))
+        }
+        .padding(30)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Palette.night.ignoresSafeArea())
+        .foregroundStyle(.white)
     }
 }

@@ -1758,13 +1758,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desert Eagle kills"
+            "value": "Titan Eagle kills"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abates com a Desert Eagle"
+            "value": "Abates com a Titan Eagle"
           }
         }
       }
@@ -2194,6 +2194,23 @@
         }
       }
     },
+    "chat.friendlyHit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You hit a teammate."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acertaste num companheiro."
+          }
+        }
+      }
+    },
     "chat.guardHostages": {
       "extractionState": "manual",
       "localizations": {
@@ -2241,6 +2258,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Um refém foi resgatado."
+          }
+        }
+      }
+    },
+    "chat.overtime": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draw. Overtime %d: two halves of three rounds, $10000 each."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empate. Prolongamento %d: duas metades de três rondas, com $10000 cada."
           }
         }
       }
@@ -2347,6 +2381,23 @@
         }
       }
     },
+    "common.back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voltar"
+          }
+        }
+      }
+    },
     "common.cancel": {
       "extractionState": "manual",
       "localizations": {
@@ -2411,6 +2462,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Concluído"
+          }
+        }
+      }
+    },
+    "compass.e": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E"
+          }
+        }
+      }
+    },
+    "compass.n": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "N"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "N"
+          }
+        }
+      }
+    },
+    "compass.s": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S"
+          }
+        }
+      }
+    },
+    "compass.w": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O"
           }
         }
       }
@@ -3265,6 +3384,23 @@
         }
       }
     },
+    "hud.overtimeRound": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overtime · round %d"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prolongamento · ronda %d"
+          }
+        }
+      }
+    },
     "hud.plantHint": {
       "extractionState": "manual",
       "localizations": {
@@ -3907,6 +4043,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "À espera de que o anfitrião comece"
+          }
+        }
+      }
+    },
+    "load.fail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This map could not be opened."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível abrir este mapa."
+          }
+        }
+      }
+    },
+    "load.fail.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device could not set up the graphics the game needs. Go back to the menu and try again."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo não conseguiu preparar os gráficos de que o jogo precisa. Volta ao menu e tenta novamente."
           }
         }
       }
@@ -6818,6 +6988,23 @@
         }
       }
     },
+    "settings.compass": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compass"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bússola"
+          }
+        }
+      }
+    },
     "settings.controls.aim": {
       "extractionState": "manual",
       "localizations": {
@@ -6882,6 +7069,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mira"
+          }
+        }
+      }
+    },
+    "settings.crosshair.adaptive": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Darken over bright ground"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escurecer sobre fundo claro"
           }
         }
       }
@@ -7243,6 +7447,40 @@
         }
       }
     },
+    "settings.friendlyFire": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Friendly fire"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fogo amigo"
+          }
+        }
+      }
+    },
+    "settings.friendlyFire.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bullets, fire and grenades also hurt your team, at half strength. Applies to matches you host."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As balas, o fogo e as granadas também ferem a tua equipa, com metade da força. Aplica-se às partidas que crias."
+          }
+        }
+      }
+    },
     "settings.game.accessibility": {
       "extractionState": "manual",
       "localizations": {
@@ -7273,6 +7511,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Interface de jogo"
+          }
+        }
+      }
+    },
+    "settings.game.match": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Match"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partida"
           }
         }
       }
@@ -7341,6 +7596,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Feedback háptico"
+          }
+        }
+      }
+    },
+    "settings.hitMarker": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hit indicator"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indicador de acerto"
           }
         }
       }
@@ -9272,13 +9544,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Right click on the M4A1 and the USP to fit or remove the silencer."
+            "value": "Right click on the M4 Sentinel and the Raptor .45 to fit or remove the silencer."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Com o botão direito, a M4A1 e a USP colocam ou retiram o silenciador."
+            "value": "Com o botão direito, a M4 Sentinel e a Raptor .45 colocam ou retiram o silenciador."
           }
         }
       }
