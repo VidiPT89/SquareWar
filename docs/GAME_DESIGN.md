@@ -26,6 +26,23 @@ Two original factions: the attackers (red and brown, flame symbol) and the defen
 | Survival | 10 waves of stronger enemies; buy between waves; the squad falls only when all are down at once |
 | Training, free training, aim training | Lessons, a sandbox and a timed target course |
 
+## Campaign
+
+Operation Broken Blocks: ten chapters, always as the Sentinel Force. Each chapter fixes the map, mode, bots, length (6 or 8 rounds, 6 survival waves) and two goals; winning is the first star, each goal met in a win is another. The bots can be set one level easier or harder. A chapter opens when the one before has a star.
+
+| # | Chapter | Map | Mode |
+|---|---|---|---|
+| 1 | First Contact | Pixel Arena | Team deathmatch |
+| 2 | Desert Strike | Sandstone Citadel | Bomb defusal |
+| 3 | Frozen Echo | Frostbyte Station | King of the hill |
+| 4 | Silent Office | Blocktown Office | Hostage rescue |
+| 5 | Harbor Lockdown | Harbor 17 | Bomb defusal |
+| 6 | Underground Signal | Jungle Ruins | Escort |
+| 7 | Lost Territory | Jungle Ruins | Capture the flag |
+| 8 | Black Reactor | Frostbyte Station | Survival |
+| 9 | Above the City | Sandstone Citadel | Wingman |
+| 10 | Final Square | Harbor 17 | Bomb defusal |
+
 ## Grenades
 
 Frag (HE), flash, smoke, fire (incendiary) (burning ground for 7 seconds that smoke puts out) and decoy (fake shots of the thrower's gun, heard by bots and shown on the enemy radar). At most four grenades, two flashbangs.

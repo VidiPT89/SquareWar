@@ -38,13 +38,14 @@
 - ✅ **Free for all**: no teams, everyone against everyone, first to 25 kills
 - ✅ **Arms race**: every kill swaps your weapon, through 16 weapons, ending with the knife
 - ✅ **Survival**: alone or with a squad (bots or friends on the local network), hold out against 10 waves of stronger enemies, buying between waves
+- ✅ **Campaign, Operation Broken Blocks**: ten chapters of the Sentinel Force against the Shadow Unit across every map and mode, each with a briefing, radio lines from command, a choice of bot level and three stars (win, then two chapter goals); a chapter opens once the one before has a star
 - ✅ **Training**: ten guided lessons, from walking to winning a round, each scored with up to three stars
 - ✅ **Free training and aim training**: unlimited money, moving dummies, a grenade path preview and a 60-second target course with saved records
 - ✅ **Local network play**: host or join on the same Wi-Fi with MultipeerConnectivity, up to 10 players, empty places filled with bots, in every match mode
 
 ### Six maps
 
-Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins and Pixel Arena, each with its own sky, ladders, breakable glass and wood, named zones on the radar and spots the bots know for holding and throwing grenades. Broken blocks are restored every round.
+Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins and Pixel Arena, each with its own sky, its own synthesised ambience (wind, cold wind, waves and gulls, insects and birds, office hum), optional falling snow or drifting dust, ladders, breakable glass and wood, named zones on the radar and spots the bots know for holding and throwing grenades. Broken blocks are restored every round.
 
 ### Bots that play as a team
 
@@ -160,6 +161,8 @@ The screenshots above are rendered by these tests. On an Apple Silicon Mac a 160
 
 ### ✨ Funcionalidades
 
+- ✅ **Campanha, Operação Blocos Partidos**: dez capítulos da Força Sentinela contra a Unidade Sombra, com briefing, mensagens do comando, nível dos bots à escolha e três estrelas por capítulo
+- ✅ **Sons e tempo**: ambiente sintetizado em cada mapa (vento, mar e gaivotas, selva, escritório), mais eco dentro de edifícios, neve e poeira opcionais
 - ✅ **Modos**: desarmar a bomba, resgate de reféns, escolta (levar um dos teus, só com pistola, até um local), Wingman (2 contra 2 num só local), combate por equipas, rei da colina, capturar a bandeira, todos contra todos, corrida às armas, sobrevivência (10 ondas de inimigos, sozinho ou em esquadrão), treino com dez lições, treino livre e treino de pontaria
 - ✅ **Seis mapas**: Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins e Pixel Arena, com escadas, vidro e madeira que partem e zonas com nome no radar
 - ✅ **Bots que jogam em equipa**: cinco níveis, de Iniciante a Especialista, veem e ouvem como um jogador, compram conforme o dinheiro da equipa, atiram granadas, respondem às ordens de rádio e recuam para salvar a arma quando a ronda está perdida; abrem os locais em conjunto com um flash ou uma HE, para armar e para retomar a bomba

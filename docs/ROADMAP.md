@@ -3,6 +3,8 @@
 ## 1.0.0
 
 - [x] Every offline mode with bots, six maps, training and aim training
+- [x] The Operation Broken Blocks campaign, escort mode, overtime, map ambiences and weather
+- [x] Original names for every weapon
 - [x] Local network play in every match mode
 - [x] Progression, achievements, challenges, Game Center
 - [x] Saves with versions and backups, iCloud sync
@@ -12,7 +14,9 @@
 ## Later
 
 - Spectator mode for network matches that are already running
-- More maps for capture the flag and wingman
+- More maps for capture the flag and wingman (a metro station, a village, rooftops)
+- Cosmetic avatars, player cards and knives
+- Graphics presets and controller dead zone settings
 - Map editor
 
 ## Not planned
