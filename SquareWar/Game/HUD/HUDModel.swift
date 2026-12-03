@@ -8,6 +8,15 @@
 import SwiftUI
 import Observation
 
+/// Who killed the player, shown while the camera turns to them.
+struct KillCamInfo: Equatable {
+    var name: String
+    var weapon: WeaponID
+    var health: Int
+    var headshot: Bool
+    var distance: Int
+}
+
 struct KillFeedEntry: Identifiable, Equatable {
     let id = UUID()
     var killer: String
@@ -169,6 +178,8 @@ final class HUDModel {
     var scoreRows: [ScoreRow] = []
     var showScoreboard = false
     var spectating: String?
+    var killCam: KillCamInfo?
+    var guideKey: String?
     var radioMenu: Int?
     var actionProgress: Double = 0
     var actionIsDefuse = false

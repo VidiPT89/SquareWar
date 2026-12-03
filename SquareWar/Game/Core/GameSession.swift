@@ -60,6 +60,15 @@ final class GameSession: FrameDriver {
     var hasBomb = false
     var deathTime: Double = 0
     var killedBy: Combatant?
+    var killCam: KillCamInfo?
+    /// How long the camera looks at the killer after a death.
+    static let killCamTime: Double = 2.5
+    var killCamZoom: Float = 1
+    var guide: Guide?
+    var guideTimer: Float = 0
+    var guidesSeen = GuideStore.seen
+    /// When each team last opened a site with a flash or an HE, so only one bot throws per push.
+    var entryUtilityClock: [Team: Double] = [:]
 
     // Inventory: 1 primary, 2 pistol, 3 knife, 5 bomb; grenades separately.
     var slots: [Int: InventoryItem] = [:]
@@ -243,6 +252,7 @@ final class GameSession: FrameDriver {
         damageFlash = 0
         spectating = nil
         killedBy = nil
+        killCam = nil
         playerDamageFrom = [:]
         plantProgress = 0
         defuseProgress = 0
@@ -515,6 +525,7 @@ final class GameSession: FrameDriver {
             if !hostages.isEmpty { updateHostages(dt) }
         }
         mission?.tick(dt, in: self)
+        updateGuides(dt)
         handleRadio()
         if pendingPressed.contains(.spray) && !dead { placeSpray() }
         spawnProtection = max(0, spawnProtection - dt)
@@ -690,6 +701,11 @@ final class GameSession: FrameDriver {
         dead = true
         deathTime = clock
         killedBy = attacker
+        killCam = nil
+        if case .bot(let i)? = attacker, bots.indices.contains(i) {
+            killCam = KillCamInfo(name: bots[i].name, weapon: weapon, health: max(1, Int(bots[i].health.rounded())), headshot: headshot,
+                                  distance: Int(simd_distance(bots[i].body.position, body.position).rounded()))
+        }
         respawnTimer = hasMatch ? MatchRules.respawnDelay : 3
         zoomLevel = 0
         pinPulled = false
@@ -725,6 +741,12 @@ final class GameSession: FrameDriver {
         netEvent(.kill(killer: killer, victim: victim, weapon: weapon.rawValue, headshot: headshot, wallbang: wallbang))
         killFeed.append(KillFeedEntry(killer: killer, victim: victim, weapon: weapon, headshot: headshot, wallbang: wallbang, playerKill: playerKill, time: clock))
         if killFeed.count > 5 { killFeed.removeFirst() }
+    }
+
+    /// The killer's eye while the kill-cam runs, nil once it is over or when a bot was not the killer.
+    var killCamTarget: Vec3? {
+        guard dead, killCam != nil, clock - deathTime < Self.killCamTime, case .bot(let i)? = killedBy, bots.indices.contains(i) else { return nil }
+        return bots[i].eye
     }
 
     func name(of c: Combatant) -> String {
@@ -807,13 +829,29 @@ final class GameSession: FrameDriver {
                 camera.position = p
                 camera.yaw = b.yaw
                 camera.pitch = max(-0.3, b.pitch - 0.25)
+            } else if let target = killCamTarget {
+                // Kill-cam: from where the player fell, turn to the killer and zoom in a little.
+                let t = Float(min(1, (clock - deathTime) / 0.6))
+                let ease = t * t * (3 - 2 * t)
+                let from = eye - Vec3(0, 0.5, 0)
+                let d = target - from
+                let lookYaw = atan2(d.x, -d.z)
+                let lookPitch = atan2(d.y, simd_length(Vec2(d.x, d.z)))
+                camera.position = from
+                let turn: Float = wrapAngle(lookYaw - yaw)
+                camera.yaw = yaw + turn * ease
+                camera.pitch = pitch + (lookPitch - pitch) * ease
+                let near: Float = min(1, simd_length(d) / 12)
+                killCamZoom = 1 - 0.45 * ease * near
             } else {
                 camera.position = eye - Vec3(0, 1.1, 0)
                 camera.roll = 0.5
             }
         }
         let horizontal = Float(settings.fieldOfView) * .pi / 180
-        camera.fovY = 2 * atan(tan(horizontal / 2) * 0.75) * zoomFactor
+        let killZoom: Float = dead && killCamTarget != nil ? killCamZoom : 1
+        let baseFov: Float = 2 * atan(tan(horizontal / 2) * 0.75)
+        camera.fovY = baseFov * zoomFactor * killZoom
         frame.camera = camera
         if !worldReady { return frame }
 
@@ -913,6 +951,8 @@ final class GameSession: FrameDriver {
         hud.set(\.damageAngle, damageAngle.map { ($0 * 20).rounded() / 20 })
         hud.set(\.nightVision, nightVisionOn)
         hud.set(\.dead, dead)
+        hud.set(\.guideKey, guide?.key)
+        hud.set(\.killCam, dead && spectating == nil && killCamTarget != nil ? killCam : nil)
         hud.set(\.respawnIn, (mode == .freeTraining || mode == .teamDeathmatch || mode == .armsRace || isAimLab) ? Int(ceil(respawnTimer)) : -1)
         let viewPosition = dead && spectating != nil ? bots[spectating ?? 0].body.position : body.position
         let viewYaw = dead && spectating != nil ? bots[spectating ?? 0].yaw : yaw

@@ -30,6 +30,7 @@ struct SettingsView: View {
     @Environment(AppRouter.self) private var router
     @State private var tab: SettingsTab = .general
     @State private var editingTouchLayout = false
+    @State private var tipsReset = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -204,6 +205,16 @@ struct SettingsView: View {
             ToggleRow(title: "settings.killFeed", isOn: $s.showKillFeed)
             ToggleRow(title: "settings.radar", isOn: $s.showRadar)
             ToggleRow(title: "settings.trajectory", isOn: $s.grenadeTrajectory)
+            Button {
+                AudioEngine.shared.play(.uiClick)
+                GuideStore.reset()
+                tipsReset = true
+            } label: {
+                Label(tipsReset ? "settings.tipsReset.done" : "settings.tipsReset", systemImage: tipsReset ? "checkmark" : "lightbulb.fill")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(VoxelButtonStyle(kind: .secondary, compact: true))
+            .disabled(tipsReset)
         }
         SettingCard(title: "settings.game.accessibility") {
             ToggleRow(title: "settings.reduceFlashes", isOn: $s.reduceFlashes)

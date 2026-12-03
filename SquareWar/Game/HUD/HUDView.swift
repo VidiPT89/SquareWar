@@ -54,6 +54,7 @@ struct HUDView: View {
                     if let banner = hud.roundBanner { RoundBannerView(banner: banner).padding(.bottom, 30) }
                     if let name = hud.spectating { SpectatorLabel(name: name).padding(.bottom, 10) }
                     ActionProgressView(hud: hud).padding(.bottom, 10)
+                    if let key = hud.guideKey { GuideLabel(key: key).padding(.bottom, 8) }
                     HintLabel(hud: hud)
                         .padding(.bottom, 10)
                     HStack(alignment: .bottom) {
@@ -265,6 +266,22 @@ private struct KillFeedView: View {
             }
         }
         .animation(.spring(response: 0.35, dampingFraction: 0.8), value: hud.killFeed)
+    }
+}
+
+/// A one-time tip for new players.
+private struct GuideLabel: View {
+    let key: String
+
+    var body: some View {
+        Label(LocalizedStringKey(key), systemImage: "lightbulb.fill")
+            .font(.system(.callout, design: .rounded, weight: .bold))
+            .foregroundStyle(.white)
+            .labelStyle(.titleAndIcon)
+            .padding(.horizontal, 14).padding(.vertical, 8)
+            .background(Palette.amber.opacity(0.55), in: PixelCornerShape(step: 3))
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+            .id(key)
     }
 }
 

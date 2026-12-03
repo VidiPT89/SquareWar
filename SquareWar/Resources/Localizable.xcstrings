@@ -732,6 +732,278 @@
         }
       }
     },
+    "arsenal.accuracy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accuracy"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precisão"
+          }
+        }
+      }
+    },
+    "arsenal.armorPen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Armour penetration"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Penetração de colete"
+          }
+        }
+      }
+    },
+    "arsenal.bothTeams": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Both teams"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ambas as equipas"
+          }
+        }
+      }
+    },
+    "arsenal.damage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Damage"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dano"
+          }
+        }
+      }
+    },
+    "arsenal.fireRate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fire rate"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadência"
+          }
+        }
+      }
+    },
+    "arsenal.free": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grátis"
+          }
+        }
+      }
+    },
+    "arsenal.magazine": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magazine"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carregador"
+          }
+        }
+      }
+    },
+    "arsenal.mobility": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mobility"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mobilidade"
+          }
+        }
+      }
+    },
+    "arsenal.pattern": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recoil pattern"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Padrão de recuo"
+          }
+        }
+      }
+    },
+    "arsenal.patternHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where a full spray goes without pulling down: the first shot is at the bottom, the last in red. Drag the model to turn it."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para onde vai uma rajada completa sem puxar para baixo: o primeiro tiro está em baixo e o último a vermelho. Arrasta o modelo para o rodar."
+          }
+        }
+      }
+    },
+    "arsenal.recoil": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recoil"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuo"
+          }
+        }
+      }
+    },
+    "arsenal.reload": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reload"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recarga"
+          }
+        }
+      }
+    },
+    "arsenal.reward": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kill reward"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prémio por abate"
+          }
+        }
+      }
+    },
+    "arsenal.rpm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d rpm"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d tpm"
+          }
+        }
+      }
+    },
+    "arsenal.scope": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scope"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mira telescópica"
+          }
+        }
+      }
+    },
+    "arsenal.silencer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silencer"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silenciador"
+          }
+        }
+      }
+    },
     "bind.action": {
       "extractionState": "manual",
       "localizations": {
@@ -1480,6 +1752,23 @@
         }
       }
     },
+    "challenge.deagleKills": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desert Eagle kills"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abates com a Desert Eagle"
+          }
+        }
+      }
+    },
     "challenge.defuses": {
       "extractionState": "manual",
       "localizations": {
@@ -1510,6 +1799,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Encandeia inimigos"
+          }
+        }
+      }
+    },
+    "challenge.flawlessRounds": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Win rounds without dying"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganha rondas sem morrer"
           }
         }
       }
@@ -2058,6 +2364,193 @@
         }
       }
     },
+    "guide.bomb": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You carry the bomb: take it to site A or B and plant it there"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Levas a bomba: leva-a ao local A ou B e arma-a lá"
+          }
+        }
+      }
+    },
+    "guide.buy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press B to open the buy menu before the round starts"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carrega em B para abrir o menu de compra antes de a ronda começar"
+          }
+        }
+      }
+    },
+    "guide.buy.touch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the cart to buy weapons before the round starts"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca no carrinho para comprar armas antes de a ronda começar"
+          }
+        }
+      }
+    },
+    "guide.defuse": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The bomb is planted: find it and defuse it before it explodes"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A bomba foi armada: encontra-a e desarma-a antes que expluda"
+          }
+        }
+      }
+    },
+    "guide.grenade": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press 4 to take out a grenade, hold fire to aim and let go to throw"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carrega em 4 para pegar numa granada, mantém o disparo para apontar e larga para lançar"
+          }
+        }
+      }
+    },
+    "guide.grenade.touch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the grenade button, hold fire to aim and let go to throw"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca no botão da granada, mantém o disparo para apontar e larga para lançar"
+          }
+        }
+      }
+    },
+    "guide.hostages": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find the hostages, use them to lead them and take them to the rescue zone"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encontra os reféns, usa-os para que te sigam e leva-os à zona de resgate"
+          }
+        }
+      }
+    },
+    "guide.radio": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Z, X and C open the radio messages for your team"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Z, X e C abrem as mensagens de rádio para a tua equipa"
+          }
+        }
+      }
+    },
+    "guide.radio.touch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The antenna button sends radio messages to your team"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O botão da antena envia mensagens de rádio à tua equipa"
+          }
+        }
+      }
+    },
+    "guide.scoreboard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold Tab to see the scoreboard"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantém Tab para ver o marcador"
+          }
+        }
+      }
+    },
+    "guide.scoreboard.touch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the list button to see the scoreboard"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca no botão da lista para ver o marcador"
+          }
+        }
+      }
+    },
     "hud.armsRaceLevel": {
       "extractionState": "manual",
       "localizations": {
@@ -2177,6 +2670,23 @@
         }
       }
     },
+    "hud.distance": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d m away"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A %d m"
+          }
+        }
+      }
+    },
     "hud.dummy": {
       "extractionState": "manual",
       "localizations": {
@@ -2258,6 +2768,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carrega em E para guiar o refém"
+          }
+        }
+      }
+    },
+    "hud.killedBy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Killed by %@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abatido por %@"
+          }
+        }
+      }
+    },
+    "hud.killerHealth": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d HP left"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ficou com %d de vida"
           }
         }
       }
@@ -3006,6 +3550,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Treino de mira"
+          }
+        }
+      }
+    },
+    "menu.arsenal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arsenal"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arsenal"
           }
         }
       }
@@ -6100,6 +6661,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gráficos"
+          }
+        }
+      }
+    },
+    "settings.tipsReset": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the first-match tips again"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar outra vez as dicas da primeira partida"
+          }
+        }
+      }
+    },
+    "settings.tipsReset.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tips will show again"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As dicas vão voltar a aparecer"
           }
         }
       }
