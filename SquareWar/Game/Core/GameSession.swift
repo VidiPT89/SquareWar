@@ -58,6 +58,10 @@ final class GameSession: FrameDriver {
     var spawnProtection: Float = 0
     var armsRaceLevel = 0
     var hasBomb = false
+    /// Escort: the soldier the attackers must bring to a site this round.
+    var vip: Combatant?
+    /// Seconds the escorted soldier has spent on a site without leaving it.
+    var vipExtract: Float = 0
     var deathTime: Double = 0
     var killedBy: Combatant?
     var killCam: KillCamInfo?
@@ -310,7 +314,7 @@ final class GameSession: FrameDriver {
             armor = 100
             helmet = true
             spawnProtection = MatchRules.spawnProtection
-        case .bombDefusal, .hostageRescue, .wingman:
+        case .bombDefusal, .hostageRescue, .escort, .wingman:
             break
         }
         lastSlot = slots[2] != nil ? 2 : 3
@@ -400,7 +404,7 @@ final class GameSession: FrameDriver {
         case .freeTraining, .teamDeathmatch, .kingOfTheHill, .captureTheFlag, .freeForAll: return true
         case .survival: return waveBreak > 0
         case .aimLab, .armsRace: return false
-        case .bombDefusal, .hostageRescue, .wingman:
+        case .bombDefusal, .hostageRescue, .escort, .wingman:
             guard match.buyTimeLeft > 0, match.phase == .freeze || match.phase == .live else { return false }
             let spawnList = playerTeam == .terrorist ? world.spawnsT : world.spawnsCT
             return spawnList.contains { simd_distance(Vec2($0.position.x, $0.position.z), Vec2(body.position.x, body.position.z)) < 11 }
@@ -933,6 +937,7 @@ final class GameSession: FrameDriver {
         }
         appendBomb(to: &frame)
         if mode == .captureTheFlag { appendFlags(to: &frame, time: time) }
+        if mode == .escort { appendVIPMarker(to: &frame, time: time) }
         for p in projectiles { frame.opaque.append(contentsOf: p.instances(light: world.brightness(at: p.position))) }
         for p in pickups { frame.opaque.append(contentsOf: p.instances(light: world.brightness(at: p.position + Vec3(0, 0.3, 0)), time: time)) }
         for spray in sprays { frame.translucent.append(contentsOf: spray.instances()) }

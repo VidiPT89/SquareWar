@@ -10,6 +10,18 @@ import Observation
 
 /// Who killed the player, shown while the camera turns to them.
 /// The hill in King of the Hill, as the HUD shows it.
+/// Escort: who is being escorted, whether it is the player, and how far the nearest site is.
+struct EscortStatus: Equatable {
+    var vipName: String
+    var youAreVIP: Bool
+    var alive: Bool
+    var metresToSite: Int
+    /// The player's team is the one escorting.
+    var escorting: Bool
+    /// How far the hold on a site has gone, 0...1.
+    var extract: Double = 0
+}
+
 struct HillStatus: Equatable {
     enum Holder: Equatable { case nobody, us, them, contested }
     var label: String
@@ -201,6 +213,7 @@ final class HUDModel {
     var armsRaceLevel = 0
     /// King of the Hill: who holds the hill and its label.
     var hill: HillStatus?
+    var escort: EscortStatus?
     var flags: FlagStatus?
     var survival: SurvivalStatus?
     /// Free for all: the player's place by kills, 1 is first.

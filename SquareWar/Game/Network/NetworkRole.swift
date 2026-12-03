@@ -126,6 +126,8 @@ struct NetSnapshot: Codable, Equatable {
     var flags: [Float]? = nil
     /// Survival: wave, waves cleared, seconds of the break.
     var wave: [Float]? = nil
+    /// Escort: the escorted soldier's id (-1 the host) and the seconds held on a site.
+    var vip: [Float]? = nil
 }
 
 /// Something that happened once.

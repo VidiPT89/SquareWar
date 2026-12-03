@@ -69,6 +69,7 @@ struct MatchTopBar: View {
             if let hill = hud.hill, mode == .kingOfTheHill { HillBadge(hill: hill) }
             if let flags = hud.flags, mode == .captureTheFlag { FlagBadge(flags: flags, team: hud.playerTeam) }
             if let survival = hud.survival, mode == .survival { SurvivalBadge(status: survival) }
+            if let escort = hud.escort, mode == .escort, hud.roundPhase != .ended { EscortBadge(status: escort) }
         }
         .accessibilityElement(children: .combine)
     }
@@ -685,5 +686,35 @@ struct CompassStrip: View {
         .background(.black.opacity(0.3), in: PixelCornerShape(step: 2))
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+/// Escort: who walks to the site, how far it is, and whose job is what.
+private struct EscortBadge: View {
+    let status: EscortStatus
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: status.youAreVIP ? "star.fill" : "figure.walk.motion")
+                .foregroundStyle(Palette.gold)
+            if status.youAreVIP && status.extract > 0 {
+                Text(String(format: L10n.string("hud.vip.extracting"), Int(status.extract * 100)))
+                    .foregroundStyle(Palette.success)
+            } else if status.youAreVIP {
+                Text(String(format: L10n.string("hud.vip.you"), status.metresToSite))
+            } else if status.alive && status.extract > 0 {
+                Text(String(format: L10n.string("hud.vip.extracting"), Int(status.extract * 100)))
+                    .foregroundStyle(status.escorting ? Palette.success : Palette.danger)
+            } else if status.alive {
+                Text(String(format: L10n.string(status.escorting ? "hud.vip.escort" : "hud.vip.stop"), status.vipName, status.metresToSite))
+            } else {
+                Text("hud.vip.down")
+            }
+        }
+        .font(.system(.caption, design: .rounded, weight: .heavy))
+        .foregroundStyle(.white)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5)
+        .background(.black.opacity(0.55), in: PixelCornerShape(step: 2))
     }
 }

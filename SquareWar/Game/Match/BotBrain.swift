@@ -54,6 +54,8 @@ extension GameSession {
             b.goal = bombGoal(for: b, index: i)
         case .hostageRescue:
             b.goal = hostageGoal(for: b, index: i)
+        case .escort:
+            b.goal = b.team == .terrorist ? escortGoal(for: b, index: i) : bombGoal(for: b, index: i)
         case .kingOfTheHill:
             b.goal = hillGoal(for: b)
         case .captureTheFlag:
@@ -141,7 +143,8 @@ extension GameSession {
             b.money -= cost
             return true
         }
-        if b.primary == nil && !pistolRound && !eco {
+        let escorted = isVIP(.bot(i))
+        if b.primary == nil && !pistolRound && !eco && !escorted {
             let rifle: WeaponID = team == .terrorist ? .ak47 : .m4a1
             if b.prefersSniper && b.money >= WeaponID.awp.spec.price + 1_000, spend(WeaponID.awp.spec.price) {
                 b.primary = InventoryItem(.awp)
@@ -164,7 +167,7 @@ extension GameSession {
             b.pistol = InventoryItem(.deagle)
         }
         if team == .counterTerrorist && !b.defuseKit && b.money >= 400 && !eco, spend(200) { b.defuseKit = true }
-        if !eco && b.difficulty != .beginner {
+        if !eco && b.difficulty != .beginner && !escorted {
             var order: [WeaponID] = rng.unit() < 0.5 ? [.smokeGrenade, .flashbang, .heGrenade] : [.heGrenade, .flashbang, .smokeGrenade]
             if b.aggression < 0.5 || team == .counterTerrorist { order.insert(.incendiary, at: rng.unit() < 0.5 ? 0 : order.count) }
             for g in order where (b.grenades[g] ?? 0) == 0 && b.money >= g.spec.price + 300 && rng.unit() < 0.4 + b.skill.grenadeChance * 0.6 {
@@ -479,6 +482,9 @@ extension GameSession {
             // On the hill the fight is for the zone: only the boldest chase.
             if mode == .kingOfTheHill && b.aggression < 0.85 { b.goal = hillGoal(for: b) }
             if mode == .captureTheFlag { b.goal = flagGoal(for: b, index: i) }
+            if mode == .escort && (isVIP(.bot(i)) || b.aggression < 0.7) {
+                b.goal = b.team == .terrorist ? escortGoal(for: b, index: i) : bombGoal(for: b, index: i)
+            }
         }
         bots[i] = b
         // Objectives
@@ -500,7 +506,7 @@ extension GameSession {
         }
         if b.state == .holding {
             b.holdTimer -= 0.15
-            if b.holdTimer <= 0 && !mode.hasBomb { bots[i] = b; planBot(i); return }
+            if b.holdTimer <= 0 && !mode.hasSites { bots[i] = b; planBot(i); return }
         }
         if b.goal == nil && b.state == .moving && b.followTarget == nil {
             if mode.respawnsInMatch || (b.team == .terrorist && b.aggression > 0.5) {
@@ -516,7 +522,7 @@ extension GameSession {
         if clock - b.heardTime < 1.5, let heard = b.heardPosition, b.state == .holding {
             b.holdYaw = atan2(heard.x - b.body.position.x, -(heard.z - b.body.position.z))
             // In bomb defusal defenders keep their site; only the boldest go to look.
-            let guarding = (mode.hasBomb && b.team == .counterTerrorist && !bomb.isPlanted) || (mode == .kingOfTheHill && isOnHill(b.body.position))
+            let guarding = (mode.hasSites && b.team == .counterTerrorist && !bomb.isPlanted) || (mode == .kingOfTheHill && isOnHill(b.body.position))
             let leave: Float = guarding ? 0.85 : 0.6
             if b.aggression > leave && !b.saving { b.goal = heard; b.path = []; b.state = .moving }
         }
@@ -828,7 +834,7 @@ extension GameSession {
             guard b.alive else { return }
         }
         bots[i] = b
-        if b.state == .moving && mode.hasBomb { botUtilityOnRoute(i) }
+        if b.state == .moving && mode.hasSites { botUtilityOnRoute(i) }
         if wantFire { botFire(i) }
         else if b.state == .combat, let item = b.item, item.clip == 0, item.reserve > 0, b.reloadTimer <= 0 {
             bots[i].reloadTimer = item.weapon.spec.reloadTime
@@ -969,6 +975,7 @@ extension GameSession {
 extension GameSession {
     /// Where a bot's team is pushing: the planted bomb for defenders, the target site for attackers.
     private func entryObjective(for b: Bot) -> Vec3? {
+        if mode == .escort { return b.team == .terrorist ? siteCenterPoint(b.targetSite) : nil }
         switch bomb {
         case .planted(_, let p): return b.team == .counterTerrorist ? p : nil
         case .carried, .dropped: return b.team == .terrorist ? siteCenterPoint(b.targetSite) : nil

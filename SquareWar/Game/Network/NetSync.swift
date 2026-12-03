@@ -216,6 +216,7 @@ extension GameSession {
         let spec = weapon.spec
         guard b.alive, mode.givesLoadout || (match.buyTimeLeft > 0 && isRoundBased), b.money >= spec.price || !mode.usesEconomy else { return }
         guard spec.team == .both || (spec.team == .terrorist) == (b.team == .terrorist) else { return }
+        guard vipMayBuy(weapon, by: .bot(i)) else { return }
         if mode.usesEconomy { b.money -= spec.price }
         switch spec.category {
         case .grenade: b.grenades[weapon] = 1
@@ -301,7 +302,8 @@ extension GameSession {
                                                                match.hillPoints[.counterTerrorist] ?? 0, hillTimer] : nil,
                                fires: fires.isEmpty ? nil : fires.map { [$0.center.x, $0.center.y, $0.center.z, $0.age] },
                                flags: mode == .captureTheFlag ? netFlags() : nil,
-                               wave: mode == .survival ? [Float(match.wave), Float(match.wavesCleared), waveBreak] : nil)
+                               wave: mode == .survival ? [Float(match.wave), Float(match.wavesCleared), waveBreak] : nil,
+                               vip: vip.map { c -> [Float] in [Float(c.netID), vipExtract] })
         for (i, b) in bots.enumerated() {
             guard let peer = b.remotePeer else { continue }
             var snapshot = base
@@ -402,6 +404,17 @@ extension GameSession {
         match.roundTimeLeft = s.timer
         deathmatchTimeLeft = s.timer
         if let f = s.flags { applyFlags(f, soldiers: s.soldiers) }
+        if mode == .escort {
+            let others = s.soldiers.filter { $0.id != mySoldier }
+            if let v = s.vip, v.count == 2 {
+                let id = Int(v[0])
+                vip = id == mySoldier ? .player : others.firstIndex(where: { $0.id == id }).map { .bot($0) }
+                vipExtract = v[1]
+            } else {
+                vip = nil
+                vipExtract = 0
+            }
+        }
         if let w = s.wave, w.count == 3 {
             match.wave = Int(w[0])
             match.wavesCleared = Int(w[1])

@@ -444,6 +444,7 @@ extension GameSession {
             return true
         }
         guard spec.team == .both || mode == .freeTraining || (spec.team == .terrorist) == (playerTeam == .terrorist) else { audio.play(.deny); return false }
+        guard vipMayBuy(id, by: .player) else { audio.play(.deny); return false }
         if spec.category == .grenade {
             let carried = grenades.values.reduce(0, +)
             guard (grenades[id] ?? 0) < id.grenadeCap, carried < MatchRules.maxGrenades else { audio.play(.deny); return false }

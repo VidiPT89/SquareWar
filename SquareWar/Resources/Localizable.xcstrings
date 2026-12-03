@@ -2109,6 +2109,23 @@
         }
       }
     },
+    "chat.escortVip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escort %@ to either site."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolta %@ até qualquer um dos locais."
+          }
+        }
+      }
+    },
     "chat.flagCaptured": {
       "extractionState": "manual",
       "localizations": {
@@ -2296,6 +2313,23 @@
         }
       }
     },
+    "chat.stopVip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop the escorted soldier before they reach a site."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trava o escoltado antes de chegar a um local."
+          }
+        }
+      }
+    },
     "chat.switchSides": {
       "extractionState": "manual",
       "localizations": {
@@ -2309,6 +2343,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Intervalo. As equipas trocam de lado."
+          }
+        }
+      }
+    },
+    "chat.vipOnSite": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The escorted soldier is on a site."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O escoltado está num local."
           }
         }
       }
@@ -2360,6 +2411,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Onda %d: vêm aí %d inimigos."
+          }
+        }
+      }
+    },
+    "chat.youAreVip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You are escorted this round: pistol only. Hold either site for 4 seconds."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "És o escoltado desta ronda: só pistola. Segura qualquer um dos locais durante 4 segundos."
           }
         }
       }
@@ -3516,6 +3584,91 @@
           "stringUnit": {
             "state": "translated",
             "value": "E: trocar por %@"
+          }
+        }
+      }
+    },
+    "hud.vip.down": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The escorted soldier is down"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O escoltado foi abatido"
+          }
+        }
+      }
+    },
+    "hud.vip.escort": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escort %@ · site %d m"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolta %@ · local a %d m"
+          }
+        }
+      }
+    },
+    "hud.vip.extracting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Holding the site · %d%%"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A segurar o local · %d%%"
+          }
+        }
+      }
+    },
+    "hud.vip.stop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop %@ · %d m from a site"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trava %@ · a %d m de um local"
+          }
+        }
+      }
+    },
+    "hud.vip.you": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You are escorted · site %d m"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "És o escoltado · local a %d m"
           }
         }
       }
@@ -5050,6 +5203,40 @@
         }
       }
     },
+    "mode.escort": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escort"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolta"
+          }
+        }
+      }
+    },
+    "mode.escort.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Shadow Unit walks one of its own, armed only with a pistol, to either site and holds it for 4 seconds. The Sentinel Force wins by taking that soldier down or by holding until time runs out."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Unidade Sombra leva um dos seus, só com uma pistola, até qualquer um dos locais, onde tem de ficar 4 segundos. A Força Sentinela ganha se o abater ou se aguentar até o tempo acabar."
+          }
+        }
+      }
+    },
     "mode.freeForAll": {
       "extractionState": "manual",
       "localizations": {
@@ -5403,6 +5590,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Colega abatido"
+          }
+        }
+      }
+    },
+    "money.vipRefund": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Main weapon refunded"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arma principal reembolsada"
           }
         }
       }
@@ -6661,6 +6865,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "O tempo acabou"
+          }
+        }
+      }
+    },
+    "round.reason.vipDown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The escorted soldier was taken down"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O escoltado foi abatido"
+          }
+        }
+      }
+    },
+    "round.reason.vipEscaped": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The escorted soldier reached the site"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O escoltado chegou ao local"
           }
         }
       }

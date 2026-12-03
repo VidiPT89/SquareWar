@@ -40,7 +40,7 @@ enum RoundPhase: Equatable {
 }
 
 enum RoundEndReason: String, Equatable {
-    case eliminated, bombExploded, bombDefused, timeExpired, hostagesRescued, killLimit, armsRaceWon, hillHeld, flagsCaptured, wavesSurvived, squadDown
+    case eliminated, bombExploded, bombDefused, timeExpired, hostagesRescued, killLimit, armsRaceWon, hillHeld, flagsCaptured, wavesSurvived, squadDown, vipEscaped, vipDown
 
     var titleKey: String { "round.reason.\(rawValue)" }
 }
@@ -64,6 +64,8 @@ enum MatchLength: String, CaseIterable, Identifiable, Hashable {
 nonisolated enum MatchRules {
     static let startMoney = 800
     static let friendlyFireScale: Float = 0.5
+    /// Escort: seconds the escorted soldier must stay on a site to win the round.
+    static let vipExtractTime: Float = 4
     /// Overtime: halves of three rounds, each team starting every half with this much money.
     static let overtimeHalf = 3
     static let overtimeMoney = 10_000

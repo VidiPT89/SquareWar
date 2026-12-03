@@ -83,6 +83,7 @@
 		D46FCBC15F9E2F1E21799E16 /* PointerLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = D271EAC1E564D740DF9EB7E5 /* PointerLock.swift */; };
 		D622A18ED5E4DAAE3119C211 /* TouchControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A08E744611C8AAC6EEFB50C /* TouchControls.swift */; };
 		DA27A831E84E03C38AFB8759 /* NetSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E59F9CCA7C40C3C66B42633 /* NetSync.swift */; };
+		DC626C7C326A02804B641A69 /* EscortMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = A60AA78890C155E2DEB60B5B /* EscortMode.swift */; };
 		DF648A35CB1B1D8CB2D9E5BD /* ProgressViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB385FB7C3A8325DE60651B5 /* ProgressViews.swift */; };
 		E28F60F10B24E2BAEB425095 /* ViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD2786018033756631E3E1B3 /* ViewModel.swift */; };
 		E39592A1CFF588F23E5E5DF3 /* GameCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CD6770F62A10FAB0473E184 /* GameCenter.swift */; };
@@ -162,6 +163,7 @@
 		9E59F9CCA7C40C3C66B42633 /* NetSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetSync.swift; sourceTree = "<group>"; };
 		A22A28DA19C32872E142EEFE /* WorldRenderData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldRenderData.swift; sourceTree = "<group>"; };
 		A2350DE898C89A3E4E5BB0FB /* Guides.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Guides.swift; sourceTree = "<group>"; };
+		A60AA78890C155E2DEB60B5B /* EscortMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EscortMode.swift; sourceTree = "<group>"; };
 		A67CCAB2179403924298F3BD /* PlayMenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayMenuView.swift; sourceTree = "<group>"; };
 		A7DE4E35508C993E45211248 /* GameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameView.swift; sourceTree = "<group>"; };
 		B3D10AB02772E554E8654DC9 /* AimLab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AimLab.swift; sourceTree = "<group>"; };
@@ -407,6 +409,7 @@
 			children = (
 				334C7B53BF0A28ACE3F9A4E2 /* Bot.swift */,
 				7C561FD075501CCF316801D4 /* BotBrain.swift */,
+				A60AA78890C155E2DEB60B5B /* EscortMode.swift */,
 				CC2F6BD6AC00ABA4987B492B /* GameEvent.swift */,
 				8DABC1F6CE30B0A4A5AFE6DA /* MatchFlow.swift */,
 				70BC6E9E57AD004FC083F096 /* MatchRules.swift */,
@@ -560,6 +563,7 @@
 				6F0EE6F1B26134973663CCA7 /* Combat.swift in Sources */,
 				21F70054BA30B3B6A4983F10 /* CrosshairView.swift in Sources */,
 				FE2517BF0DD4BF5D0774F939 /* Dummy.swift in Sources */,
+				DC626C7C326A02804B641A69 /* EscortMode.swift in Sources */,
 				E39592A1CFF588F23E5E5DF3 /* GameCenter.swift in Sources */,
 				F51BA6C740232FF649C3E84F /* GameEvent.swift in Sources */,
 				B844B84F96193EE6815799FD /* GameSession.swift in Sources */,

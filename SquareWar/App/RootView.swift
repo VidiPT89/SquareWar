@@ -9,7 +9,7 @@ import SwiftUI
 import Observation
 
 enum GameMode: String, CaseIterable, Identifiable, Hashable {
-    case freeTraining, aimLab, bombDefusal, hostageRescue, wingman, teamDeathmatch, kingOfTheHill, captureTheFlag, freeForAll, armsRace, survival
+    case freeTraining, aimLab, bombDefusal, hostageRescue, escort, wingman, teamDeathmatch, kingOfTheHill, captureTheFlag, freeForAll, armsRace, survival
 
     var id: String { rawValue }
     var titleKey: LocalizedStringKey { LocalizedStringKey("mode.\(rawValue)") }
@@ -19,7 +19,9 @@ enum GameMode: String, CaseIterable, Identifiable, Hashable {
     var hasBots: Bool { isRoundBased || respawnsInMatch || self == .survival }
     /// Two sides fighting each other; in free for all everyone fights everyone.
     var hasTeams: Bool { hasBots && self != .freeForAll }
-    var isRoundBased: Bool { self == .bombDefusal || self == .hostageRescue || self == .wingman }
+    var isRoundBased: Bool { self == .bombDefusal || self == .hostageRescue || self == .escort || self == .wingman }
+    /// Round modes fought over the two sites: bomb rounds and escort.
+    var hasSites: Bool { hasBomb || self == .escort }
     /// Modes played with the bomb and its sites.
     var hasBomb: Bool { self == .bombDefusal || self == .wingman }
     var usesEconomy: Bool { isRoundBased || self == .survival }
@@ -37,6 +39,7 @@ enum GameMode: String, CaseIterable, Identifiable, Hashable {
         case .freeTraining: MapID.allCases.filter { $0 != .aimRange }
         case .bombDefusal, .wingman: [.sandstoneCitadel, .frostbyteStation, .harbor17, .jungleRuins]
         case .hostageRescue: [.blocktownOffice]
+        case .escort: [.sandstoneCitadel, .frostbyteStation, .harbor17, .jungleRuins]
         case .kingOfTheHill: [.pixelArena, .sandstoneCitadel, .frostbyteStation, .harbor17, .jungleRuins]
         case .captureTheFlag: [.pixelArena, .sandstoneCitadel, .frostbyteStation, .harbor17, .jungleRuins]
         case .teamDeathmatch, .freeForAll, .armsRace, .survival: [.pixelArena, .sandstoneCitadel, .frostbyteStation, .harbor17, .jungleRuins, .blocktownOffice]
@@ -49,6 +52,7 @@ enum GameMode: String, CaseIterable, Identifiable, Hashable {
         case .aimLab: "target"
         case .bombDefusal: "burst.fill"
         case .hostageRescue: "person.2.fill"
+        case .escort: "figure.walk.motion"
         case .wingman: "person.2.wave.2.fill"
         case .teamDeathmatch: "person.3.sequence.fill"
         case .kingOfTheHill: "crown.fill"

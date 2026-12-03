@@ -151,6 +151,9 @@ extension GameSession {
             }
         }
         if mode == .hostageRescue { resetHostages() }
+        vip = nil
+        vipExtract = 0
+        if mode == .escort { setupEscortRound() }
         assignBotPlans()
         for i in bots.indices { botBuy(i) }
         if !first { audio.play(.roundStart, volume: 0.6) }
@@ -184,6 +187,7 @@ extension GameSession {
                 if match.buyTimeLeft <= 0 && buyOpen { toggleBuy() }
                 if !bomb.isPlanted { match.roundTimeLeft -= dt }
                 updateBomb(dt)
+                if mode == .escort { updateEscort(dt) }
                 checkRoundEnd()
             } else {
                 switch mode {
@@ -260,6 +264,10 @@ extension GameSession {
         var exploded = false, defused = false
         if case .exploded = bomb { exploded = true }
         if case .defused = bomb { defused = true }
+        if mode == .escort, let (winner, reason) = escortResult() {
+            endRound(winner: winner, reason: reason)
+            return
+        }
         let left = hostages.filter { $0.alive && !$0.rescued }.count
         let rescued = hostages.filter(\.rescued).count
         if let (winner, reason) = MatchRules.roundWinner(mode: mode, attackersAlive: attackers, defendersAlive: defenders,
@@ -723,6 +731,10 @@ extension GameSession {
             hud.set(\.scoreT, playerLine.kills)
             hud.set(\.scoreCT, bots.map(\.line.kills).max() ?? 0)
             hud.set(\.ffaPlace, 1 + bots.filter { $0.line.kills > playerLine.kills }.count)
+        case .escort:
+            hud.set(\.scoreT, t)
+            hud.set(\.scoreCT, c)
+            updateEscortHUD()
         default:
             hud.set(\.scoreT, t)
             hud.set(\.scoreCT, c)
