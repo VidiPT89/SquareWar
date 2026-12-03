@@ -42,7 +42,7 @@
 - ✅ **Training**: ten guided lessons, from walking to winning a round, each scored with up to three stars
 - ✅ **Free training and aim training**: unlimited money, moving dummies, a grenade path preview and a 60-second target course with saved records
 - ✅ **Local network play**: host or join on the same Wi-Fi with MultipeerConnectivity, up to 10 players, empty places filled with bots, in every match mode; up to 4 more devices can join a running match to watch
-- ✅ **Map editor**: build your own 64 × 64 maps in the first person, mark spawns and bomb sites, choose the sky, and play them with bots
+- ✅ **Map editor**: build your own 64 × 64 maps in the first person, mark spawns and bomb sites, fill boxes, undo, choose the sky, share them as files and play them with bots
 
 ### Ten maps
 

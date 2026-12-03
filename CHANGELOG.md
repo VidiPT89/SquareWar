@@ -28,7 +28,7 @@ All notable changes to Square War are listed here. The format follows [Keep a Ch
 - Decoy grenade: fires short bursts that sound like the thrower's gun, draws enemy bots and shows on the enemy radar.
 - At most four grenades per soldier.
 - Campaign, Operation Broken Blocks: ten chapters (First Contact, Desert Strike, Frozen Echo, Silent Office, Harbor Lockdown, Underground Signal, Lost Territory, Black Reactor, Above the City, Final Square) across every map and mode, with briefings, radio lines, three bot levels, shorter matches and three stars each; progress is saved and synced with the rest.
-- Map editor: build 64 × 64 maps in the first person (fly, remove and place 28 kinds of block, mark spawns and two bomb sites, pick the sky), saved on the device, then play them with bots in seven modes.
+- Map editor: build 64 × 64 maps in the first person (fly, remove and place 28 kinds of block, mark spawns and two bomb sites, pick the sky), saved on the device, then play them with bots in seven modes. Fill or clear whole boxes, undo up to 100 steps, and share maps as files or import maps others made.
 - Spectator mode: a device on the same network can join a match that is already running and watch every soldier.
 - Four new maps: Metro Line, Millbrook Village, Reactor Plant and Skyline Rooftops.
 - Knife finishes, avatars and player cards; a few are earned with campaign stars.
