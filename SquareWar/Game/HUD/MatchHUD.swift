@@ -542,7 +542,7 @@ struct MatchResultView: View {
         ZStack {
             Color.black.opacity(0.7).ignoresSafeArea()
             VStack(spacing: 18) {
-                Text(result.draw ? "result.draw" : (result.won ? "result.victory" : "result.defeat"))
+                Text(LocalizedStringKey(result.titleKey ?? (result.draw ? "result.draw" : (result.won ? "result.victory" : "result.defeat"))))
                     .font(.system(size: 52, weight: .heavy, design: .rounded))
                     .textCase(.uppercase)
                     .foregroundStyle(result.draw ? .white : (result.won ? Palette.success : Palette.danger))

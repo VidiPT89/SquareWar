@@ -633,6 +633,7 @@ final class GameSession: FrameDriver {
     }
 
     private func updateDeath(_ dt: Float) {
+        if config.spectator { updateSpectatorCamera(); return }
         if isNetClient { return }
         if mode == .freeTraining || mode == .aimLab {
             respawnTimer -= dt

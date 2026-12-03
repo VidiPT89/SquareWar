@@ -104,6 +104,11 @@ struct NetworkLobbyView: View {
                         Image(systemName: "desktopcomputer")
                         Text(verbatim: host.name).font(.headline)
                         Spacer()
+                        if host.live {
+                            Label("lan.watch", systemImage: "eye.fill")
+                                .font(.caption.weight(.heavy))
+                                .foregroundStyle(Palette.gold)
+                        }
                         Image(systemName: "chevron.right")
                     }
                     .padding(10)
@@ -204,7 +209,8 @@ struct NetworkLobbyView: View {
                                 botsPerTeam: max(l.botsPerTeam, l.players.filter { $0.team == .terrorist }.count, l.players.filter { $0.team == .counterTerrorist }.count),
                                 difficulty: BotDifficulty(rawValue: l.difficulty) ?? .normal,
                                 length: MatchLength(rawValue: l.length) ?? .short,
-                                network: role)
+                                network: role,
+                                spectator: start.spectate == true)
         router.start(config)
     }
 }

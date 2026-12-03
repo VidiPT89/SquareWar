@@ -3588,6 +3588,23 @@
         }
       }
     },
+    "chat.spectatorJoined": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is watching."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está a ver."
+          }
+        }
+      }
+    },
     "chat.stopVip": {
       "extractionState": "manual",
       "localizations": {
@@ -5607,6 +5624,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "À espera de que o anfitrião comece"
+          }
+        }
+      }
+    },
+    "lan.watch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In progress: watch"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A decorrer: ver"
           }
         }
       }
@@ -8208,6 +8242,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nível %d alcançado"
+          }
+        }
+      }
+    },
+    "result.matchOver": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Match over"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fim da partida"
+          }
+        }
+      }
+    },
+    "result.spectated": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You watched this match. Attackers : defenders."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viste esta partida. Atacantes : defensores."
           }
         }
       }

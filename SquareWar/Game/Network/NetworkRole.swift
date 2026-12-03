@@ -37,6 +37,8 @@ struct NetStart: Codable, Equatable {
     var seed: UInt64
     /// Peer id → index of the soldier that peer drives on the host.
     var soldiers: [String: Int]
+    /// True for a device that joined a running match to watch it.
+    var spectate: Bool? = nil
 }
 
 /// One client's controls, sent about 30 times a second.

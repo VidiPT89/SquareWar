@@ -131,6 +131,8 @@ struct MatchResult: Equatable {
     var campaignStars: Int? = nil
     var campaignLines: [CampaignGoalLine] = []
     var outroKey: String? = nil
+    /// Replaces victory, defeat or draw (spectators).
+    var titleKey: String? = nil
 }
 
 struct MissionStatus: Equatable {

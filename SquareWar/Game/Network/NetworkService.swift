@@ -22,7 +22,11 @@ final class NetworkService: NSObject {
         let peer: MCPeerID
         var id: String { peer.displayName }
         var name: String { peer.displayName.components(separatedBy: "#").first ?? peer.displayName }
+        /// The match has started: joining means watching.
+        var live = false
     }
+
+    static let maxSpectators = 4
 
     private(set) var state: State = .idle
     private(set) var role: NetworkRole?
@@ -31,9 +35,13 @@ final class NetworkService: NSObject {
                                         length: MatchLength.short.rawValue, difficulty: BotDifficulty.normal.rawValue,
                                         botsPerTeam: 3, players: [])
     private(set) var lastError: String?
+    /// Devices watching the running match (host only).
+    private(set) var spectators: [String] = []
     /// Set when the host starts the match.
     var pendingStart: NetStart?
 
+    /// The host's match hears about each device that comes to watch.
+    var onSpectator: ((String) -> Void)?
     /// Messages for the running match.
     var onMessage: ((NetMessage, String) -> Void)?
     /// Replaces the radio in tests: receives every outgoing message and its target (nil for everyone), encoded.
@@ -74,6 +82,9 @@ final class NetworkService: NSObject {
         advertiser = a
     }
 
+    /// Adds a watching device directly (tests).
+    func testAddSpectator(_ id: String) { if !spectators.contains(id) { spectators.append(id) } }
+
     /// Sets the lobby directly (tests).
     func testSetLobby(_ l: LobbyState) { lobby = l }
 
@@ -85,7 +96,14 @@ final class NetworkService: NSObject {
 
     func startMatch() {
         guard role == .host else { return }
+        // Keep advertising, marked as live, so other devices can come and watch.
         advertiser?.stopAdvertisingPeer()
+        if let peer {
+            let a = MCNearbyServiceAdvertiser(peer: peer, discoveryInfo: ["mode": lobby.mode, "map": lobby.map, "live": "1"], serviceType: Self.serviceType)
+            a.delegate = self
+            a.startAdvertisingPeer()
+            advertiser = a
+        }
         // Each client learns which soldier it drives from the first snapshot.
         let start = NetStart(lobby: lobby, seed: UInt64.random(in: 1...UInt64.max), soldiers: [:])
         broadcast(.start(start), reliable: true)
@@ -150,8 +168,10 @@ final class NetworkService: NSObject {
         role = nil
         state = .idle
         hosts = []
+        spectators = []
         pendingStart = nil
         onMessage = nil
+        onSpectator = nil
     }
 
     // MARK: Receiving
@@ -161,6 +181,15 @@ final class NetworkService: NSObject {
         switch message {
         case .hello(let name):
             guard role == .host else { break }
+            if state == .playing, let start = pendingStart {
+                // A late arrival watches: it gets the match setup and, from now on, the snapshots.
+                if !spectators.contains(id) { spectators.append(id) }
+                var watch = start
+                watch.spectate = true
+                send(.start(watch), to: id, reliable: true)
+                onSpectator?(name)
+                break
+            }
             updateLobby { l in
                 if !l.players.contains(where: { $0.id == id }) {
                     let t = l.players.filter { $0.team == .terrorist }.count
@@ -194,6 +223,7 @@ final class NetworkService: NSObject {
 
     fileprivate func dropped(_ id: String) {
         if role == .host {
+            spectators.removeAll { $0 == id }
             updateLobby { l in l.players.removeAll { $0.id == id } }
         } else if state != .idle {
             lastError = L10n.string("lan.lost")
@@ -201,8 +231,8 @@ final class NetworkService: NSObject {
         }
     }
 
-    fileprivate func found(_ peer: MCPeerID) {
-        if !hosts.contains(where: { $0.peer == peer }) { hosts.append(FoundHost(peer: peer)) }
+    fileprivate func found(_ peer: MCPeerID, live: Bool) {
+        if let i = hosts.firstIndex(where: { $0.peer == peer }) { hosts[i].live = live } else { hosts.append(FoundHost(peer: peer, live: live)) }
     }
 
     fileprivate func lost(_ peer: MCPeerID) {
@@ -239,13 +269,15 @@ extension NetworkService: MCSessionDelegate, MCNearbyServiceAdvertiserDelegate, 
         Task { @MainActor in
             let service = NetworkService.shared
             let full = service.lobby.players.count >= 10
-            handler(!full && service.state == .hosting, service.session)
+            let watching = service.state == .playing && service.spectators.count < NetworkService.maxSpectators
+            handler((!full && service.state == .hosting) || watching, service.session)
         }
     }
 
     nonisolated func browser(_ browser: MCNearbyServiceBrowser, foundPeer peerID: MCPeerID, withDiscoveryInfo info: [String: String]?) {
         nonisolated(unsafe) let peer = peerID
-        Task { @MainActor in NetworkService.shared.found(peer) }
+        let live = info?["live"] == "1"
+        Task { @MainActor in NetworkService.shared.found(peer, live: live) }
     }
 
     nonisolated func browser(_ browser: MCNearbyServiceBrowser, lostPeer peerID: MCPeerID) {

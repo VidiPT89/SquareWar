@@ -77,6 +77,8 @@ struct GameConfig: Hashable {
     var network: NetworkRole?
     /// A chapter of the campaign, with its own length and goals.
     var campaign: CampaignChapter? = nil
+    /// Watching a network match that was already running, without a soldier.
+    var spectator = false
 }
 
 enum AppScreen: Equatable {

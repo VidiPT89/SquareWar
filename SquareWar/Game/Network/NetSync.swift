@@ -24,7 +24,15 @@ extension GameSession {
         guard let role = config.network else { return }
         let service = NetworkService.shared
         service.onMessage = { [weak self] message, id in self?.receive(message, from: id) }
-        if role == .host { assignRemotePlayers() }
+        if role == .host {
+            assignRemotePlayers()
+            service.onSpectator = { [weak self] name in
+                guard let self else { return }
+                let text = L10n.format("chat.spectatorJoined", name)
+                self.addChat(text, sender: nil, team: self.playerTeam)
+                self.netEvent(.chat(sender: nil, text: text, team: self.playerTeam))
+            }
+        }
     }
 
     /// Gives each remote player a soldier of the team they picked, replacing a bot.
@@ -315,6 +323,9 @@ extension GameSession {
                                    actionIsDefuse: b.team == .counterTerrorist)
             NetworkService.shared.send(.snapshot(snapshot), to: peer, reliable: false)
         }
+        for peer in NetworkService.shared.spectators {
+            NetworkService.shared.send(.snapshot(base), to: peer, reliable: false)
+        }
     }
 
     private func netFlags() -> [Float] {
@@ -371,6 +382,11 @@ extension GameSession {
             let draw = mode != .freeForAll && winner == nil
             netEvent(.matchOver(won: won, draw: draw, scoreUs: score.us, scoreThem: score.them, mvp: mvp.0), to: peer)
         }
+        // Spectators see the score as attackers against defenders.
+        for peer in NetworkService.shared.spectators {
+            let t = resultScore(for: bots.firstIndex { $0.team == .terrorist }.map { .bot($0) } ?? .player)
+            netEvent(.matchOver(won: false, draw: winner == nil, scoreUs: t.us, scoreThem: t.them, mvp: mvp.0), to: peer)
+        }
     }
 
     // MARK: Client
@@ -378,6 +394,7 @@ extension GameSession {
     /// Sends the local controls to the host.
     func clientSendInput(dt: Float) {
         sendPings(dt)
+        guard !config.spectator else { return }
         inputAccumulator += dt
         guard inputAccumulator >= Self.inputInterval else { return }
         inputAccumulator = 0
@@ -612,6 +629,12 @@ extension GameSession {
         case .matchOver(let won, let draw, let us, let them, let mvp):
             match.phase = .matchOver
             releasePointer()
+            if config.spectator {
+                hud.set(\.matchResult, MatchResult(won: false, draw: draw, scoreUs: us, scoreThem: them, mvpName: mvp, kills: 0, deaths: 0,
+                                                   assists: 0, mvps: 0, xp: 0, levelUp: false, level: Progression.shared.level,
+                                                   reasonKey: "result.spectated", titleKey: "result.matchOver"))
+                return
+            }
             let xp = (won ? 150 : 50) + playerLine.kills * 10
             let before = Progression.shared.level
             Progression.shared.addXP(xp)
@@ -657,14 +680,20 @@ extension GameSession {
         match.phase = .freeze
         match.squadTeam = [playerTeam, playerTeam.opposite]
         hud.infiniteMoney = false
-        slots = [3: InventoryItem(.knife), 2: InventoryItem(playerTeam.startPistol)]
+        if config.spectator {
+            // Watching: no soldier of our own, the camera follows the others.
+            dead = true
+            slots = [3: InventoryItem(.knife)]
+        } else {
+            slots = [3: InventoryItem(.knife), 2: InventoryItem(playerTeam.startPistol)]
+        }
         let list = playerTeam == .terrorist ? world.spawnsT : world.spawnsCT
         let spot = list.first ?? SpawnPoint(position: world.center, yaw: 0)
         body = PlayerBody()
         body.position = spot.position
         previousEye = body.eyePosition
         yaw = spot.yaw
-        currentSlot = 2
+        currentSlot = config.spectator ? 3 : 2
         weaponChanged()
     }
 }

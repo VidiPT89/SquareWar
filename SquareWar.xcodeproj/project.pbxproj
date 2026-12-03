@@ -30,6 +30,7 @@
 		3EA44DFEEEF16C0FFDA34A49 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8662E6C3D7735A8DB9FDA0AC /* AppSettings.swift */; };
 		40DC01AFD0359F2B02B6F86F /* NetworkService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9A75043CFB745E7CED15A54 /* NetworkService.swift */; };
 		440C549005E0622A889F2587 /* BindingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 766EC2251F8CCE68957309B6 /* BindingsView.swift */; };
+		44E628DD0A2A1A40AD7441A6 /* Spectator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F3F7819A41062B6E914F462 /* Spectator.swift */; };
 		4B3A8C29AABE594DE0D176B9 /* ArsenalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4043374E269B3A8BAADADD55 /* ArsenalView.swift */; };
 		4C687B104E2B7AC0B7EDC7C8 /* VoxelFont.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2AA534E419E686B210CE701 /* VoxelFont.swift */; };
 		4DBCADA8A67E1F31697F4D97 /* MatchRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70BC6E9E57AD004FC083F096 /* MatchRules.swift */; };
@@ -175,6 +176,7 @@
 		9C31C8E0412C9CD332FAB205 /* GyroAim.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GyroAim.swift; sourceTree = "<group>"; };
 		9CF2DEA9F25EF48EA589A227 /* Projectiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Projectiles.swift; sourceTree = "<group>"; };
 		9E59F9CCA7C40C3C66B42633 /* NetSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetSync.swift; sourceTree = "<group>"; };
+		9F3F7819A41062B6E914F462 /* Spectator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Spectator.swift; sourceTree = "<group>"; };
 		A22A28DA19C32872E142EEFE /* WorldRenderData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldRenderData.swift; sourceTree = "<group>"; };
 		A2350DE898C89A3E4E5BB0FB /* Guides.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Guides.swift; sourceTree = "<group>"; };
 		A60AA78890C155E2DEB60B5B /* EscortMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EscortMode.swift; sourceTree = "<group>"; };
@@ -353,6 +355,7 @@
 				9E59F9CCA7C40C3C66B42633 /* NetSync.swift */,
 				DAD327C1EB590101FDBCB7B8 /* NetworkRole.swift */,
 				D9A75043CFB745E7CED15A54 /* NetworkService.swift */,
+				9F3F7819A41062B6E914F462 /* Spectator.swift */,
 			);
 			path = Network;
 			sourceTree = "<group>";
@@ -644,6 +647,7 @@
 				9E18B21E1D0CFA772CA1C2D6 /* Shaders.metal in Sources */,
 				5CD2DEADF845824577F4CD47 /* Soldier.swift in Sources */,
 				71E0EDAF43B56155B4CFCA93 /* SoundSynth.swift in Sources */,
+				44E628DD0A2A1A40AD7441A6 /* Spectator.swift in Sources */,
 				261A0E0BB3C89BC8DBF5AEF3 /* SplashView.swift in Sources */,
 				95B9F44684B53C19C995D6CD /* SquareWarApp.swift in Sources */,
 				09ED10811D2B948F4436EC85 /* Stats.swift in Sources */,
