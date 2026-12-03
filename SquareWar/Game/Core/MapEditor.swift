@@ -50,6 +50,12 @@ struct EditorState {
     var lightingTimer: Float = 0
     var saveTimer: Float = 0
     var edits = 0
+    /// Each undo step: the cells it changed and what they held before.
+    var undo: [[(BlockPos, Block)]] = []
+    /// First corner of a box being filled or cleared, set with the use key.
+    var corner: BlockPos?
+    static let undoLimit = 100
+    static let boxLimit = 6000
 }
 
 /// For the HUD.
@@ -62,6 +68,8 @@ struct EditorStatus: Equatable {
     var spawnsCT: Int
     var sites: Int
     var saved: Bool
+    var boxCorner = false
+    var canUndo = false
 }
 
 /// Building a map in the first person: fly with movement, jump to rise and crouch to sink;
@@ -90,6 +98,8 @@ extension GameSession {
         }
         if pendingPressed.contains(.slot3) { editor.toolIndex = EditorTool.all.firstIndex(of: .spawn(.terrorist)) ?? 0 }
         if pendingPressed.contains(.slot4) { editor.toolIndex = EditorTool.all.firstIndex(of: .site(0)) ?? 0 }
+        if pendingPressed.contains(.reload) { editorUndo() }
+        if pendingPressed.contains(.use) { toggleCorner() }
         let remove = pendingPressed.contains(.fire) || (heldActions.contains(.fire) && editor.cooldown == 0)
         let place = pendingPressed.contains(.aim) || (heldActions.contains(.aim) && editor.cooldown == 0)
         if remove { editorRemove() } else if place { editorPlace() }
@@ -145,6 +155,11 @@ extension GameSession {
         case .block:
             guard hit.block.y > 0 else { audio.play(.deny); return }
             let info = world.block(hit.block.x, hit.block.y, hit.block.z).info
+            if let corner = editor.corner {
+                applyBox(from: corner, to: hit.block, block: .air)
+                return
+            }
+            record([(hit.block, world.block(hit.block.x, hit.block.y, hit.block.z))])
             world.set(hit.block.x, hit.block.y, hit.block.z, .air)
             effects.blockBreak(hit.block, color: info.particleColor, glass: info.material == .glass)
             audio.play(.crateBreak, at: hit.block.center, volume: 0.5)
@@ -162,7 +177,12 @@ extension GameSession {
         case .block(let block):
             // Never inside the editor's own body.
             let feet = BlockPos(Int(floor(body.position.x)), Int(floor(body.position.y)), Int(floor(body.position.z)))
+            if let corner = editor.corner {
+                applyBox(from: corner, to: cell, block: block)
+                return
+            }
             guard cell != feet && cell != BlockPos(feet.x, feet.y + 1, feet.z) else { audio.play(.deny); return }
+            record([(cell, world.block(cell.x, cell.y, cell.z))])
             world.set(cell.x, cell.y, cell.z, block)
             audio.play(.uiClick, at: cell.center, volume: 0.6)
             changed()
@@ -186,6 +206,48 @@ extension GameSession {
         editor.dirty = true
     }
 
+    /// Remembers what a change replaces, for undo.
+    private func record(_ cells: [(BlockPos, Block)]) {
+        editor.undo.append(cells)
+        if editor.undo.count > EditorState.undoLimit { editor.undo.removeFirst() }
+    }
+
+    func editorUndo() {
+        guard let last = editor.undo.popLast() else { audio.play(.deny); return }
+        for (pos, block) in last.reversed() { world.set(pos.x, pos.y, pos.z, block) }
+        audio.play(.uiBack)
+        changed()
+    }
+
+    /// The use key marks the first corner of a box; the next place or remove fills or clears up to the second.
+    private func toggleCorner() {
+        if editor.corner != nil { editor.corner = nil; audio.play(.uiBack); return }
+        guard let hit = editorTarget() else { return }
+        editor.corner = hit.block
+        audio.play(.uiClick)
+    }
+
+    func applyBox(from a: BlockPos, to b: BlockPos, block: Block) {
+        let lo = BlockPos(min(a.x, b.x), max(1, min(a.y, b.y)), min(a.z, b.z))
+        let hi = BlockPos(max(a.x, b.x), max(a.y, b.y), max(a.z, b.z))
+        let volume = (hi.x - lo.x + 1) * (hi.y - lo.y + 1) * (hi.z - lo.z + 1)
+        guard volume > 0, volume <= EditorState.boxLimit else { audio.play(.deny); return }
+        var before: [(BlockPos, Block)] = []
+        for y in lo.y...hi.y {
+            for z in lo.z...hi.z {
+                for x in lo.x...hi.x where world.inBounds(x, y, z) && world.block(x, y, z) != block {
+                    before.append((BlockPos(x, y, z), world.block(x, y, z)))
+                    world.set(x, y, z, block)
+                }
+            }
+        }
+        editor.corner = nil
+        guard !before.isEmpty else { return }
+        record(before)
+        audio.play(.crateBreak, volume: 0.5)
+        changed()
+    }
+
     private func changed() {
         editor.dirty = true
         editor.edits += 1
@@ -206,7 +268,8 @@ extension GameSession {
         let tool = editorTool
         hud.set(\.editor, EditorStatus(toolKey: tool.titleKey, color: tool.color, index: editor.toolIndex + 1, count: EditorTool.all.count,
                                        spawnsT: editor.map?.spawnsT.count ?? 0, spawnsCT: editor.map?.spawnsCT.count ?? 0,
-                                       sites: (editor.map?.siteA == nil ? 0 : 1) + (editor.map?.siteB == nil ? 0 : 1), saved: !editor.dirty))
+                                       sites: (editor.map?.siteA == nil ? 0 : 1) + (editor.map?.siteB == nil ? 0 : 1), saved: !editor.dirty,
+                                       boxCorner: editor.corner != nil, canUndo: !editor.undo.isEmpty))
     }
 
     /// Spawn and site markers, and an outline on the block in the crosshair.
@@ -227,7 +290,13 @@ extension GameSession {
             frame.translucent.append(.box(center: base + Vec3(0, 1.5 + sin(time * 2) * 0.1, 0), size: Vec3(0.6, 0.6, 0.6), color: Vec4(c, 0.9), emissive: true))
         }
         if let hit = editorTarget() {
-            frame.translucent.append(.box(center: hit.block.center, size: Vec3(1.04, 1.04, 1.04), color: Vec4(1, 1, 1, 0.18), emissive: true))
+            if let c = editor.corner {
+                let lo = Vec3(Float(min(c.x, hit.block.x)), Float(min(c.y, hit.block.y)), Float(min(c.z, hit.block.z)))
+                let hi = Vec3(Float(max(c.x, hit.block.x) + 1), Float(max(c.y, hit.block.y) + 1), Float(max(c.z, hit.block.z) + 1))
+                frame.translucent.append(.box(center: (lo + hi) / 2, size: hi - lo + 0.04, color: Vec4(1, 0.48, 0, 0.22), emissive: true))
+            } else {
+                frame.translucent.append(.box(center: hit.block.center, size: Vec3(1.04, 1.04, 1.04), color: Vec4(1, 1, 1, 0.18), emissive: true))
+            }
         }
     }
 }

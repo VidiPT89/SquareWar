@@ -4455,19 +4455,36 @@
         }
       }
     },
+    "editor.box": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Box"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caixa"
+          }
+        }
+      }
+    },
     "editor.controls": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fire removes · Aim places · Weapon keys or wheel change the block · 3 spawns · 4 sites · Jump rises, crouch sinks"
+            "value": "Fire removes · Aim places · Wheel changes the block · Use marks a corner to fill or clear a box · Reload undoes · 3 spawns · 4 sites · Jump rises, crouch sinks"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disparar tira · Mirar põe · Teclas das armas ou roda mudam o bloco · 3 bases · 4 locais · Saltar sobe, agachar desce"
+            "value": "Disparar tira · Mirar põe · Roda muda o bloco · Usar marca um canto para encher ou limpar uma caixa · Recarregar desfaz · 3 bases · 4 locais · Saltar sobe, agachar desce"
           }
         }
       }
@@ -4591,6 +4608,40 @@
         }
       }
     },
+    "editor.import": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import a map"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar um mapa"
+          }
+        }
+      }
+    },
+    "editor.importFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That file is not a Square War map."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esse ficheiro não é um mapa do Square War."
+          }
+        }
+      }
+    },
     "editor.intro": {
       "extractionState": "manual",
       "localizations": {
@@ -4638,6 +4689,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jogar"
+          }
+        }
+      }
+    },
+    "editor.share": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partilhar"
           }
         }
       }

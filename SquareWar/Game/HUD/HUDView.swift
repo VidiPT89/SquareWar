@@ -504,7 +504,8 @@ private struct EditorPanel: View {
                 Label("\(status.spawnsT)", systemImage: "flame.fill").foregroundStyle(Palette.terrorist)
                 Label("\(status.spawnsCT)", systemImage: "shield.fill").foregroundStyle(Palette.counterTerrorist)
                 Label("\(status.sites)/2", systemImage: "scope").foregroundStyle(Palette.gold)
-                Image(systemName: status.saved ? "checkmark.icloud" : "pencil.circle")
+                if status.boxCorner { Label("editor.box", systemImage: "cube.transparent").foregroundStyle(Palette.amber) }
+                Image(systemName: status.saved ? "checkmark.circle" : "pencil.circle")
                     .foregroundStyle(status.saved ? Palette.success : .white.opacity(0.7))
             }
             Text("editor.controls")

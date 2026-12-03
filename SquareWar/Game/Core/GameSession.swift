@@ -230,6 +230,7 @@ final class GameSession: FrameDriver {
     init(config: GameConfig, world: World) {
         self.config = config
         self.world = world
+        if let seed = config.seed { rng = SeededRandom(seed: seed) }
         // Wingman is played on one site only: the first.
         if config.mode == .wingman && world.sites.count > 1 {
             world.sites = [world.sites[0]]

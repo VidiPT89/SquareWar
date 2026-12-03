@@ -6,12 +6,15 @@
 //
 
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// The maps made in the editor: make a new one, edit, play with bots, copy or delete.
 struct MapEditorView: View {
     @Environment(AppRouter.self) private var router
     @State private var newName = ""
     @State private var deleting: CustomMap?
+    @State private var importing = false
+    @State private var importFailed = false
     private var store: CustomMapStore { CustomMapStore.shared }
 
     var body: some View {
@@ -37,6 +40,15 @@ struct MapEditorView: View {
                     .buttonStyle(VoxelButtonStyle(kind: .primary, compact: true))
                     .frame(maxWidth: 170)
                 }
+                Button {
+                    importing = true
+                } label: {
+                    Label("editor.import", systemImage: "square.and.arrow.down").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(VoxelButtonStyle(kind: .secondary, compact: true))
+                if importFailed {
+                    Text("editor.importFailed").font(.caption).foregroundStyle(Palette.danger)
+                }
                 if store.maps.isEmpty {
                     Text("editor.empty").font(.callout).foregroundStyle(.secondary).padding(.vertical, 8)
                 }
@@ -45,6 +57,12 @@ struct MapEditorView: View {
         }
         .scrollIndicators(.hidden)
         .onAppear { store.reload() }
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
+            guard case .success(let url) = result else { return }
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            importFailed = (try? Data(contentsOf: url)).flatMap { store.importMap(from: $0) } == nil
+        }
         .confirmationDialog("editor.delete.confirm", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
                             titleVisibility: .visible) {
             Button("editor.delete", role: .destructive) {
@@ -85,6 +103,10 @@ struct MapEditorView: View {
                         }
                     }
                 } label: { Label("editor.play", systemImage: "play.fill").frame(maxWidth: .infinity) }
+                if let file = store.shareFile(for: map) {
+                    ShareLink(item: file) { Image(systemName: "square.and.arrow.up") }
+                        .accessibilityLabel(Text("editor.share"))
+                }
                 Button {
                     store.duplicate(map)
                 } label: { Image(systemName: "plus.square.on.square") }

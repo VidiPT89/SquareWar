@@ -82,6 +82,8 @@ struct GameConfig: Hashable {
     /// A map made in the editor: played on, or edited when `editing` is set.
     var customMap: UUID? = nil
     var editing = false
+    /// Fixes the match's randomness (tests).
+    var seed: UInt64? = nil
 }
 
 enum AppScreen: Equatable {

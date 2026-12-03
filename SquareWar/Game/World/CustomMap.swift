@@ -174,6 +174,24 @@ final class CustomMapStore {
 
     private func url(_ id: UUID) -> URL { folder.appendingPathComponent("\(id.uuidString).json") }
 
+    /// A copy of the map named after it, to send to someone else.
+    func shareFile(for map: CustomMap) -> URL? {
+        let safe = map.name.components(separatedBy: CharacterSet(charactersIn: "/\\:?*\"<>|")).joined()
+        let target = FileManager.default.temporaryDirectory.appendingPathComponent("\(safe.isEmpty ? "Map" : safe).squarewarmap.json")
+        guard let data = try? JSONEncoder().encode(map), (try? data.write(to: target, options: .atomic)) != nil else { return nil }
+        return target
+    }
+
+    /// Adds a map someone sent: always as a new map, so nothing of ours is overwritten.
+    @discardableResult
+    func importMap(from data: Data) -> CustomMap? {
+        guard var map = try? JSONDecoder().decode(CustomMap.self, from: data), CustomMap.decode(map.cells).count == CustomMap.sizeX * CustomMap.sizeY * CustomMap.sizeZ else { return nil }
+        map.id = UUID()
+        map.edited = Date()
+        save(map)
+        return map
+    }
+
     func reload() {
         let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
         let decoder = JSONDecoder()
