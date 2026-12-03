@@ -8,7 +8,7 @@
 import SwiftUI
 
 enum MenuPanel: String, Identifiable {
-    case play, training, profile, network, stats, settings, about
+    case play, training, profile, arsenal, network, stats, settings, about
     var id: String { rawValue }
 }
 
@@ -128,6 +128,7 @@ struct MainMenuView: View {
             Entry(title: "menu.aimLab", symbol: "target", panel: nil) { router.start(GameConfig(mode: .aimLab, map: .aimRange)) },
             Entry(title: "menu.network", symbol: "wifi", panel: .network) { toggle(.network) },
             Entry(title: "menu.profile", symbol: "person.crop.square.fill", panel: .profile) { toggle(.profile) },
+            Entry(title: "menu.arsenal", symbol: "shield.lefthalf.filled", panel: .arsenal) { toggle(.arsenal) },
             Entry(title: "menu.stats", symbol: "chart.bar.fill", panel: .stats) { toggle(.stats) },
             Entry(title: "menu.settings", symbol: "gearshape.fill", panel: .settings) { toggle(.settings) },
             Entry(title: "menu.about", symbol: "info.circle.fill", panel: .about) { toggle(.about) }
@@ -165,6 +166,7 @@ struct MainMenuView: View {
             case .play: PlayMenuView()
             case .training: TrainingView()
             case .profile: ProfileView()
+            case .arsenal: ArsenalView()
             case .network: NetworkLobbyView()
             case .stats: StatsView()
             case .settings: SettingsView()
@@ -179,6 +181,7 @@ struct MainMenuView: View {
         case .play: "menu.play"
         case .training: "menu.training"
         case .profile: "menu.profile"
+        case .arsenal: "menu.arsenal"
         case .network: "menu.network"
         case .stats: "menu.stats"
         case .settings: "menu.settings"
