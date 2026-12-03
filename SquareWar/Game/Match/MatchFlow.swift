@@ -285,6 +285,7 @@ extension GameSession {
             let pistolsOnly = slots[1] == nil
             let enemiesAtClutch = clutchEnemies
             emit(.roundWon(pistolsOnly: pistolsOnly, aliveEnemiesAtClutch: enemiesAtClutch))
+            if !dead { emit(.flawlessRound) }
             matchXP += 30
         } else {
             emit(.roundLost)

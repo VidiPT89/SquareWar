@@ -16,6 +16,8 @@ enum GameEvent: Equatable {
     case targetHit
     case roundWon(pistolsOnly: Bool, aliveEnemiesAtClutch: Int)
     case roundLost
+    /// A round won without the player dying in it.
+    case flawlessRound
     case matchFinished(won: Bool, mode: GameMode, map: MapID, difficulty: BotDifficulty)
     case bombPlanted
     case bombDefused

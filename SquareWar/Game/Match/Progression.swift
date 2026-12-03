@@ -183,6 +183,7 @@ enum Achievement: String, CaseIterable, Codable, Identifiable {
 struct Challenge: Codable, Equatable, Identifiable {
     enum Kind: String, Codable, CaseIterable {
         case kills, headshots, wins, plants, defuses, rescues, grenadeHits, flashes, rounds, wallbangs, knifeKills, pistolKills
+        case deagleKills, flawlessRounds
     }
 
     var kind: Kind
@@ -408,6 +409,8 @@ final class Progression {
             case .rounds: base = 10
             case .wallbangs, .knifeKills: base = 2
             case .pistolKills: base = 8
+            case .deagleKills: base = 5
+            case .flawlessRounds: base = 3
             }
             let target = weekly ? base * 5 : base
             out.append(Challenge(kind: kind, target: target, weekly: weekly, xp: weekly ? 1_200 : 300))
@@ -437,6 +440,7 @@ final class Progression {
             if wallbang { advance(.wallbangs); unlock(.wallbanger) }
             if weapon == .knife { advance(.knifeKills) }
             if weapon.spec.category == .pistol { advance(.pistolKills) }
+            if weapon == .deagle { advance(.deagleKills) }
             unlock(.firstBlood)
             if headshot && count("headshots") >= 100 { unlock(.sharpshooter) }
         case .roundWon(let pistolsOnly, let clutch):
@@ -445,6 +449,8 @@ final class Progression {
             if pistolsOnly && count("ecoWins") >= 5 { unlock(.ecoWarrior) }
         case .roundLost:
             break
+        case .flawlessRound:
+            advance(.flawlessRounds)
         case .matchFinished(let won, let mode, let map, let difficulty):
             if won {
                 advance(.wins)
