@@ -16,6 +16,9 @@ struct HillStatus: Equatable {
     var holder: Holder
     var movesIn: Int
     var distance: Int
+    var x: Float
+    var z: Float
+    var radius: Float
 }
 
 struct KillCamInfo: Equatable {

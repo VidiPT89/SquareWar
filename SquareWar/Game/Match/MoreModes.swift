@@ -19,16 +19,24 @@ extension GameSession {
     var roundTime: Float { mode == .wingman ? MatchRules.wingmanRoundTime : MatchRules.roundTime }
 
     /// The two numbers on the end-of-match screen: rounds, team kills, hill seconds, or the player's kills against the best bot.
-    var resultScore: (us: Int, them: Int) {
+    var resultScore: (us: Int, them: Int) { resultScore(for: .player) }
+
+    /// The same two numbers as seen by any soldier, for the players on other devices.
+    func resultScore(for who: Combatant) -> (us: Int, them: Int) {
+        let side = team(of: who)
         switch mode {
         case .teamDeathmatch, .armsRace:
-            return (match.teamKills[playerTeam] ?? 0, match.teamKills[playerTeam.opposite] ?? 0)
+            return (match.teamKills[side] ?? 0, match.teamKills[side.opposite] ?? 0)
         case .kingOfTheHill:
-            return (Int(match.hillPoints[playerTeam] ?? 0), Int(match.hillPoints[playerTeam.opposite] ?? 0))
+            return (Int(match.hillPoints[side] ?? 0), Int(match.hillPoints[side.opposite] ?? 0))
         case .freeForAll:
-            return (playerLine.kills, bots.map(\.line.kills).max() ?? 0)
+            var kills: [Combatant: Int] = [.player: playerLine.kills]
+            for (i, b) in bots.enumerated() { kills[.bot(i)] = b.line.kills }
+            let own = kills[who] ?? 0
+            let best = kills.filter { $0.key != who }.values.max() ?? 0
+            return (own, best)
         default:
-            return (match.squadScore[0], match.squadScore[1])
+            return (match.score(of: side), match.score(of: side.opposite))
         }
     }
 
@@ -89,7 +97,7 @@ extension GameSession {
         }
         let distance = simd_distance(body.position, activeHill.center)
         hud.set(\.hill, HillStatus(label: activeHill.label, holder: holder, movesIn: hills.count > 1 ? Int(ceil(max(0, hillTimer))) : -1,
-                                   distance: Int(distance.rounded())))
+                                   distance: Int(distance.rounded()), x: activeHill.center.x, z: activeHill.center.z, radius: activeHill.radius))
     }
 
     /// Most bots head for the hill; a few hunt around it.

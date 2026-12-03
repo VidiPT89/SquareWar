@@ -212,7 +212,7 @@ struct MapThumbnail: View {
     }
 }
 
-private struct OptionRow<Content: View>: View {
+struct OptionRow<Content: View>: View {
     let key: LocalizedStringKey
     @ViewBuilder var content: Content
 

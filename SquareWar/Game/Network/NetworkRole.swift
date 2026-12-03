@@ -117,6 +117,8 @@ struct NetSnapshot: Codable, Equatable {
     var bannerWinner: Team?
     var bannerReason: String?
     var bannerMVP: String?
+    /// King of the Hill: hill index, points of each team and seconds before it moves.
+    var hill: [Float]? = nil
 }
 
 /// Something that happened once.

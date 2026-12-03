@@ -16,7 +16,7 @@ struct NetworkLobbyView: View {
     @State private var bots = 3
     private var service: NetworkService { NetworkService.shared }
 
-    private let modes: [GameMode] = [.teamDeathmatch, .bombDefusal, .hostageRescue, .armsRace]
+    private let modes: [GameMode] = GameMode.allCases.filter(\.hasBots)
 
     var body: some View {
         ScrollView {
@@ -47,21 +47,29 @@ struct NetworkLobbyView: View {
     private var startChoices: some View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHeader(key: "lan.host")
-            Picker("play.mode", selection: $mode) {
-                ForEach(modes) { Text($0.titleKey).tag($0) }
+            OptionRow(key: "play.mode") {
+                Picker("play.mode", selection: $mode) {
+                    ForEach(modes) { Text($0.titleKey).tag($0) }
+                }
+                .labelsHidden()
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
             .onChange(of: mode) { _, m in map = m.defaultMap }
-            Picker("play.map", selection: $map) {
-                ForEach(mode.maps) { Text(LocalizedStringKey($0.titleKey)).tag($0) }
+            OptionRow(key: "play.map") {
+                Picker("play.map", selection: $map) {
+                    ForEach(mode.maps) { Text(LocalizedStringKey($0.titleKey)).tag($0) }
+                }
+                .labelsHidden()
             }
-            Stepper(value: $bots, in: 1...5) {
-                Text(String(format: L10n.string("lan.teamSize"), bots)).font(.callout)
+            if mode != .wingman {
+                Stepper(value: $bots, in: 1...5) {
+                    Text(String(format: L10n.string(mode == .freeForAll ? "play.playersFFA" : "lan.teamSize"), mode == .freeForAll ? bots * 2 : bots))
+                        .font(.callout)
+                }
             }
+            Text(mode.detailKey).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             Button {
                 AudioEngine.shared.play(.uiClick)
-                service.host(mode: mode, map: map, length: .short, difficulty: settings.botDifficulty, bots: bots)
+                service.host(mode: mode, map: map, length: .short, difficulty: settings.botDifficulty, bots: mode == .wingman ? 2 : bots)
             } label: {
                 Label("lan.create", systemImage: "antenna.radiowaves.left.and.right").frame(maxWidth: .infinity)
             }
@@ -121,11 +129,33 @@ struct NetworkLobbyView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(lobbyMode.titleKey).font(.headline)
                     Text(LocalizedStringKey(lobbyMap.titleKey)).font(.callout).foregroundStyle(.secondary)
-                    Text(String(format: L10n.string("lan.teamSize"), l.botsPerTeam)).font(.caption).foregroundStyle(.secondary)
+                    Text(String(format: L10n.string(lobbyMode.hasTeams ? "lan.teamSize" : "play.playersFFA"), lobbyMode.hasTeams ? l.botsPerTeam : l.botsPerTeam * 2))
+                        .font(.caption).foregroundStyle(.secondary)
                 }
             }
+            if !lobbyMode.hasTeams {
+                VStack(alignment: .leading, spacing: 6) {
+                    Label("lan.everyoneAlone", systemImage: lobbyMode.symbol)
+                        .font(.system(.subheadline, design: .rounded, weight: .heavy))
+                        .foregroundStyle(Palette.gold)
+                    ForEach(l.players) { p in
+                        HStack(spacing: 6) {
+                            Image(systemName: p.id == service.myID ? "person.fill" : "person")
+                            Text(verbatim: p.name).lineLimit(1)
+                        }
+                        .font(.callout)
+                    }
+                    let botCount = max(0, l.botsPerTeam * 2 - l.players.count)
+                    if botCount > 0 {
+                        Text(String(format: L10n.string("lan.bots"), botCount)).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                .padding(10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Palette.gold.opacity(0.08), in: PixelCornerShape(step: 4))
+            }
             HStack(alignment: .top, spacing: 10) {
-                ForEach([Team.terrorist, .counterTerrorist], id: \.self) { team in
+                ForEach(lobbyMode.hasTeams ? [Team.terrorist, .counterTerrorist] : [], id: \.self) { team in
                     VStack(alignment: .leading, spacing: 6) {
                         Label(LocalizedStringKey(team.titleKey), systemImage: team.symbol)
                             .font(.system(.subheadline, design: .rounded, weight: .heavy))

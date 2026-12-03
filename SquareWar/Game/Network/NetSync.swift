@@ -293,7 +293,9 @@ extension GameSession {
                                hostages: hostages.map { [$0.body.position.x, $0.body.position.y, $0.body.position.z, $0.alive ? 1 : 0, $0.rescued ? 1 : 0, $0.yaw] },
                                bannerWinner: match.phase == .ended ? match.lastWinner : nil,
                                bannerReason: match.phase == .ended ? match.lastReason?.titleKey : nil,
-                               bannerMVP: match.phase == .ended ? match.mvp.map(name(of:)) : nil)
+                               bannerMVP: match.phase == .ended ? match.mvp.map(name(of:)) : nil,
+                               hill: mode == .kingOfTheHill ? [Float(hillIndex), match.hillPoints[.terrorist] ?? 0,
+                                                               match.hillPoints[.counterTerrorist] ?? 0, hillTimer] : nil)
         for (i, b) in bots.enumerated() {
             guard let peer = b.remotePeer else { continue }
             var snapshot = base
@@ -317,10 +319,12 @@ extension GameSession {
         guard isNetHost else { return }
         var mvp: (String, Int) = (settings.playerName, playerLine.mvps * 3 + playerLine.kills)
         for b in bots where b.line.mvps * 3 + b.line.kills > mvp.1 { mvp = (b.name, b.line.mvps * 3 + b.line.kills) }
-        for b in bots {
+        for (i, b) in bots.enumerated() {
             guard let peer = b.remotePeer else { continue }
-            let us = match.score(of: b.team), them = match.score(of: b.team.opposite)
-            netEvent(.matchOver(won: winner == b.team, draw: winner == nil, scoreUs: us, scoreThem: them, mvp: mvp.0), to: peer)
+            let score = resultScore(for: .bot(i))
+            let won = mode == .freeForAll ? score.us > score.them : winner == b.team
+            let draw = mode != .freeForAll && winner == nil
+            netEvent(.matchOver(won: won, draw: draw, scoreUs: score.us, scoreThem: score.them, mvp: mvp.0), to: peer)
         }
     }
 
@@ -354,6 +358,11 @@ extension GameSession {
         match.phaseTimer = s.timer
         match.roundTimeLeft = s.timer
         deathmatchTimeLeft = s.timer
+        if let h = s.hill, h.count == 4 {
+            hillIndex = max(0, Int(h[0]))
+            match.hillPoints = [.terrorist: h[1], .counterTerrorist: h[2]]
+            hillTimer = h[3]
+        }
         let bombPosition = Vec3(s.bombX, s.bombY, s.bombZ)
         let wasPlanted = bomb.isPlanted
         switch s.bomb {

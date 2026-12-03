@@ -74,9 +74,35 @@ struct RadarView: View {
                 rotated.draw(Image(decorative: image, scale: 1).interpolation(.none),
                              in: CGRect(x: 0, y: 0, width: map.width, height: map.depth))
             }
+            if let hill = hud.hill {
+                let r = CGFloat(hill.radius)
+                let ring = Path(ellipseIn: CGRect(x: CGFloat(hill.x) - r, y: CGFloat(hill.z) - r, width: r * 2, height: r * 2))
+                let color: Color = switch hill.holder {
+                case .nobody: .white
+                case .us: Palette.success
+                case .them: Palette.danger
+                case .contested: Palette.gold
+                }
+                rotated.fill(ring, with: .color(color.opacity(0.28)))
+                rotated.stroke(ring, with: .color(color), lineWidth: 0.6)
+            }
             for blip in hud.radarBlips {
                 let rect = CGRect(x: CGFloat(blip.x) - 0.9, y: CGFloat(blip.z) - 0.9, width: 1.8, height: 1.8)
                 rotated.fill(Path(rect), with: .color(blip.terrorist ? Palette.terrorist : Palette.counterTerrorist))
+            }
+            // A hill out of the radar's reach shows as a marker on the rim, in its direction.
+            if let hill = hud.hill {
+                let dx = CGFloat(hill.x - hud.playerX) * zoom, dz = CGFloat(hill.z - hud.playerZ) * zoom
+                let angle = -CGFloat(hud.playerYaw)
+                let sx = dx * cos(angle) - dz * sin(angle), sz = dx * sin(angle) + dz * cos(angle)
+                let rim = canvasSize.width / 2 - 7
+                let length = sqrt(sx * sx + sz * sz)
+                if length > rim {
+                    let p = CGPoint(x: c.x + sx / length * rim, y: c.y + sz / length * rim)
+                    let marker = Path(ellipseIn: CGRect(x: p.x - 4, y: p.y - 4, width: 8, height: 8))
+                    context.fill(marker, with: .color(Palette.gold))
+                    context.stroke(marker, with: .color(.black.opacity(0.6)), lineWidth: 1)
+                }
             }
             var arrow = Path()
             arrow.move(to: CGPoint(x: c.x, y: c.y - 7))

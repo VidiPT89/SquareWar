@@ -3435,6 +3435,23 @@
         }
       }
     },
+    "lan.everyoneAlone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everyone on their own"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada um por si"
+          }
+        }
+      }
+    },
     "lan.find": {
       "extractionState": "manual",
       "localizations": {

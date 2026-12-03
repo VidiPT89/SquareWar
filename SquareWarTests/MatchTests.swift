@@ -276,6 +276,47 @@ struct NetworkSyncTests {
         host.shutdown()
         client.shutdown()
     }
+
+    @Test(arguments: [GameMode.kingOfTheHill, .freeForAll, .wingman])
+    func newModesReachTheClient(_ mode: GameMode) throws {
+        let service = NetworkService.shared
+        let map: MapID = mode == .wingman ? .sandstoneCitadel : .pixelArena
+        let lobby = LobbyState(mode: mode.rawValue, map: map.rawValue, length: MatchLength.short.rawValue,
+                               difficulty: BotDifficulty.easy.rawValue, botsPerTeam: 2,
+                               players: [LobbyPlayer(id: service.myID, name: "Host", team: .counterTerrorist, ready: true),
+                                         LobbyPlayer(id: "remote#1", name: "Guest", team: .terrorist, ready: true)])
+        service.testSetLobby(lobby)
+        var toClient: [Data] = []
+        service.loopback = { data, target in if target == "remote#1" || target == nil { toClient.append(data) } }
+        defer { service.loopback = nil; service.onMessage = nil }
+        let host = GameSession(config: GameConfig(mode: mode, map: map, team: .defenders, botsPerTeam: 2, difficulty: .easy, network: .host),
+                               world: MapLibrary.make(map))
+        host.worldDidLoad()
+        let client = GameSession(config: GameConfig(mode: mode, map: map, team: .attackers, botsPerTeam: 2, difficulty: .easy, network: .client),
+                                 world: MapLibrary.make(map))
+        client.worldDidLoad()
+        let decoder = JSONDecoder()
+        for _ in 0..<128 {
+            if mode == .kingOfTheHill { host.body.position = host.activeHill.center }
+            host.tick(GameSession.tick)
+            host.hostBroadcast(GameSession.tick)
+            for data in toClient { if let m = try? decoder.decode(NetMessage.self, from: data) { client.receive(m, from: "host") } }
+            toClient.removeAll()
+        }
+        #expect(client.bots.count == host.bots.count)
+        switch mode {
+        case .kingOfTheHill:
+            #expect((client.match.hillPoints[.counterTerrorist] ?? 0) > 0)
+            #expect(abs((client.match.hillPoints[.counterTerrorist] ?? 0) - (host.match.hillPoints[.counterTerrorist] ?? 0)) < 0.5)
+            #expect(client.hillIndex == host.hillIndex)
+        case .freeForAll:
+            for i in client.bots.indices { #expect(client.hostile(.player, .bot(i))) }
+        default:
+            #expect(client.world.sites.count == 1 && host.world.sites.count == 1)
+        }
+        host.shutdown()
+        client.shutdown()
+    }
 }
 
 @MainActor
