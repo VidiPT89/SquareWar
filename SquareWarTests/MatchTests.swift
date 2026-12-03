@@ -782,3 +782,54 @@ struct SpectatorTests {
         watcher.shutdown()
     }
 }
+
+@MainActor
+struct MapEditorTests {
+    @Test func blocksSurviveEncoding() {
+        var map = CustomMap.blank(name: "Test")
+        var blocks = map.blocks
+        blocks[CustomMap.index(10, 5, 10)] = Block.brick.rawValue
+        blocks[CustomMap.index(63, 23, 63)] = Block.glass.rawValue
+        map.cells = CustomMap.encode(blocks)
+        #expect(map.blocks == blocks)
+        #expect(map.cells.count < blocks.count / 20, "a mostly empty map packs small")
+    }
+
+    @Test func aBlankMapIsPlayable() throws {
+        let world = CustomMap.blank(name: "Field").makeWorld()
+        #expect(world.spawnsT.count == 5 && world.spawnsCT.count == 5)
+        let nav = try #require(world.nav)
+        #expect(nav.path(from: world.spawnsT[0].position, to: world.spawnsCT[0].position, maxExpanded: 200_000) != nil)
+        #expect(world.sites.isEmpty)
+    }
+
+    @Test func editingPlacesAndRemovesBlocks() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("editor-\(UUID().uuidString)")
+        let store = CustomMapStore.shared
+        store.folderOverride = folder
+        defer { store.folderOverride = nil; store.reload(); try? FileManager.default.removeItem(at: folder) }
+        let map = store.create(name: "Edit test")
+        let session = GameSession(config: GameConfig(mode: .freeTraining, map: .pixelArena, customMap: map.id, editing: true), world: map.makeWorld())
+        session.worldDidLoad()
+        // Look straight down at the grass.
+        session.body.position = Vec3(20.5, Float(CustomMap.ground + 2), 20.5)
+        session.pitch = -1.5
+        let target = try #require(session.editorTarget())
+        #expect(target.block.y == CustomMap.ground - 1)
+        session.editor.toolIndex = EditorTool.all.firstIndex(of: .block(.brick)) ?? 0
+        session.pendingPressed = [.aim]
+        session.updateEditor(GameSession.tick)
+        #expect(session.world.block(20, CustomMap.ground, 20) == .brick)
+        session.pendingPressed = [.fire]
+        session.editor.cooldown = 0
+        session.updateEditor(GameSession.tick)
+        #expect(session.world.block(20, CustomMap.ground, 20) == .air)
+        session.editor.toolIndex = EditorTool.all.firstIndex(of: .site(0)) ?? 0
+        session.pendingPressed = [.aim]
+        session.updateEditor(GameSession.tick)
+        session.saveEditedMap()
+        store.reload()
+        #expect(store.map(map.id)?.siteA != nil)
+        session.shutdown()
+    }
+}
