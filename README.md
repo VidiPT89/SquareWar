@@ -43,9 +43,9 @@
 - ✅ **Free training and aim training**: unlimited money, moving dummies, a grenade path preview and a 60-second target course with saved records
 - ✅ **Local network play**: host or join on the same Wi-Fi with MultipeerConnectivity, up to 10 players, empty places filled with bots, in every match mode
 
-### Six maps
+### Ten maps
 
-Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins and Pixel Arena, each with its own sky, its own synthesised ambience (wind, cold wind, waves and gulls, insects and birds, office hum), optional falling snow or drifting dust, ladders, breakable glass and wood, named zones on the radar and spots the bots know for holding and throwing grenades. Broken blocks are restored every round.
+Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins, Pixel Arena, Metro Line (an underground station), Millbrook Village, Reactor Plant and Skyline Rooftops (railed roofs high above the street), each with its own sky, its own synthesised ambience (wind, cold wind, waves and gulls, insects and birds, office hum), optional falling snow or drifting dust, ladders, breakable glass and wood, named zones on the radar and spots the bots know for holding and throwing grenades. Broken blocks are restored every round.
 
 ### Bots that play as a team
 
@@ -58,9 +58,10 @@ Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins 
 ### Economy and progression
 
 - ✅ Classic economy: kill rewards per weapon class, round win rewards, a growing loss bonus and objective bonuses
-- ✅ 100 levels of experience with unlocks: 8 generated weapon finishes (desert and forest camo, ice, lava, cobalt, neon, gold), 6 team uniforms, crosshair colours and 8 sprays
+- ✅ 100 levels of experience with unlocks: 8 generated weapon finishes (desert and forest camo, ice, lava, cobalt, neon, gold), 8 knife finishes, 10 pixel avatars, 9 player cards, 6 team uniforms, crosshair colours and 8 sprays; a few rare items are earned with campaign stars
 - ✅ 16 achievements and 3 leaderboards in **Game Center** (see [docs/GameCenter.md](docs/GameCenter.md)), daily and weekly challenges, stars per map, and statistics by mode and map (K/D, accuracy, headshots, best kill streak, time played, favourite weapon, map and mode, win rate)
 - ✅ **Safe saves**: progress and statistics are versioned, keep a backup of the previous save and recover from a damaged file
+- ✅ **Backups**: export progress and statistics to a file and restore them on any device
 - ✅ **iCloud sync**: progress and statistics follow you to your other iPhone, iPad or Mac signed in to the same iCloud (can be turned off)
 - ✅ **Five grenades**: HE, flashbang, smoke, incendiary (burning ground that smoke puts out) and decoy (fake shots that draw enemies and show on their radar)
 
@@ -164,11 +165,13 @@ The screenshots above are rendered by these tests. On an Apple Silicon Mac a 160
 - ✅ **Campanha, Operação Blocos Partidos**: dez capítulos da Força Sentinela contra a Unidade Sombra, com briefing, mensagens do comando, nível dos bots à escolha e três estrelas por capítulo
 - ✅ **Sons e tempo**: ambiente sintetizado em cada mapa (vento, mar e gaivotas, selva, escritório), mais eco dentro de edifícios, neve e poeira opcionais
 - ✅ **Modos**: desarmar a bomba, resgate de reféns, escolta (levar um dos teus, só com pistola, até um local), Wingman (2 contra 2 num só local), combate por equipas, rei da colina, capturar a bandeira, todos contra todos, corrida às armas, sobrevivência (10 ondas de inimigos, sozinho ou em esquadrão), treino com dez lições, treino livre e treino de pontaria
-- ✅ **Seis mapas**: Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins e Pixel Arena, com escadas, vidro e madeira que partem e zonas com nome no radar
+- ✅ **Dez mapas**: Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins, Pixel Arena, Metro Line, Millbrook Village, Reactor Plant e Skyline Rooftops, com escadas, vidro e madeira que partem e zonas com nome no radar
 - ✅ **Bots que jogam em equipa**: cinco níveis, de Iniciante a Especialista, veem e ouvem como um jogador, compram conforme o dinheiro da equipa, atiram granadas, respondem às ordens de rádio e recuam para salvar a arma quando a ronda está perdida; abrem os locais em conjunto com um flash ou uma HE, para armar e para retomar a bomba
 - ✅ **Economia clássica**: recompensas por abate e por ronda, bónus de derrotas seguidas e bónus de objetivo
 - ✅ **Progressão**: 100 níveis com acabamentos de armas gerados (camuflado, gelo, lava, ouro…), fardas de equipa, cores da mira e sprays para desbloquear, 16 conquistas e 3 tabelas de classificação no Game Center, desafios diários e semanais, estrelas por mapa e estatísticas por modo e por mapa, com melhor série de abates, tempo de jogo e mapa e modo favoritos
 - ✅ **Gravação segura**: o progresso e as estatísticas têm versão, guardam uma cópia da gravação anterior e recuperam de um ficheiro estragado
+- ✅ **Cosméticos**: acabamentos de armas e facas, avatares, cartões de jogador, uniformes e sprays, alguns ganhos com estrelas da campanha
+- ✅ **Cópias de segurança**: exportar e importar o progresso e as estatísticas num ficheiro
 - ✅ **Sincronização com a iCloud**: o progresso e as estatísticas acompanham-te nos teus outros iPhone, iPad ou Mac com a mesma iCloud (pode ser desligada)
 - ✅ **Cinco granadas**: HE, flash, fumo, incendiária (chão a arder que o fumo apaga) e de distração (tiros falsos que atraem os inimigos e aparecem no radar deles)
 - ✅ **Kill-cam, Arsenal e dicas**: depois de morrer, a câmara mostra quem te abateu; o Arsenal mostra cada arma em 3D com os valores e o padrão de recuo; dicas curtas aparecem uma vez nas primeiras partidas

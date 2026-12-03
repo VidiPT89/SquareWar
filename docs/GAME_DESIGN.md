@@ -53,7 +53,7 @@ Start money, kill rewards by weapon class, round win rewards, a growing loss bon
 
 ## Progression
 
-100 levels of experience. Levels unlock cosmetics only: weapon finishes, team uniforms, sprays and crosshair colours. No purchase gives an advantage, and there are no paid random boxes.
+100 levels of experience. Levels unlock cosmetics only: weapon finishes, knife finishes, avatars, player cards, team uniforms, sprays and crosshair colours. Three rare items need campaign stars instead: the Broken Blocks card (10), the Sentinel avatar (15) and the Sentinel knife (all 30). No purchase gives an advantage, and there are no paid random boxes.
 
 ## Weapon names
 
@@ -62,3 +62,22 @@ Every weapon carries an original name: Raptor .45, Viper 18, Titan Eagle, SW-9 T
 ## Friendly fire
 
 Off by default. When on, bullets, fire and grenades hurt teammates at half strength, a warning shows when the player hits one, and a team kill costs money and a kill.
+
+## Maps
+
+| Map | Setting | Sites |
+|---|---|---|
+| Sandstone Citadel | Desert fortress | A, B |
+| Frostbyte Station | Arctic research base | A, B |
+| Harbor 17 | Container port | A, B |
+| Blocktown Office | Office floor | Hostages |
+| Jungle Ruins | Temple in the jungle | A, B |
+| Pixel Arena | Symmetric arena | Hills |
+| Metro Line | Underground station: depot at A, ticket hall at B | A, B |
+| Millbrook Village | Farming village: barn at A, market square at B | A, B |
+| Reactor Plant | Power plant: cooling tower at A, reactor hall at B | A, B |
+| Skyline Rooftops | Railed rooftops and bridges: helipad at A, billboard roof at B | A, B |
+
+## Aim assist
+
+Only for controllers and touch, never with a mouse and never against other people on the network. Over a visible enemy close to the crosshair the aim slows to 60 %, and while the player is already turning or moving it follows that enemy a little. Scoped sniper rifles get none. It can be turned off.
