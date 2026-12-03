@@ -132,3 +132,56 @@ struct LocalizationTests {
     }
 }
 
+
+struct SaveFileTests {
+    private func tempFolder() -> URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent("SaveFileTests-\(UUID().uuidString)", isDirectory: true)
+    }
+
+    @Test func save_roundTripsWithVersion() throws {
+        let folder = tempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        var stats = PlayerStats()
+        stats.kills = 42
+        stats.bestKillStreak = 7
+        #expect(SaveFile.save(stats, name: "stats", in: folder))
+        let loaded = SaveFile.load(PlayerStats.self, name: "stats", in: folder)
+        #expect(loaded == stats)
+        let raw = try String(contentsOf: try #require(SaveFile.url("stats", in: folder)), encoding: .utf8)
+        #expect(raw.contains("\"version\":\(SaveFile.currentVersion)"))
+    }
+
+    @Test func load_readsFilesFromBeforeVersioning() throws {
+        let folder = tempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        var stats = PlayerStats()
+        stats.matchesPlayed = 3
+        try JSONEncoder().encode(stats).write(to: try #require(SaveFile.url("stats", in: folder)))
+        #expect(SaveFile.load(PlayerStats.self, name: "stats", in: folder)?.matchesPlayed == 3)
+    }
+
+    @Test func load_recoversFromTheBackupAndKeepsTheBrokenFile() throws {
+        let folder = tempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        var first = PlayerStats()
+        first.kills = 10
+        var second = PlayerStats()
+        second.kills = 11
+        SaveFile.save(first, name: "stats", in: folder)
+        SaveFile.save(second, name: "stats", in: folder)
+        let main = try #require(SaveFile.url("stats", in: folder))
+        try Data("{ not json".utf8).write(to: main)
+        #expect(SaveFile.load(PlayerStats.self, name: "stats", in: folder)?.kills == 10)
+        let corrupt = try #require(SaveFile.url("stats", suffix: ".corrupt", in: folder))
+        #expect(FileManager.default.fileExists(atPath: corrupt.path))
+    }
+
+    @Test func delete_removesSaveAndBackup() throws {
+        let folder = tempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        SaveFile.save(PlayerStats(), name: "stats", in: folder)
+        SaveFile.save(PlayerStats(), name: "stats", in: folder)
+        SaveFile.delete(name: "stats", in: folder)
+        #expect(SaveFile.load(PlayerStats.self, name: "stats", in: folder) == nil)
+    }
+}

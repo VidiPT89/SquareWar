@@ -357,3 +357,86 @@ struct RouteTests {
         }
     }
 }
+
+@MainActor
+struct NewModeTests {
+    private func run(_ session: GameSession, seconds: Float) {
+        session.worldDidLoad()
+        let steps = Int(seconds * GameConstants.tickRate)
+        for _ in 0..<steps { session.tick(GameSession.tick) }
+    }
+
+    @Test func wingmanIsTwoAgainstTwoOnOneSite() {
+        let config = GameConfig(mode: .wingman, map: .sandstoneCitadel, team: .attackers, botsPerTeam: 5, difficulty: .normal, length: .short)
+        let session = GameSession(config: config, world: MapLibrary.make(.sandstoneCitadel))
+        #expect(session.bots.count == 3)
+        #expect(session.world.sites.count == 1)
+        #expect(session.maxRounds == 12)
+        #expect(session.match.roundTimeLeft == MatchRules.wingmanRoundTime)
+        run(session, seconds: 200)
+        #expect(session.match.round > 1)
+        session.shutdown()
+    }
+
+    @Test func freeForAllMakesEveryoneAnEnemy() {
+        let config = GameConfig(mode: .freeForAll, map: .pixelArena, team: .auto, botsPerTeam: 3, difficulty: .normal)
+        let session = GameSession(config: config, world: MapLibrary.make(.pixelArena))
+        #expect(session.bots.count == 5)
+        for i in session.bots.indices {
+            #expect(session.hostile(.player, .bot(i)))
+            for j in session.bots.indices where j != i { #expect(session.hostile(.bot(i), .bot(j))) }
+        }
+        #expect(!session.hostile(.player, .player))
+        run(session, seconds: 60)
+        #expect(session.bots.map(\.line.kills).reduce(0, +) > 0)
+        #expect(session.bots.allSatisfy { $0.line.kills >= 0 })
+        session.shutdown()
+    }
+
+    @Test func hillScoresOnlyForATeamAlone() {
+        let config = GameConfig(mode: .kingOfTheHill, map: .pixelArena, team: .defenders, botsPerTeam: 1, difficulty: .normal)
+        let session = GameSession(config: config, world: MapLibrary.make(.pixelArena))
+        session.worldDidLoad()
+        let hill = session.activeHill
+        session.body.position = hill.center
+        session.bots[0].body.position = Vec3(2, hill.center.y, 2)
+        session.updateHill(1)
+        #expect((session.match.hillPoints[session.playerTeam] ?? 0) >= 1)
+        let before = session.match.hillPoints[session.playerTeam] ?? 0
+        session.bots[0].body.position = hill.center + Vec3(1, 0, 0)
+        session.updateHill(1)
+        #expect(session.match.hillPoints[session.playerTeam] == before)
+        #expect(session.hillHolders().count == 2)
+        session.shutdown()
+    }
+
+    @Test func botsGoForTheHill() {
+        let config = GameConfig(mode: .kingOfTheHill, map: .pixelArena, team: .defenders, botsPerTeam: 3, difficulty: .normal)
+        let session = GameSession(config: config, world: MapLibrary.make(.pixelArena))
+        session.worldDidLoad()
+        // Over 50 seconds, count the bots that stood on the hill at least once.
+        var reached: Set<Int> = []
+        for step in 0..<Int(50 * GameConstants.tickRate) {
+            session.tick(GameSession.tick)
+            if step % 16 == 0 {
+                for (i, b) in session.bots.enumerated() where b.alive && session.isOnHill(b.body.position) { reached.insert(i) }
+            }
+        }
+        print("[hill] \(reached.count) of \(session.bots.count) bots reached the hill, points \(session.match.hillPoints)")
+        #expect(reached.count >= session.bots.count / 2)
+        session.shutdown()
+    }
+
+    @Test func changingTeamKeepsTheTeamsEven() {
+        let config = GameConfig(mode: .teamDeathmatch, map: .pixelArena, team: .attackers, botsPerTeam: 3, difficulty: .normal)
+        let session = GameSession(config: config, world: MapLibrary.make(.pixelArena))
+        session.worldDidLoad()
+        #expect(session.canChangeTeam)
+        session.changeTeam()
+        #expect(session.playerTeam == .counterTerrorist)
+        #expect(session.bots.filter { $0.team == .counterTerrorist }.count == 2)
+        #expect(session.bots.filter { $0.team == .terrorist }.count == 3)
+        #expect(session.match.squadTeam[0] == .counterTerrorist)
+        session.shutdown()
+    }
+}
