@@ -32,7 +32,10 @@ extension GameSession {
         hasNightVision = false
         armor = 0
         helmet = false
-        deathmatchTimeLeft = MatchRules.deathmatchTime
+        deathmatchTimeLeft = mode == .teamDeathmatch ? MatchRules.deathmatchTime : MatchRules.shortMatchTime
+        match.hillPoints = [.terrorist: 0, .counterTerrorist: 0]
+        hillIndex = 0
+        hillTimer = MatchRules.hillMoveTime
         createBots()
         if isNetHost { setupNetwork() }
         if isRoundBased {
@@ -47,9 +50,10 @@ extension GameSession {
     private func createBots() {
         bots.removeAll()
         var names = BotNames.all.shuffledDeterministic(&rng)
-        let perTeam = max(1, min(5, config.botsPerTeam))
+        let perTeam = mode == .wingman ? 2 : max(1, min(5, config.botsPerTeam))
         var id = 0
         for team in [Team.terrorist, .counterTerrorist] {
+            // Free for all: the same number of soldiers, every one of them on their own.
             let count = team == playerTeam ? perTeam - 1 : perTeam
             for _ in 0..<max(0, count) {
                 let name = names.isEmpty ? "Bot \(id + 1)" : names.removeFirst()
@@ -66,7 +70,7 @@ extension GameSession {
     func startRound(first: Bool = false) {
         match.phase = .freeze
         match.phaseTimer = MatchRules.freezeTime
-        match.roundTimeLeft = MatchRules.roundTime
+        match.roundTimeLeft = roundTime
         match.buyTimeLeft = MatchRules.freezeTime + MatchRules.buyTime
         match.mvp = nil
         match.lastWinner = nil
@@ -76,7 +80,7 @@ extension GameSession {
         pickups.removeAll()
         sprays.removeAll()
         effects = EffectsSystem()
-        effects.quality = settings.particleQuality.multiplier
+        effects.quality = settings.effectiveParticles.multiplier
         world.restoreOriginal()
         bomb = .none
         plantProgress = 0
@@ -128,7 +132,7 @@ extension GameSession {
             bots[i].line.roundKills = 0
         }
 
-        if mode == .bombDefusal {
+        if mode.hasBomb {
             var carriers: [Combatant] = bots.indices.filter { bots[$0].team == .terrorist }.map { .bot($0) }
             if playerTeam == .terrorist { carriers.append(.player) }
             if let pick = carriers.randomElementDeterministic(&rng) {
@@ -139,9 +143,9 @@ extension GameSession {
         assignBotPlans()
         for i in bots.indices { botBuy(i) }
         if !first { audio.play(.roundStart, volume: 0.6) }
-        if playerTeam == .counterTerrorist, mode == .bombDefusal {
-            addChat(L10n.string("chat.defendSites"), sender: nil, team: playerTeam)
-        } else if mode == .bombDefusal {
+        if playerTeam == .counterTerrorist, mode.hasBomb {
+            addChat(L10n.string(mode == .wingman ? "chat.defendSite" : "chat.defendSites"), sender: nil, team: playerTeam)
+        } else if mode.hasBomb {
             addChat(L10n.string(hasBomb ? "chat.youHaveBomb" : "chat.escortBomb"), sender: nil, team: playerTeam)
         } else if mode == .hostageRescue {
             addChat(L10n.string(playerTeam == .counterTerrorist ? "chat.rescueHostages" : "chat.guardHostages"), sender: nil, team: playerTeam)
@@ -171,13 +175,20 @@ extension GameSession {
                 updateBomb(dt)
                 checkRoundEnd()
             } else {
-                if mode == .teamDeathmatch {
+                switch mode {
+                case .teamDeathmatch:
                     deathmatchTimeLeft -= dt
                     let limit = MatchRules.deathmatchKillLimit
                     if deathmatchTimeLeft <= 0 || match.teamKills.values.contains(where: { $0 >= limit }) {
                         let t = match.teamKills[.terrorist] ?? 0, c = match.teamKills[.counterTerrorist] ?? 0
                         finishMatch(winner: t == c ? nil : (t > c ? .terrorist : .counterTerrorist), reason: .killLimit)
                     }
+                case .kingOfTheHill:
+                    updateHill(dt)
+                case .freeForAll:
+                    updateFreeForAll(dt)
+                default:
+                    break
                 }
                 for i in bots.indices where !bots[i].alive {
                     if bots[i].deathTimer > MatchRules.respawnDelay && !matchOver { respawnBot(i, keepGear: false) }
@@ -192,12 +203,12 @@ extension GameSession {
     }
 
     func respawnBot(_ i: Int, keepGear: Bool) {
-        let list = bots[i].team == .terrorist ? world.spawnsT : world.spawnsCT
+        let list = mode == .freeForAll ? world.spawnsT + world.spawnsCT : (bots[i].team == .terrorist ? world.spawnsT : world.spawnsCT)
         let spawnPoint: SpawnPoint
         if list.isEmpty {
             spawnPoint = SpawnPoint(position: world.center, yaw: 0)
         } else {
-            let enemies = [body.position] + bots.filter { $0.alive && $0.team != bots[i].team }.map(\.body.position)
+            let enemies = (dead ? [] : [body.position]) + bots.indices.filter { bots[$0].alive && hostile(.bot(i), .bot($0)) }.map { bots[$0].body.position }
             spawnPoint = list.max { a, b in
                 (enemies.map { simd_distance($0, a.position) }.min() ?? 0) + rng.range(0, 6) < (enemies.map { simd_distance($0, b.position) }.min() ?? 0) + rng.range(0, 6)
             } ?? list[0]
@@ -211,7 +222,7 @@ extension GameSession {
             if weapon.spec.category == .pistol { bots[i].pistol = InventoryItem(weapon); bots[i].slot = 2 }
             else if weapon == .knife { bots[i].slot = 3 }
             else { bots[i].primary = InventoryItem(weapon); bots[i].slot = 1 }
-        } else if mode == .teamDeathmatch {
+        } else if mode.givesLoadout {
             bots[i].primary = InventoryItem(botDeathmatchWeapon(i))
             bots[i].slot = 1
             bots[i].armor = 100
@@ -294,10 +305,9 @@ extension GameSession {
         bombWasPlantedThisRound = false
         lastObjectiveBy = nil
         clutchEnemies = 0
-        let length = config.length
-        if match.squadScore.contains(where: { $0 >= length.roundsToWin }) {
+        if match.squadScore.contains(where: { $0 >= roundsToWin }) {
             finishMatch(winner: winner, reason: reason)
-        } else if match.round >= length.maxRounds {
+        } else if match.round >= maxRounds {
             let s = match.squadScore
             finishMatch(winner: s[0] == s[1] ? nil : match.squadTeam[s[0] > s[1] ? 0 : 1], reason: reason)
         }
@@ -305,8 +315,7 @@ extension GameSession {
 
     private func nextRound() {
         match.round += 1
-        let length = config.length
-        if match.round == length.halftime + 1 && !match.switchedSides {
+        if match.round == halftime + 1 && !match.switchedSides {
             switchSides()
         }
         startRound()
@@ -329,10 +338,11 @@ extension GameSession {
         addChat(L10n.string("chat.switchSides"), sender: nil, team: playerTeam)
     }
 
-    func finishMatch(winner: Team?, reason: RoundEndReason) {
+    /// Ends the match. `playerWon` decides the result when there are no teams (free for all).
+    func finishMatch(winner: Team?, reason: RoundEndReason, playerWon override: Bool? = nil) {
         match.phase = .matchOver
         netMatchOver(winner: winner)
-        let playerWon = winner == playerTeam
+        let playerWon = override ?? (winner == playerTeam)
         match.winnerSquad = winner.map { match.squad(of: $0) }
         buyOpen = false
         releasePointer()
@@ -353,7 +363,8 @@ extension GameSession {
         Progression.shared.addXP(matchXP)
         var mvp: (String, Int) = (settings.playerName, playerLine.mvps * 3 + playerLine.kills)
         for b in bots where b.line.mvps * 3 + b.line.kills > mvp.1 { mvp = (b.name, b.line.mvps * 3 + b.line.kills) }
-        hud.set(\.matchResult, MatchResult(won: playerWon, draw: winner == nil, scoreUs: match.squadScore[0], scoreThem: match.squadScore[1],
+        let finalScore = resultScore
+        hud.set(\.matchResult, MatchResult(won: playerWon, draw: override == nil && winner == nil, scoreUs: finalScore.us, scoreThem: finalScore.them,
                                            mvpName: mvp.0, kills: playerLine.kills, deaths: playerLine.deaths, assists: playerLine.assists,
                                            mvps: playerLine.mvps, xp: matchXP, levelUp: Progression.shared.level > levelBefore,
                                            level: Progression.shared.level, reasonKey: reason.titleKey))
@@ -376,7 +387,7 @@ extension GameSession {
     // MARK: Kills and assists
 
     func creditKill(attacker: Combatant, victimTeam: Team, weapon: WeaponID, headshot: Bool) {
-        let friendly = team(of: attacker) == victimTeam
+        let friendly = mode.hasTeams && team(of: attacker) == victimTeam
         let reward = MatchRules.killReward(weapon)
         switch attacker {
         case .player:
@@ -413,7 +424,7 @@ extension GameSession {
     }
 
     func creditAssists(victimDamage: [Combatant: Float], killer: Combatant?, victimTeam: Team) {
-        for (who, amount) in victimDamage where amount >= 40 && who != killer && team(of: who) != victimTeam {
+        for (who, amount) in victimDamage where amount >= 40 && who != killer && (!mode.hasTeams || team(of: who) != victimTeam) {
             switch who {
             case .player: playerLine.assists += 1; playerLine.score += 1; matchXP += 5
             case .bot(let i): if bots.indices.contains(i) { bots[i].line.assists += 1; bots[i].line.score += 1 }
@@ -666,8 +677,22 @@ extension GameSession {
 
     func updateMatchHUD() {
         let t = match.score(of: .terrorist), c = match.score(of: .counterTerrorist)
-        hud.set(\.scoreT, mode == .teamDeathmatch || mode == .armsRace ? (match.teamKills[.terrorist] ?? 0) : t)
-        hud.set(\.scoreCT, mode == .teamDeathmatch || mode == .armsRace ? (match.teamKills[.counterTerrorist] ?? 0) : c)
+        switch mode {
+        case .teamDeathmatch, .armsRace:
+            hud.set(\.scoreT, match.teamKills[.terrorist] ?? 0)
+            hud.set(\.scoreCT, match.teamKills[.counterTerrorist] ?? 0)
+        case .kingOfTheHill:
+            hud.set(\.scoreT, Int(match.hillPoints[.terrorist] ?? 0))
+            hud.set(\.scoreCT, Int(match.hillPoints[.counterTerrorist] ?? 0))
+            updateHillHUD()
+        case .freeForAll:
+            hud.set(\.scoreT, playerLine.kills)
+            hud.set(\.scoreCT, bots.map(\.line.kills).max() ?? 0)
+            hud.set(\.ffaPlace, 1 + bots.filter { $0.line.kills > playerLine.kills }.count)
+        default:
+            hud.set(\.scoreT, t)
+            hud.set(\.scoreCT, c)
+        }
         hud.set(\.round, match.round)
         hud.set(\.playerTeam, playerTeam)
         hud.set(\.aliveT, aliveCount(.terrorist))
@@ -683,7 +708,7 @@ extension GameSession {
         case .live:
             if bomb.isPlanted { hud.set(\.timerText, "--:--") }
             else if isRoundBased { hud.set(\.timerText, Self.format(seconds: Int(ceil(match.roundTimeLeft)))) }
-            else if mode == .teamDeathmatch { hud.set(\.timerText, Self.format(seconds: Int(ceil(deathmatchTimeLeft)))) }
+            else if mode.givesLoadout { hud.set(\.timerText, Self.format(seconds: Int(ceil(max(0, deathmatchTimeLeft))))) }
             else { hud.set(\.timerText, Self.format(seconds: Int(time))) }
         case .ended, .matchOver:
             break
@@ -715,6 +740,7 @@ extension GameSession {
 
     /// Z, X and C open the three radio menus; a number then sends the message.
     func handleRadio() {
+        guard mode.hasTeams else { return }
         let pressed = pendingPressed
         for (action, menu) in [(GameAction.radio1, 1), (.radio2, 2), (.radio3, 3)] where pressed.contains(action) {
             radioMenu = radioMenu == menu ? nil : menu
@@ -730,7 +756,7 @@ extension GameSession {
     }
 
     func sendRadio(_ message: RadioMessage) {
-        guard hasMatch, !dead else { return }
+        guard hasMatch, mode.hasTeams, !dead else { return }
         if isNetClient {
             NetworkService.shared.send(.radio(message.rawValue), reliable: true)
             audio.play(.radio, volume: Float(settings.voiceVolume))
@@ -743,9 +769,8 @@ extension GameSession {
 
     /// A sound bots can hear: footsteps, gunshots, explosions.
     func noise(at p: Vec3, radius: Float, from source: Combatant) {
-        let sourceTeam = team(of: source)
-        for i in bots.indices where bots[i].alive && bots[i].team != sourceTeam {
-            if simd_distance(bots[i].body.position, p) < radius * (bots[i].difficulty == .easy ? 0.6 : 1) {
+        for i in bots.indices where bots[i].alive && hostile(source, .bot(i)) {
+            if simd_distance(bots[i].body.position, p) < radius * (bots[i].difficulty.isLow ? 0.6 : 1) {
                 bots[i].heardPosition = p
                 bots[i].heardTime = clock
             }
@@ -777,5 +802,54 @@ extension Array {
 
     func randomElementDeterministic(_ rng: inout SeededRandom) -> Element? {
         isEmpty ? nil : self[rng.int(count)]
+    }
+}
+
+// MARK: - Changing team
+
+extension GameSession {
+    /// Offline team matches let the player swap sides from the pause menu.
+    var canChangeTeam: Bool {
+        hasMatch && config.network == nil && config.mission == nil && !matchOver && mode.hasTeams
+    }
+
+    /// Moves the player to the other team. One soldier from that side swaps over so the teams stay even.
+    /// The player sits out until the next round, or until the respawn in modes that respawn.
+    func changeTeam() {
+        guard canChangeTeam else { return }
+        let old = playerTeam
+        let new = old.opposite
+        if hasBomb { dropBomb(from: body.position + Vec3(0, 0.6, 0)) }
+        if let i = bots.indices.last(where: { bots[$0].team == new && bots[$0].remotePeer == nil }) {
+            if bots[i].hasBomb { dropBomb(from: bots[i].body.position + Vec3(0, 0.6, 0)) }
+            bots[i].team = old
+            bots[i].alive = false
+            bots[i].health = 0
+            bots[i].deathTimer = 0
+            bots[i].primary = nil
+            bots[i].pistol = nil
+        }
+        playerTeam = new
+        match.squadTeam.swapAt(0, 1)
+        match.squadScore.swapAt(0, 1)
+        dead = true
+        deathTime = clock
+        killedBy = nil
+        killCam = nil
+        spectating = nil
+        respawnTimer = MatchRules.respawnDelay
+        zoomLevel = 0
+        plantProgress = 0
+        defuseProgress = 0
+        slots = [3: InventoryItem(.knife)]
+        grenades = [:]
+        armor = 0
+        helmet = false
+        defuseKit = false
+        lifeKills = 0
+        if isRoundBased { assignBotPlans() }
+        addChat(L10n.format("chat.changedTeam", L10n.string(new.titleKey)), sender: nil, team: new)
+        paused = false
+        capturePointer()
     }
 }

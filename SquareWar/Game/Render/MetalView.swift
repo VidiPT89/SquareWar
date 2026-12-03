@@ -29,6 +29,7 @@ final class GameMTKView: MTKView {
 struct MetalView: NSViewRepresentable {
     let driver: FrameDriver
     var preferredFPS = 60
+    var renderScale = 1.0
     var onMouseDown: (() -> Void)?
     var onFPS: ((Int) -> Void)?
 
@@ -63,6 +64,7 @@ struct MetalView: NSViewRepresentable {
 struct MetalView: UIViewRepresentable {
     let driver: FrameDriver
     var preferredFPS = 60
+    var renderScale = 1.0
     var onMouseDown: (() -> Void)?
     var onFPS: ((Int) -> Void)?
 
@@ -85,6 +87,10 @@ struct MetalView: UIViewRepresentable {
 
     func updateUIView(_ view: MTKView, context: Context) {
         view.preferredFramesPerSecond = preferredFPS
+        // Rendering below the screen's density is what the battery saver trades for frames.
+        let display = view.window?.screen.scale ?? view.traitCollection.displayScale
+        let scale = max(1, display) * renderScale
+        if abs(view.contentScaleFactor - scale) > 0.01 { view.contentScaleFactor = scale }
         context.coordinator.renderer?.driver = driver
         context.coordinator.renderer?.onFPS = onFPS
     }

@@ -20,9 +20,10 @@ struct CrosshairView: View {
             let thickness = settings.crosshairThickness
             let length = settings.crosshairSize
             let gap = settings.crosshairGap + (settings.crosshairDynamic ? spread * 26 : 0)
-            let color = settings.crosshairColor.color
+            let opacity = settings.crosshairOpacity
+            let color = settings.crosshairColor.color.opacity(opacity)
             func bar(_ rect: CGRect) {
-                context.fill(Path(rect.insetBy(dx: -1, dy: -1)), with: .color(.black.opacity(0.55)))
+                context.fill(Path(rect.insetBy(dx: -1, dy: -1)), with: .color(.black.opacity(0.55 * opacity)))
                 context.fill(Path(rect), with: .color(color))
             }
             bar(CGRect(x: c.x - thickness / 2, y: c.y - gap - length, width: thickness, height: length))

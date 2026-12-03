@@ -11,6 +11,7 @@ struct PauseMenuView: View {
     let session: GameSession
     let onLeave: () -> Void
     @State private var showSettings = false
+    @State private var confirmLeave = false
 
     var body: some View {
         ZStack {
@@ -33,15 +34,27 @@ struct PauseMenuView: View {
                         withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) { showSettings.toggle() }
                     } label: { Label("menu.settings", systemImage: "gearshape.fill").frame(maxWidth: .infinity, alignment: .leading) }
                         .buttonStyle(VoxelButtonStyle())
+                    if session.canChangeTeam {
+                        Button {
+                            AudioEngine.shared.play(.uiClick)
+                            session.changeTeam()
+                        } label: { Label("pause.changeTeam", systemImage: "arrow.left.arrow.right").frame(maxWidth: .infinity, alignment: .leading) }
+                            .buttonStyle(VoxelButtonStyle())
+                    }
                     if session.config.network == nil {
                         Button { session.restart() } label: { Label("pause.restart", systemImage: "arrow.counterclockwise").frame(maxWidth: .infinity, alignment: .leading) }
                             .buttonStyle(VoxelButtonStyle())
                     }
                     Button {
                         AudioEngine.shared.play(.uiBack)
-                        onLeave()
+                        if session.hasMatch { confirmLeave = true } else { onLeave() }
                     } label: { Label("pause.leave", systemImage: "rectangle.portrait.and.arrow.right").frame(maxWidth: .infinity, alignment: .leading) }
                         .buttonStyle(VoxelButtonStyle(kind: .destructive))
+                        .confirmationDialog("pause.leave.confirm", isPresented: $confirmLeave, titleVisibility: .visible) {
+                            Button("pause.leave", role: .destructive) { onLeave() }
+                        } message: {
+                            Text("pause.leave.detail")
+                        }
                 }
                 .frame(width: 270)
                 .glassPanel()

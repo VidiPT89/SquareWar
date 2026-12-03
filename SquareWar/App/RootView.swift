@@ -9,25 +9,34 @@ import SwiftUI
 import Observation
 
 enum GameMode: String, CaseIterable, Identifiable, Hashable {
-    case freeTraining, aimLab, bombDefusal, hostageRescue, teamDeathmatch, armsRace
+    case freeTraining, aimLab, bombDefusal, hostageRescue, wingman, teamDeathmatch, kingOfTheHill, freeForAll, armsRace
 
     var id: String { rawValue }
     var titleKey: LocalizedStringKey { LocalizedStringKey("mode.\(rawValue)") }
     var detailKey: LocalizedStringKey { LocalizedStringKey("mode.\(rawValue).detail") }
     var isAvailable: Bool { true }
     /// Modes with teams and bots.
-    var hasBots: Bool { self == .bombDefusal || self == .hostageRescue || self == .teamDeathmatch || self == .armsRace }
-    var isRoundBased: Bool { self == .bombDefusal || self == .hostageRescue }
+    var hasBots: Bool { isRoundBased || respawnsInMatch }
+    /// Two sides fighting each other; in free for all everyone fights everyone.
+    var hasTeams: Bool { hasBots && self != .freeForAll }
+    var isRoundBased: Bool { self == .bombDefusal || self == .hostageRescue || self == .wingman }
+    /// Modes played with the bomb and its sites.
+    var hasBomb: Bool { self == .bombDefusal || self == .wingman }
     var usesEconomy: Bool { isRoundBased }
-    var respawns: Bool { self == .teamDeathmatch || self == .armsRace || self == .freeTraining || self == .aimLab }
+    /// Match modes where the dead come back after a short wait.
+    var respawnsInMatch: Bool { self == .teamDeathmatch || self == .kingOfTheHill || self == .freeForAll || self == .armsRace }
+    /// Respawn modes where everyone starts with a rifle and can buy freely.
+    var givesLoadout: Bool { self == .teamDeathmatch || self == .kingOfTheHill || self == .freeForAll }
+    var respawns: Bool { respawnsInMatch || self == .freeTraining || self == .aimLab }
     /// Maps this mode can be played on.
     var maps: [MapID] {
         switch self {
         case .aimLab: [.aimRange]
         case .freeTraining: MapID.allCases.filter { $0 != .aimRange }
-        case .bombDefusal: [.sandstoneCitadel, .frostbyteStation, .harbor17, .jungleRuins]
+        case .bombDefusal, .wingman: [.sandstoneCitadel, .frostbyteStation, .harbor17, .jungleRuins]
         case .hostageRescue: [.blocktownOffice]
-        case .teamDeathmatch, .armsRace: [.pixelArena, .sandstoneCitadel, .frostbyteStation, .harbor17, .jungleRuins, .blocktownOffice]
+        case .kingOfTheHill: [.pixelArena, .sandstoneCitadel, .frostbyteStation, .harbor17, .jungleRuins]
+        case .teamDeathmatch, .freeForAll, .armsRace: [.pixelArena, .sandstoneCitadel, .frostbyteStation, .harbor17, .jungleRuins, .blocktownOffice]
         }
     }
 
@@ -37,7 +46,10 @@ enum GameMode: String, CaseIterable, Identifiable, Hashable {
         case .aimLab: "target"
         case .bombDefusal: "burst.fill"
         case .hostageRescue: "person.2.fill"
+        case .wingman: "person.2.wave.2.fill"
         case .teamDeathmatch: "person.3.sequence.fill"
+        case .kingOfTheHill: "crown.fill"
+        case .freeForAll: "person.crop.circle.badge.xmark"
         case .armsRace: "arrow.triangle.2.circlepath"
         }
     }

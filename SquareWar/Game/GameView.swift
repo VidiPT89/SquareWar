@@ -19,7 +19,7 @@ struct GameView: View {
         ZStack {
             Color.black.ignoresSafeArea()
             if let session {
-                MetalView(driver: session, preferredFPS: settings.fpsLimit,
+                MetalView(driver: session, preferredFPS: settings.effectiveFPS, renderScale: settings.renderScale,
                           onMouseDown: { session.capturePointer() },
                           onFPS: { session.hud.set(\.fps, $0) })
                     .ignoresSafeArea()

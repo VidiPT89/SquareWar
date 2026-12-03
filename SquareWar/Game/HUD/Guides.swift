@@ -10,7 +10,7 @@ import GameController
 
 /// One-time tips for the first matches: each appears once, when it becomes useful, and is never shown again.
 enum Guide: String, CaseIterable {
-    case buy, bomb, defuse, hostages, scoreboard, radio, grenade
+    case buy, bomb, defuse, hostages, hill, scoreboard, radio, grenade
 
     /// The text key, with a touch variant where the keyboard key would make no sense.
     var key: String {
@@ -62,6 +62,7 @@ extension GameSession {
         case .bomb: hasBomb && !frozen
         case .defuse: playerTeam == .counterTerrorist && { if case .planted = bomb { true } else { false } }()
         case .hostages: mode == .hostageRescue && playerTeam == .counterTerrorist && !frozen
+        case .hill: mode == .kingOfTheHill && !dead
         case .scoreboard: playerLine.kills + playerLine.deaths > 0
         case .radio: isRoundBased && !frozen && playerLine.kills + playerLine.deaths > 1
         case .grenade: (grenades.values.reduce(0, +)) > 0 && !frozen
@@ -76,6 +77,7 @@ extension GameSession {
         case .grenade: currentSlot == 4
         case .bomb: !hasBomb || plantProgress > 0
         case .defuse: defuseProgress > 0
+        case .hill: mode == .kingOfTheHill && isOnHill(body.position)
         default: false
         }
     }

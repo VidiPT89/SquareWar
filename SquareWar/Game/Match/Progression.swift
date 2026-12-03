@@ -233,31 +233,28 @@ final class Progression {
     /// The newest unlocked achievement, shown as a toast.
     var toast: Achievement?
 
-    private static var fileURL: URL? {
-        guard let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return nil }
-        let folder = dir.appendingPathComponent("SquareWar", isDirectory: true)
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        return folder.appendingPathComponent("progress.json")
-    }
+    static let fileName = "progress"
 
     private init() {
-        if let url = Self.fileURL, let d = try? Data(contentsOf: url), let decoded = try? JSONDecoder().decode(ProgressData.self, from: d) {
-            data = decoded
-        } else {
-            data = ProgressData()
-        }
+        data = SaveFile.load(ProgressData.self, name: Self.fileName) ?? ProgressData()
         refreshChallenges()
     }
 
     func save() {
-        guard let url = Self.fileURL, let d = try? JSONEncoder().encode(data) else { return }
-        try? d.write(to: url, options: .atomic)
+        SaveFile.save(data, name: Self.fileName)
     }
 
     func reset() {
         data = ProgressData()
         refreshChallenges()
         save()
+    }
+
+    /// Forgets all progress, backups included.
+    func erase() {
+        data = ProgressData()
+        refreshChallenges()
+        SaveFile.delete(name: Self.fileName)
     }
 
     // MARK: Levels
@@ -345,7 +342,7 @@ final class Progression {
     func recordWin(on map: MapID, difficulty: BotDifficulty) {
         let stars: Int
         switch difficulty {
-        case .easy: stars = 1
+        case .beginner, .easy: stars = 1
         case .normal: stars = 1
         case .hard: stars = 2
         case .expert: stars = 3

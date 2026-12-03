@@ -40,7 +40,7 @@ enum RoundPhase: Equatable {
 }
 
 enum RoundEndReason: String, Equatable {
-    case eliminated, bombExploded, bombDefused, timeExpired, hostagesRescued, killLimit, armsRaceWon
+    case eliminated, bombExploded, bombDefused, timeExpired, hostagesRescued, killLimit, armsRaceWon, hillHeld
 
     var titleKey: String { "round.reason.\(rawValue)" }
 }
@@ -82,6 +82,13 @@ nonisolated enum MatchRules {
 
     static let deathmatchTime: Float = 600
     static let deathmatchKillLimit = 50
+    /// Length of King of the Hill and free for all matches.
+    static let shortMatchTime: Float = 480
+    static let freeForAllKillLimit = 25
+    static let hillPointsToWin: Float = 150
+    /// Seconds before the hill moves to the next zone.
+    static let hillMoveTime: Float = 60
+    static let wingmanRoundTime: Float = 90
     static let respawnDelay: Float = 2
     static let spawnProtection: Float = 2
 
@@ -145,6 +152,8 @@ struct MatchState {
     var lastReason: RoundEndReason?
     var mvp: Combatant?
     var teamKills: [Team: Int] = [.terrorist: 0, .counterTerrorist: 0]
+    /// King of the Hill: seconds each team has held the hill alone.
+    var hillPoints: [Team: Float] = [.terrorist: 0, .counterTerrorist: 0]
     var winnerSquad: Int?
     var switchedSides = false
 

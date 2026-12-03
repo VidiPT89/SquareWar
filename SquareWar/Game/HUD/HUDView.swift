@@ -16,7 +16,10 @@ struct HUDView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let compact = proxy.size.height < 520
+            // The panels are laid out on a smaller or larger canvas, then scaled to fill the screen.
+            let scale = CGFloat(settings.hudScale)
+            let canvas = CGSize(width: proxy.size.width / scale, height: proxy.size.height / scale)
+            let compact = canvas.height < 520
             ZStack {
                 EffectOverlays(hud: hud)
                 if hud.scoped { ScopeOverlay() }
@@ -76,6 +79,10 @@ struct HUDView: View {
                 }
                 .padding(.horizontal, compact ? 64 : 24)
                 .padding(.vertical, compact ? 10 : 20)
+                .frame(width: canvas.width, height: canvas.height)
+                .scaleEffect(scale)
+                .frame(width: proxy.size.width, height: proxy.size.height)
+                .opacity(settings.hudOpacity)
                 if hud.spectating == nil { DeathOverlay(hud: hud) }
                 if hud.showScoreboard && session.config.mode.hasBots { ScoreboardView(hud: hud) }
                 PointerHint(hud: hud)

@@ -35,6 +35,7 @@ struct BotSkill {
 
     static func of(_ d: BotDifficulty) -> BotSkill {
         switch d {
+        case .beginner: BotSkill(reaction: 1.05, aimError: 0.16, turnSpeed: 2.4, recoilControl: 0.1, fieldOfView: 1.4, grenadeChance: 0, headshotBias: 0.02, talks: false)
         case .easy: BotSkill(reaction: 0.75, aimError: 0.11, turnSpeed: 3.2, recoilControl: 0.2, fieldOfView: 1.6, grenadeChance: 0.1, headshotBias: 0.05, talks: false)
         case .normal: BotSkill(reaction: 0.45, aimError: 0.065, turnSpeed: 5, recoilControl: 0.5, fieldOfView: 1.9, grenadeChance: 0.35, headshotBias: 0.2, talks: true)
         case .hard: BotSkill(reaction: 0.28, aimError: 0.035, turnSpeed: 7.5, recoilControl: 0.75, fieldOfView: 2.1, grenadeChance: 0.6, headshotBias: 0.4, talks: true)

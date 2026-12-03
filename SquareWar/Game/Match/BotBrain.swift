@@ -50,10 +50,12 @@ extension GameSession {
         b.pathIndex = 0
         b.holdPoint = nil
         switch mode {
-        case .bombDefusal:
+        case .bombDefusal, .wingman:
             b.goal = bombGoal(for: b, index: i)
         case .hostageRescue:
             b.goal = hostageGoal(for: b, index: i)
+        case .kingOfTheHill:
+            b.goal = hillGoal(for: b)
         default:
             b.goal = roamGoal(for: b)
         }
@@ -123,15 +125,12 @@ extension GameSession {
     // MARK: Buying
 
     func botBuy(_ i: Int) {
-        guard mode.usesEconomy else {
-            if mode == .bombDefusal || mode == .hostageRescue { return }
-            return
-        }
+        guard mode.usesEconomy else { return }
         var b = bots[i]
         let team = b.team
         let teamMoney = bots.filter { $0.team == team }.map(\.money)
         let average = teamMoney.isEmpty ? b.money : teamMoney.reduce(0, +) / teamMoney.count
-        let pistolRound = match.round == 1 || match.round == config.length.halftime + 1
+        let pistolRound = match.round == 1 || match.round == halftime + 1
         let eco = !pistolRound && average < 2_200 && (match.lossStreak[team] ?? 0) < 3 && b.primary == nil
         func spend(_ cost: Int) -> Bool {
             guard b.money >= cost else { return false }
@@ -161,7 +160,7 @@ extension GameSession {
             b.pistol = InventoryItem(.deagle)
         }
         if team == .counterTerrorist && !b.defuseKit && b.money >= 400 && !eco, spend(200) { b.defuseKit = true }
-        if !eco {
+        if !eco && b.difficulty != .beginner {
             let order: [WeaponID] = rng.unit() < 0.5 ? [.smokeGrenade, .flashbang, .heGrenade] : [.heGrenade, .flashbang, .smokeGrenade]
             for g in order where (b.grenades[g] ?? 0) == 0 && b.money >= g.spec.price + 300 && rng.unit() < 0.4 + b.skill.grenadeChance * 0.6 {
                 if spend(g.spec.price) { b.grenades[g] = 1 }
@@ -175,7 +174,7 @@ extension GameSession {
     // MARK: Radio
 
     func botsHear(_ message: RadioMessage) {
-        let mates = bots.indices.filter { bots[$0].alive && bots[$0].team == playerTeam }
+        let mates = bots.indices.filter { bots[$0].alive && !hostile(.player, .bot($0)) }
         guard !mates.isEmpty else { return }
         switch message {
         case .followMe, .coverMe, .stickTogether:
@@ -204,7 +203,7 @@ extension GameSession {
     }
 
     func botSay(_ i: Int, _ message: RadioMessage, extra: String? = nil) {
-        guard bots[i].team == playerTeam, bots[i].radioCooldown <= 0 else { return }
+        guard !hostile(.player, .bot(i)), bots[i].radioCooldown <= 0 else { return }
         bots[i].radioCooldown = 6
         var text = L10n.string(message.textKey)
         if let extra { text += " · " + extra }
@@ -293,7 +292,7 @@ extension GameSession {
         addKill(killer: killer, victim: bots[i].name, weapon: weapon, headshot: headshot, wallbang: wallbang, playerKill: attacker == .player)
         if let attacker { creditKill(attacker: attacker, victimTeam: bots[i].team, weapon: weapon, headshot: headshot) }
         creditAssists(victimDamage: bots[i].damageTakenFrom, killer: attacker, victimTeam: bots[i].team)
-        if attacker == .player && bots[i].team != playerTeam {
+        if attacker == .player && hostile(.player, .bot(i)) {
             audio.play(.killConfirm, volume: 0.6)
             stats.update {
                 $0.kills += 1
@@ -304,7 +303,7 @@ extension GameSession {
             emit(.kill(weapon: weapon, headshot: headshot, wallbang: wallbang, throughSmoke: throughSmoke))
         }
         // A teammate calls it out.
-        if let mate = bots.indices.first(where: { bots[$0].alive && bots[$0].team == bots[i].team && bots[$0].team == playerTeam && $0 != i }) {
+        if mode.hasTeams, let mate = bots.indices.first(where: { bots[$0].alive && bots[$0].team == bots[i].team && bots[$0].team == playerTeam && $0 != i }) {
             botSay(mate, .needBackup, extra: zoneName(at: bots[i].body.position))
         }
     }
@@ -396,8 +395,8 @@ extension GameSession {
         let forward = MathX.forward(yaw: b.yaw, pitch: 0)
         var best: (Combatant, Float, Vec3)?
         var candidates: [(Combatant, Vec3, Float)] = []
-        if !dead && playerTeam != b.team && !matchOver { candidates.append((.player, body.position, body.crouchBlend)) }
-        for (j, o) in bots.enumerated() where o.alive && o.team != b.team {
+        if !dead && hostile(.bot(i), .player) && !matchOver { candidates.append((.player, body.position, body.crouchBlend)) }
+        for (j, o) in bots.enumerated() where o.alive && hostile(.bot(i), .bot(j)) {
             candidates.append((.bot(j), o.body.position, o.body.crouchBlend))
         }
         let blind = b.flashBlind > 0.6
@@ -424,9 +423,9 @@ extension GameSession {
             b.enemyVisible = true
             b.lastSeenPosition = position(of: best.0)
             b.lastSeenTime = clock
-            if b.team != playerTeam && best.0 == .player { spotted[i] = clock }
-            if case .bot(let j) = best.0, b.team == playerTeam { spotted[j] = clock }
-            if !hadEnemy && b.team == playerTeam && b.skill.talks {
+            if hostile(.bot(i), .player) && best.0 == .player { spotted[i] = clock }
+            if case .bot(let j) = best.0, !hostile(.bot(i), .player) { spotted[j] = clock }
+            if !hadEnemy && !hostile(.bot(i), .player) && b.skill.talks {
                 bots[i] = b
                 botSay(i, .enemySpotted, extra: zoneName(at: position(of: best.0)))
                 b = bots[i]
@@ -457,7 +456,7 @@ extension GameSession {
             b.path = []
             b.goal = b.lastSeenPosition ?? b.goal
             if b.aggression < 0.35 && rng.unit() < 0.5 { b.goal = nil }
-            if mode == .bombDefusal && !bomb.isPlanted {
+            if mode.hasBomb && !bomb.isPlanted {
                 if b.hasBomb {
                     // The carrier never chases: the bomb goes to the site.
                     b.goal = siteCenter(b.targetSite)
@@ -468,10 +467,12 @@ extension GameSession {
                     b.goal = bombGoal(for: b, index: i)
                 }
             }
+            // On the hill the fight is for the zone: only the boldest chase.
+            if mode == .kingOfTheHill && b.aggression < 0.85 { b.goal = hillGoal(for: b) }
         }
         bots[i] = b
         // Objectives
-        if mode == .bombDefusal { decideBomb(i) }
+        if mode.hasBomb { decideBomb(i) }
         if mode == .hostageRescue { decideHostage(i) }
         b = bots[i]
         if let f = b.followTarget, isAlive(f) {
@@ -487,10 +488,10 @@ extension GameSession {
         }
         if b.state == .holding {
             b.holdTimer -= 0.15
-            if b.holdTimer <= 0 && mode != .bombDefusal { bots[i] = b; planBot(i); return }
+            if b.holdTimer <= 0 && !mode.hasBomb { bots[i] = b; planBot(i); return }
         }
         if b.goal == nil && b.state == .moving && b.followTarget == nil {
-            if mode == .teamDeathmatch || mode == .armsRace || (b.team == .terrorist && b.aggression > 0.5) {
+            if mode.respawnsInMatch || (b.team == .terrorist && b.aggression > 0.5) {
                 bots[i] = b
                 planBot(i)
                 return
@@ -503,7 +504,8 @@ extension GameSession {
         if clock - b.heardTime < 1.5, let heard = b.heardPosition, b.state == .holding {
             b.holdYaw = atan2(heard.x - b.body.position.x, -(heard.z - b.body.position.z))
             // In bomb defusal defenders keep their site; only the boldest go to look.
-            let leave: Float = mode == .bombDefusal && b.team == .counterTerrorist && !bomb.isPlanted ? 0.85 : 0.6
+            let guarding = (mode.hasBomb && b.team == .counterTerrorist && !bomb.isPlanted) || (mode == .kingOfTheHill && isOnHill(b.body.position))
+            let leave: Float = guarding ? 0.85 : 0.6
             if b.aggression > leave && !b.saving { b.goal = heard; b.path = []; b.state = .moving }
         }
         bots[i] = b
@@ -651,7 +653,7 @@ extension GameSession {
                 if b.strafeTimer <= 0 {
                     b.strafeTimer = rng.range(0.35, 0.9)
                     b.strafeDirection = -b.strafeDirection
-                    b.crouching = b.difficulty != .easy && rng.unit() < 0.25 && distance > 12
+                    b.crouching = !b.difficulty.isLow && rng.unit() < 0.25 && distance > 12
                 }
                 let right = MathX.right(yaw: lookYaw)
                 let still = b.skill.recoilControl > 0.6 && b.fireCooldown < 0.05
@@ -736,7 +738,7 @@ extension GameSession {
                 if let last = b.lastSeenPosition, clock - b.lastSeenTime < 3 {
                     lookYaw = atan2(last.x - b.body.position.x, -(last.z - b.body.position.z))
                 }
-                walk = b.aggression < 0.3 && mode != .teamDeathmatch && mode != .armsRace && (b.goal.map { simd_distance($0, b.body.position) < 12 } ?? false)
+                walk = b.aggression < 0.3 && !mode.respawnsInMatch && (b.goal.map { simd_distance($0, b.body.position) < 12 } ?? false)
                 // Stuck: jump, then find another way.
                 b.stuckTimer += dt
                 if b.stuckTimer > 0.8 {
@@ -794,7 +796,7 @@ extension GameSession {
             guard b.alive else { return }
         }
         bots[i] = b
-        if b.state == .moving && mode == .bombDefusal { botUtilityOnRoute(i) }
+        if b.state == .moving && mode.hasBomb { botUtilityOnRoute(i) }
         if wantFire { botFire(i) }
         else if b.state == .combat, let item = b.item, item.clip == 0, item.reserve > 0, b.reloadTimer <= 0 {
             bots[i].reloadTimer = item.weapon.spec.reloadTime
@@ -910,7 +912,7 @@ extension GameSession {
         g.owner = .bot(i)
         projectiles.append(g)
         if simd_distance(origin, body.position) < 25 { audio.play(.knifeSwing, at: origin, volume: 0.4) }
-        if b.team == playerTeam && b.skill.talks { addChat(L10n.string("radio.grenadeOut"), sender: b.name, team: b.team) }
+        if !hostile(.bot(i), .player) && b.skill.talks { addChat(L10n.string("radio.grenadeOut"), sender: b.name, team: b.team) }
     }
 
     /// Smoke grenades thrown at the map's known spots on the way to a site, and a flash or an HE
@@ -942,7 +944,7 @@ extension GameSession {
 
     func botEntryUtility(_ i: Int) {
         let b = bots[i]
-        guard b.grenadeCooldown <= 0, rng.unit() < 0.3 + b.skill.grenadeChance * 0.7 else { return }
+        guard b.grenadeCooldown <= 0, b.difficulty != .beginner, rng.unit() < 0.3 + b.skill.grenadeChance * 0.7 else { return }
         let kind: WeaponID
         if (b.grenades[.flashbang] ?? 0) > 0 { kind = .flashbang } else if (b.grenades[.heGrenade] ?? 0) > 0 { kind = .heGrenade } else { return }
         guard let target = entryObjective(for: b) else { return }

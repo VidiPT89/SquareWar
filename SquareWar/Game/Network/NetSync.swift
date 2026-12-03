@@ -212,7 +212,7 @@ extension GameSession {
     private func remoteBuy(_ i: Int, weapon: WeaponID) {
         var b = bots[i]
         let spec = weapon.spec
-        guard b.alive, mode == .teamDeathmatch || (match.buyTimeLeft > 0 && isRoundBased), b.money >= spec.price || !mode.usesEconomy else { return }
+        guard b.alive, mode.givesLoadout || (match.buyTimeLeft > 0 && isRoundBased), b.money >= spec.price || !mode.usesEconomy else { return }
         guard spec.team == .both || (spec.team == .terrorist) == (b.team == .terrorist) else { return }
         if mode.usesEconomy { b.money -= spec.price }
         switch spec.category {
@@ -227,7 +227,7 @@ extension GameSession {
 
     private func remoteBuy(_ i: Int, equipment: Equipment) {
         var b = bots[i]
-        guard b.alive, mode == .teamDeathmatch || (match.buyTimeLeft > 0 && isRoundBased), b.money >= equipment.price || !mode.usesEconomy else { return }
+        guard b.alive, mode.givesLoadout || (match.buyTimeLeft > 0 && isRoundBased), b.money >= equipment.price || !mode.usesEconomy else { return }
         if mode.usesEconomy { b.money -= equipment.price }
         switch equipment {
         case .kevlar: b.armor = 100

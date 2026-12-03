@@ -113,7 +113,7 @@ final class AudioEngine {
             nextFlat = (nextFlat + 1) % flatPool.count
         }
         node.stop()
-        node.volume = volume
+        node.volume = volume * AppSettings.shared.volume(for: id.mix)
         node.scheduleBuffer(buffer, at: nil, options: .interrupts)
         node.startPlaying()
     }

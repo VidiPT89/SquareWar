@@ -37,6 +37,8 @@ struct PlayerStats: Codable, Equatable {
     var modeWins: [String: Int] = [:]
     var modePlayed: [String: Int] = [:]
     var mapPlayed: [String: Int] = [:]
+    var playSeconds: Double = 0
+    var bestKillStreak = 0
 
     var killDeathRatio: Double { deaths > 0 ? Double(kills) / Double(deaths) : Double(kills) }
     var winRate: Double { matchesPlayed > 0 ? Double(matchesWon) / Double(matchesPlayed) : 0 }
@@ -54,11 +56,16 @@ struct PlayerStats: Codable, Equatable {
         matchesPlayed = v(.matchesPlayed, 0); matchesWon = v(.matchesWon, 0); deaths = v(.deaths, 0); assists = v(.assists, 0)
         roundsWon = v(.roundsWon, 0); bombsPlanted = v(.bombsPlanted, 0); bombsDefused = v(.bombsDefused, 0)
         hostagesRescued = v(.hostagesRescued, 0); modeWins = v(.modeWins, [:]); modePlayed = v(.modePlayed, [:]); mapPlayed = v(.mapPlayed, [:])
+        playSeconds = v(.playSeconds, 0); bestKillStreak = v(.bestKillStreak, 0)
     }
 
     var accuracy: Double { shots > 0 ? Double(hits) / Double(shots) : 0 }
     var headshotRate: Double { kills > 0 ? Double(headshots) / Double(kills) : 0 }
     var averageReaction: Double { aimReactionSamples > 0 ? aimReactionTotal / Double(aimReactionSamples) : 0 }
+    /// Time in matches and in training together.
+    var totalSeconds: Double { playSeconds + trainingSeconds }
+    var favouriteMap: MapID? { mapPlayed.max { $0.value < $1.value }.flatMap { MapID(rawValue: $0.key) } }
+    var favouriteMode: GameMode? { modePlayed.max { $0.value < $1.value }.flatMap { GameMode(rawValue: $0.key) } }
     var favouriteWeapon: String? {
         let source = weaponKills.isEmpty ? weaponShots : weaponKills
         return source.max { $0.value < $1.value }?.key
@@ -71,19 +78,10 @@ final class StatsStore {
 
     private(set) var stats: PlayerStats
 
-    private static var fileURL: URL? {
-        guard let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return nil }
-        let folder = dir.appendingPathComponent("SquareWar", isDirectory: true)
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        return folder.appendingPathComponent("stats.json")
-    }
+    static let fileName = "stats"
 
     private init() {
-        if let url = Self.fileURL, let data = try? Data(contentsOf: url), let decoded = try? JSONDecoder().decode(PlayerStats.self, from: data) {
-            stats = decoded
-        } else {
-            stats = PlayerStats()
-        }
+        stats = SaveFile.load(PlayerStats.self, name: Self.fileName) ?? PlayerStats()
     }
 
     func update(_ change: (inout PlayerStats) -> Void) {
@@ -91,8 +89,7 @@ final class StatsStore {
     }
 
     func save() {
-        guard let url = Self.fileURL, let data = try? JSONEncoder().encode(stats) else { return }
-        try? data.write(to: url, options: .atomic)
+        SaveFile.save(stats, name: Self.fileName)
         GameCenter.shared.submit(stats.kills, to: .kills)
         GameCenter.shared.submit(stats.aimBestScore, to: .aimLab)
     }
@@ -100,5 +97,11 @@ final class StatsStore {
     func reset() {
         stats = PlayerStats()
         save()
+    }
+
+    /// Forgets every statistic, backups included.
+    func erase() {
+        stats = PlayerStats()
+        SaveFile.delete(name: Self.fileName)
     }
 }

@@ -2041,6 +2041,40 @@
         }
       }
     },
+    "chat.changedTeam": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New team: %@."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mudaste de equipa: %@."
+          }
+        }
+      }
+    },
+    "chat.defendSite": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Defend the bomb site."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Defende o local da bomba."
+          }
+        }
+      }
+    },
     "chat.defendSites": {
       "extractionState": "manual",
       "localizations": {
@@ -2088,6 +2122,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mantém os reféns longe da zona de resgate."
+          }
+        }
+      }
+    },
+    "chat.hillMoved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The hill moved to %@."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A colina mudou para %@."
           }
         }
       }
@@ -2224,6 +2275,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Concluído"
+          }
+        }
+      }
+    },
+    "difficulty.beginner": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beginner"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciante"
           }
         }
       }
@@ -2466,6 +2534,23 @@
         }
       }
     },
+    "guide.hill": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go to the hill shown at the top. Your team scores only while no enemy stands on it too"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vai para a colina indicada no topo. A tua equipa só pontua enquanto nenhum inimigo lá estiver também"
+          }
+        }
+      }
+    },
     "guide.hostages": {
       "extractionState": "manual",
       "localizations": {
@@ -2704,6 +2789,40 @@
         }
       }
     },
+    "hud.ffaLeader": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leader"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Líder"
+          }
+        }
+      }
+    },
+    "hud.ffaPlace": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Place %d"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%dº lugar"
+          }
+        }
+      }
+    },
     "hud.freeze": {
       "extractionState": "manual",
       "localizations": {
@@ -2734,6 +2853,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tempo de compra · carrega em B"
+          }
+        }
+      }
+    },
+    "hud.hill": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hill %@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colina %@"
+          }
+        }
+      }
+    },
+    "hud.hill.contested": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "contested"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "disputada"
+          }
+        }
+      }
+    },
+    "hud.hill.free": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "free"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "livre"
+          }
+        }
+      }
+    },
+    "hud.hill.moves": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "moves in %d s"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "muda em %d s"
+          }
+        }
+      }
+    },
+    "hud.hill.ours": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ours"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nossa"
+          }
+        }
+      }
+    },
+    "hud.hill.theirs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "theirs"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "deles"
           }
         }
       }
@@ -4336,6 +4557,40 @@
         }
       }
     },
+    "mode.freeForAll": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free for all"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos contra todos"
+          }
+        }
+      }
+    },
+    "mode.freeForAll.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No teams: everyone fights everyone, with instant respawn and no economy. First to 25 kills, or the most kills after 8 minutes, wins."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem equipas: todos lutam contra todos, com regresso imediato e sem economia. Ganha quem chegar primeiro aos 25 abates ou quem tiver mais abates ao fim de 8 minutos."
+          }
+        }
+      }
+    },
     "mode.freeTraining": {
       "extractionState": "manual",
       "localizations": {
@@ -4404,6 +4659,40 @@
         }
       }
     },
+    "mode.kingOfTheHill": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "King of the hill"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rei da colina"
+          }
+        }
+      }
+    },
+    "mode.kingOfTheHill.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold the hill: every second your team stands on it alone is worth a point. The hill moves every minute. First to 150 points, or the most points after 8 minutes, wins."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segura a colina: cada segundo em que só a tua equipa lá está vale um ponto. A colina muda de sítio a cada minuto. Ganha quem chegar primeiro aos 150 pontos ou quem tiver mais pontos ao fim de 8 minutos."
+          }
+        }
+      }
+    },
     "mode.teamDeathmatch": {
       "extractionState": "manual",
       "localizations": {
@@ -4434,6 +4723,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Regresso imediato, sem economia, ganha a primeira equipa a atingir o limite de abates."
+          }
+        }
+      }
+    },
+    "mode.wingman": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wingman"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wingman"
+          }
+        }
+      }
+    },
+    "mode.wingman.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two against two on a single bomb site. Shorter rounds of 90 seconds, a 12-round match with a side switch at half time, and the same economy as bomb defusal."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dois contra dois num só local da bomba. Rondas mais curtas, de 90 segundos, partida de 12 rondas com troca de lados ao intervalo e a mesma economia de Desarmar a bomba."
           }
         }
       }
@@ -4557,6 +4880,23 @@
         }
       }
     },
+    "pause.changeTeam": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change team"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mudar de equipa"
+          }
+        }
+      }
+    },
     "pause.leave": {
       "extractionState": "manual",
       "localizations": {
@@ -4570,6 +4910,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Voltar ao menu"
+          }
+        }
+      }
+    },
+    "pause.leave.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave the match?"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abandonar a partida?"
+          }
+        }
+      }
+    },
+    "pause.leave.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The match will not count as a win or a loss."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A partida não conta como vitória nem como derrota."
           }
         }
       }
@@ -4757,6 +5131,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jogadores"
+          }
+        }
+      }
+    },
+    "play.playersFFA": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d players"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d jogadores"
           }
         }
       }
@@ -5611,6 +6002,23 @@
         }
       }
     },
+    "round.reason.hillHeld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The hill decided it"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A colina decidiu"
+          }
+        }
+      }
+    },
     "round.reason.hostagesRescued": {
       "extractionState": "manual",
       "localizations": {
@@ -5900,6 +6308,57 @@
         }
       }
     },
+    "settings.batterySaver": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bateria"
+          }
+        }
+      }
+    },
+    "settings.batterySaver.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limits the game to 30 FPS, renders at a lower resolution on iPhone and iPad, shortens the view distance and turns off shadows and most particles."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limita o jogo a 30 FPS, desenha com menos resolução no iPhone e no iPad, encurta a distância de visão e desliga as sombras e a maior parte das partículas."
+          }
+        }
+      }
+    },
+    "settings.batterySaver.toggle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery saver"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poupança de bateria"
+          }
+        }
+      }
+    },
     "settings.colorblind": {
       "extractionState": "manual",
       "localizations": {
@@ -6155,6 +6614,23 @@
         }
       }
     },
+    "settings.crosshair.opacity": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opacity"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opacidade"
+          }
+        }
+      }
+    },
     "settings.crosshair.size": {
       "extractionState": "manual",
       "localizations": {
@@ -6185,6 +6661,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "Espessura"
+          }
+        }
+      }
+    },
+    "settings.data": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data and privacy"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dados e privacidade"
+          }
+        }
+      }
+    },
+    "settings.data.erase": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete local data"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar dados locais"
+          }
+        }
+      }
+    },
+    "settings.data.erase.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete all progress?"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar todo o progresso?"
+          }
+        }
+      }
+    },
+    "settings.data.erase.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "XP, levels, unlocks, achievements, challenges, missions, statistics and tips seen are deleted from this device. This cannot be undone. Settings are kept."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O XP, os níveis, os desbloqueios, as conquistas, os desafios, as missões, as estatísticas e as dicas já vistas são apagados deste dispositivo. Não é possível desfazer. As definições mantêm-se."
+          }
+        }
+      }
+    },
+    "settings.data.erased": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local data deleted"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dados locais apagados"
+          }
+        }
+      }
+    },
+    "settings.data.local": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Square War collects no personal data. Progress, statistics and settings are kept only on this device. Game Center, when you sign in, is handled by Apple."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Square War não recolhe dados pessoais. O progresso, as estatísticas e as definições ficam guardados apenas neste dispositivo. O Game Center, se iniciares sessão, é gerido pela Apple."
           }
         }
       }
@@ -6325,6 +6903,40 @@
         }
       }
     },
+    "settings.hudOpacity": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HUD opacity"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opacidade do HUD"
+          }
+        }
+      }
+    },
+    "settings.hudScale": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HUD size"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamanho do HUD"
+          }
+        }
+      }
+    },
     "settings.invertY": {
       "extractionState": "manual",
       "localizations": {
@@ -6372,6 +6984,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Idioma"
+          }
+        }
+      }
+    },
+    "settings.leftHanded": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left-handed layout"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disposição para canhotos"
           }
         }
       }
@@ -6835,6 +7464,40 @@
         }
       }
     },
+    "settings.volume.footsteps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Footsteps"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passos"
+          }
+        }
+      }
+    },
+    "settings.volume.interface": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interface"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interface"
+          }
+        }
+      }
+    },
     "settings.volume.master": {
       "extractionState": "manual",
       "localizations": {
@@ -6848,6 +7511,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Geral"
+          }
+        }
+      }
+    },
+    "settings.volume.mix": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sound mix"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mistura de som"
           }
         }
       }
@@ -6882,6 +7562,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Voz e rádio"
+          }
+        }
+      }
+    },
+    "settings.volume.weapons": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weapons"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Armas"
+          }
+        }
+      }
+    },
+    "settings.volume.world": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ambience and impacts"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ambiente e impactos"
           }
         }
       }
@@ -7062,13 +7776,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tactical. Cubic. Relentless."
+            "value": "Small Blocks. Big Battles."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tático. Cúbico. Implacável."
+            "value": "Pequenos Blocos. Grandes Batalhas."
           }
         }
       }
@@ -7294,6 +8008,23 @@
         }
       }
     },
+    "stats.bestStreak": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best streak"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melhor série"
+          }
+        }
+      }
+    },
     "stats.byMap": {
       "extractionState": "manual",
       "localizations": {
@@ -7375,6 +8106,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Arma favorita"
+          }
+        }
+      }
+    },
+    "stats.favouriteMap": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favourite map"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapa favorito"
+          }
+        }
+      }
+    },
+    "stats.favouriteMode": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favourite mode"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo favorito"
           }
         }
       }
@@ -7640,13 +8405,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Time played"
+            "value": "Training time"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tempo de jogo"
+            "value": "Tempo de treino"
           }
         }
       }
@@ -7664,6 +8429,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%d vezes"
+          }
+        }
+      }
+    },
+    "stats.totalTime": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total time"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo total"
           }
         }
       }

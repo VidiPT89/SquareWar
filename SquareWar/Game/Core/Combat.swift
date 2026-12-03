@@ -242,7 +242,6 @@ extension GameSession {
     func fireBullet(origin: Vec3, direction: Vec3, spec: WeaponSpec, tracer: Bool, shooter: Combatant = .player, muzzle: Vec3? = nil) -> Bool {
         let maxDistance: Float = 180
         var entityHits: [(Float, EntityHit)] = []
-        let shooterTeam = team(of: shooter)
         if shooter == .player {
             for (i, d) in dummies.enumerated() {
                 if let hit = d.intersect(origin: origin, direction: direction) { entityHits.append((hit.distance, .dummy(i, hit.zone))) }
@@ -251,12 +250,12 @@ extension GameSession {
                 if let d = t.intersect(origin: origin, direction: direction) { entityHits.append((d, .target(i))) }
             }
         }
-        for (i, b) in bots.enumerated() where !isNetClient && b.alive && shooter != .bot(i) && (b.team != shooterTeam || !hasMatch) {
+        for (i, b) in bots.enumerated() where !isNetClient && b.alive && shooter != .bot(i) && (hostile(shooter, .bot(i)) || !hasMatch) {
             if let hit = SoldierShape.intersect(position: b.body.position, yaw: b.yaw, crouch: b.body.crouchBlend, origin: origin, direction: direction) {
                 entityHits.append((hit.distance, .bot(i, hit.zone)))
             }
         }
-        if !isNetClient && shooter != .player && !dead && shooterTeam != playerTeam {
+        if !isNetClient && shooter != .player && !dead && hostile(shooter, .player) {
             if let hit = SoldierShape.intersect(position: body.position, yaw: yaw, crouch: body.crouchBlend, origin: origin, direction: direction) {
                 entityHits.append((hit.distance, .player(hit.zone)))
             }
@@ -404,7 +403,7 @@ extension GameSession {
         }
         let wall = VoxelRaycast.first(origin: eye, direction: dir, maxDistance: range) { x, y, z in world.isSolid(x, y, z) }
         var bestBot: (Int, HitZone, Float)?
-        for (i, b) in bots.enumerated() where b.alive && b.team != playerTeam {
+        for (i, b) in bots.enumerated() where b.alive && hostile(.player, .bot(i)) {
             if let hit = SoldierShape.intersect(position: b.body.position, yaw: b.yaw, crouch: b.body.crouchBlend, origin: eye, direction: dir),
                hit.distance < range, hit.distance < (bestBot?.2 ?? .greatestFiniteMagnitude) {
                 bestBot = (i, hit.zone, hit.distance)

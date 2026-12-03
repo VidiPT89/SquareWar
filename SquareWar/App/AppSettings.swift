@@ -100,9 +100,11 @@ enum CrosshairColor: String, CaseIterable, Identifiable {
 
 /// How well bots react, aim and play as a team.
 enum BotDifficulty: String, CaseIterable, Identifiable, Codable {
-    case easy, normal, hard, expert
+    case beginner, easy, normal, hard, expert
     var id: String { rawValue }
     var titleKey: String { "difficulty.\(rawValue)" }
+    /// Beginner and easy bots: softer reactions to noise and fewer tricks.
+    var isLow: Bool { self == .beginner || self == .easy }
 }
 
 /// Every user preference, persisted in UserDefaults and observed by the whole app.
@@ -143,12 +145,19 @@ final class AppSettings {
     var crosshairGap: Double { didSet { save(crosshairGap, "crosshairGap") } }
     var crosshairDot: Bool { didSet { save(crosshairDot, "crosshairDot") } }
     var crosshairDynamic: Bool { didSet { save(crosshairDynamic, "crosshairDynamic") } }
+    var crosshairOpacity: Double { didSet { save(crosshairOpacity, "crosshairOpacity") } }
+    /// Lower frame rate, resolution, view distance and effects to save battery.
+    var batterySaver: Bool { didSet { save(batterySaver, "batterySaver") } }
 
     // Audio
     var masterVolume: Double { didSet { save(masterVolume, "masterVolume") } }
     var effectsVolume: Double { didSet { save(effectsVolume, "effectsVolume") } }
     var musicVolume: Double { didSet { save(musicVolume, "musicVolume") } }
     var voiceVolume: Double { didSet { save(voiceVolume, "voiceVolume") } }
+    var weaponsVolume: Double { didSet { save(weaponsVolume, "weaponsVolume") } }
+    var footstepsVolume: Double { didSet { save(footstepsVolume, "footstepsVolume") } }
+    var worldVolume: Double { didSet { save(worldVolume, "worldVolume") } }
+    var interfaceVolume: Double { didSet { save(interfaceVolume, "interfaceVolume") } }
 
     // Game
     var showDamage: Bool { didSet { save(showDamage, "showDamage") } }
@@ -156,6 +165,10 @@ final class AppSettings {
     var showRadar: Bool { didSet { save(showRadar, "showRadar") } }
     var reduceFlashes: Bool { didSet { save(reduceFlashes, "reduceFlashes") } }
     var colorblindTeams: Bool { didSet { save(colorblindTeams, "colorblindTeams") } }
+    var hudScale: Double { didSet { save(hudScale, "hudScale") } }
+    var hudOpacity: Double { didSet { save(hudOpacity, "hudOpacity") } }
+    /// Mirrors the touch controls: joystick on the right, buttons on the left.
+    var leftHanded: Bool { didSet { save(leftHanded, "leftHanded") } }
     var grenadeTrajectory: Bool { didSet { save(grenadeTrajectory, "grenadeTrajectory") } }
     var botDifficulty: BotDifficulty { didSet { save(botDifficulty.rawValue, "botDifficulty") } }
     var playerName: String { didSet { save(playerName, "playerName") } }
@@ -190,15 +203,24 @@ final class AppSettings {
         crosshairGap = d.object(forKey: "crosshairGap") as? Double ?? 4
         crosshairDot = d.bool(forKey: "crosshairDot")
         crosshairDynamic = d.object(forKey: "crosshairDynamic") as? Bool ?? true
+        crosshairOpacity = d.object(forKey: "crosshairOpacity") as? Double ?? 1
+        batterySaver = d.bool(forKey: "batterySaver")
         masterVolume = d.object(forKey: "masterVolume") as? Double ?? 0.8
         effectsVolume = d.object(forKey: "effectsVolume") as? Double ?? 1
         musicVolume = d.object(forKey: "musicVolume") as? Double ?? 0.55
         voiceVolume = d.object(forKey: "voiceVolume") as? Double ?? 0.8
+        weaponsVolume = d.object(forKey: "weaponsVolume") as? Double ?? 1
+        footstepsVolume = d.object(forKey: "footstepsVolume") as? Double ?? 1
+        worldVolume = d.object(forKey: "worldVolume") as? Double ?? 1
+        interfaceVolume = d.object(forKey: "interfaceVolume") as? Double ?? 1
         showDamage = d.object(forKey: "showDamage") as? Bool ?? true
         showKillFeed = d.object(forKey: "showKillFeed") as? Bool ?? true
         showRadar = d.object(forKey: "showRadar") as? Bool ?? true
         reduceFlashes = d.bool(forKey: "reduceFlashes")
         colorblindTeams = d.bool(forKey: "colorblindTeams")
+        hudScale = d.object(forKey: "hudScale") as? Double ?? 1
+        hudOpacity = d.object(forKey: "hudOpacity") as? Double ?? 1
+        leftHanded = d.bool(forKey: "leftHanded")
         grenadeTrajectory = d.object(forKey: "grenadeTrajectory") as? Bool ?? true
         botDifficulty = BotDifficulty(rawValue: d.string(forKey: "botDifficulty") ?? "") ?? .normal
         playerName = d.string(forKey: "playerName") ?? "Player"
@@ -229,6 +251,26 @@ final class AppSettings {
         crosshairGap = 4
         crosshairDot = false
         crosshairDynamic = true
+        crosshairOpacity = 1
+    }
+
+    // MARK: Values in use, after the battery saver
+
+    var effectiveFPS: Int { batterySaver ? 30 : fpsLimit }
+    var effectiveViewDistance: Double { batterySaver ? min(viewDistance, 96) : viewDistance }
+    var effectiveParticles: ParticleQuality { batterySaver ? .low : particleQuality }
+    var effectiveShadows: Bool { batterySaver ? false : shadows }
+    /// Fraction of the screen's pixel density the game renders at.
+    var renderScale: Double { batterySaver ? 0.75 : 1 }
+
+    /// Volume of one kind of sound, before the effects and master volumes.
+    func volume(for mix: SoundMix) -> Float {
+        switch mix {
+        case .interface: Float(interfaceVolume)
+        case .weapons: Float(weaponsVolume)
+        case .footsteps: Float(footstepsVolume)
+        case .world: Float(worldVolume)
+        }
     }
 
     private func save(_ value: Any, _ key: String) {

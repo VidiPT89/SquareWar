@@ -83,8 +83,15 @@ enum TouchControl: String, CaseIterable, Identifiable {
 
 extension AppSettings {
     /// Where a touch button sits, as a fraction of the screen.
+    /// Left-handed play mirrors the layout from side to side.
     func touchPoint(_ control: TouchControl) -> CGPoint {
-        touchLayout[control.rawValue] ?? control.defaultPoint
+        let p = touchLayout[control.rawValue] ?? control.defaultPoint
+        return leftHanded ? CGPoint(x: 1 - p.x, y: p.y) : p
+    }
+
+    /// Stores a point picked on screen, undoing the mirror so it survives switching hands.
+    func setTouchPoint(_ point: CGPoint, for control: TouchControl) {
+        touchLayout[control.rawValue] = leftHanded ? CGPoint(x: 1 - point.x, y: point.y) : point
     }
 }
 
@@ -102,9 +109,15 @@ struct TouchControlsView: View {
             let opacity = settings.touchControlOpacity
             ZStack {
                 HStack(spacing: 0) {
-                    JoystickArea { session.input.touchMove = $0 }
-                        .frame(width: proxy.size.width * 0.42)
-                    LookArea { delta in session.input.touchLook += lookScale(delta) }
+                    if settings.leftHanded {
+                        LookArea { delta in session.input.touchLook += lookScale(delta) }
+                        JoystickArea { session.input.touchMove = $0 }
+                            .frame(width: proxy.size.width * 0.42)
+                    } else {
+                        JoystickArea { session.input.touchMove = $0 }
+                            .frame(width: proxy.size.width * 0.42)
+                        LookArea { delta in session.input.touchLook += lookScale(delta) }
+                    }
                 }
                 ForEach(TouchControl.allCases) { control in
                     if isShown(control) {
@@ -117,7 +130,7 @@ struct TouchControlsView: View {
                         session.sendRadio(message)
                         radioOpen = false
                     }
-                    .position(x: settings.touchPoint(.radio).x * proxy.size.width + 120, y: proxy.size.height * 0.42)
+                    .position(x: settings.touchPoint(.radio).x * proxy.size.width + (settings.leftHanded ? -120 : 120), y: proxy.size.height * 0.42)
                     .transition(.opacity)
                 }
             }
@@ -128,7 +141,8 @@ struct TouchControlsView: View {
 
     private func isShown(_ control: TouchControl) -> Bool {
         switch control {
-        case .scoreboard, .radio: session.config.mode.hasBots
+        case .scoreboard: session.config.mode.hasBots
+        case .radio: session.config.mode.hasTeams
         case .buy: session.config.mode != .aimLab && session.config.mode != .armsRace
         case .use: session.config.mode.isRoundBased || session.mission != nil
         default: true
@@ -225,7 +239,7 @@ struct TouchLayoutEditor: View {
                                     dragging = control
                                     let x = min(0.97, max(0.03, value.location.x / proxy.size.width))
                                     let y = min(0.95, max(0.05, value.location.y / proxy.size.height))
-                                    settings.touchLayout[control.rawValue] = CGPoint(x: x, y: y)
+                                    settings.setTouchPoint(CGPoint(x: x, y: y), for: control)
                                 }
                                 .onEnded { _ in dragging = nil }
                         )

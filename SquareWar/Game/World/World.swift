@@ -215,6 +215,8 @@ nonisolated final class World: @unchecked Sendable {
     var spawnsCT: [SpawnPoint] = []
     var zones: [MapZone] = []
     var sites: [BombSite] = []
+    /// Zones held in King of the Hill, in the order they move through. Empty means the bomb sites.
+    var hills: [BombSite] = []
     var dummySpots: [DummySpot] = []
     var targetWall: (min: BlockPos, max: BlockPos)?
     var hostageSpots: [Vec3] = []

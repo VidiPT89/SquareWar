@@ -14,6 +14,14 @@ struct MatchTopBar: View {
     var body: some View {
         let hud = session.hud
         let mode = session.config.mode
+        if mode == .freeForAll {
+            FreeForAllBar(hud: hud)
+        } else {
+            teamBar(hud: hud, mode: mode)
+        }
+    }
+
+    private func teamBar(hud: HUDModel, mode: GameMode) -> some View {
         VStack(spacing: 4) {
             HStack(spacing: 0) {
                 TeamScore(team: .terrorist, score: hud.scoreT, alive: hud.aliveT, mine: hud.playerTeam == .terrorist, showAlive: mode.isRoundBased)
@@ -53,8 +61,86 @@ struct MatchTopBar: View {
                     .foregroundStyle(Palette.amber)
                     .shadow(color: .black, radius: 2)
             }
+            if let hill = hud.hill, mode == .kingOfTheHill { HillBadge(hill: hill) }
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Free for all: the player's kills, the leader's and the place, with the timer.
+private struct FreeForAllBar: View {
+    let hud: HUDModel
+
+    var body: some View {
+        HStack(spacing: 0) {
+            VStack(spacing: 0) {
+                Text(verbatim: "\(hud.scoreT)").font(.system(.title2, design: .rounded, weight: .heavy)).monospacedDigit()
+                Text("hud.you").font(.system(.caption2, design: .rounded, weight: .heavy)).textCase(.uppercase)
+            }
+            .foregroundStyle(Palette.gold)
+            .frame(minWidth: 76, minHeight: 44)
+            .background(Palette.gold.opacity(0.2))
+            VStack(spacing: 1) {
+                Text(verbatim: hud.timerText)
+                    .font(.system(.title3, design: .monospaced, weight: .heavy))
+                    .contentTransition(.numericText())
+                Text(String(format: L10n.string("hud.ffaPlace"), hud.ffaPlace))
+                    .font(.system(.caption2, design: .rounded, weight: .heavy))
+                    .foregroundStyle(Palette.amber)
+            }
+            .frame(minWidth: 86)
+            .padding(.vertical, 5)
+            .background(.black.opacity(0.55))
+            VStack(spacing: 0) {
+                Text(verbatim: "\(hud.scoreCT)").font(.system(.title2, design: .rounded, weight: .heavy)).monospacedDigit()
+                Text("hud.ffaLeader").font(.system(.caption2, design: .rounded, weight: .heavy)).textCase(.uppercase)
+            }
+            .foregroundStyle(.white)
+            .frame(minWidth: 76, minHeight: 44)
+            .background(.black.opacity(0.5))
+        }
+        .clipShape(PixelCornerShape(step: 3))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// King of the Hill: which zone is the hill, who holds it and when it moves.
+private struct HillBadge: View {
+    let hill: HillStatus
+
+    private var color: Color {
+        switch hill.holder {
+        case .nobody: .white
+        case .us: Palette.success
+        case .them: Palette.danger
+        case .contested: Palette.gold
+        }
+    }
+
+    private var stateKey: String {
+        switch hill.holder {
+        case .nobody: "hud.hill.free"
+        case .us: "hud.hill.ours"
+        case .them: "hud.hill.theirs"
+        case .contested: "hud.hill.contested"
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "crown.fill")
+            Text(String(format: L10n.string("hud.hill"), hill.label))
+            Text(LocalizedStringKey(stateKey))
+            Text(verbatim: "\(hill.distance) m").foregroundStyle(.white.opacity(0.7))
+            if hill.movesIn >= 0 {
+                Text(String(format: L10n.string("hud.hill.moves"), hill.movesIn)).foregroundStyle(.white.opacity(0.7))
+            }
+        }
+        .font(.system(.caption, design: .rounded, weight: .heavy))
+        .foregroundStyle(color)
+        .padding(.horizontal, 10).padding(.vertical, 4)
+        .background(.black.opacity(0.55), in: PixelCornerShape(step: 3))
+        .monospacedDigit()
     }
 }
 
@@ -136,7 +222,23 @@ struct ScoreboardView: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            ForEach([Team.terrorist, .counterTerrorist], id: \.self) { team in
+            if hud.mode == .freeForAll {
+                VStack(spacing: 0) {
+                    HStack {
+                        Label(hud.mode.titleKey, systemImage: hud.mode.symbol)
+                            .font(.system(.headline, design: .rounded, weight: .heavy))
+                            .foregroundStyle(Palette.gold)
+                        Spacer()
+                    }
+                    .padding(.horizontal, 12).padding(.vertical, 6)
+                    header
+                    ForEach(hud.scoreRows.sorted { $0.line.kills > $1.line.kills }) { row in
+                        ScoreRowView(row: row, showPing: showPing)
+                    }
+                }
+                .background(.black.opacity(0.55), in: PixelCornerShape(step: 4))
+            }
+            ForEach(hud.mode == .freeForAll ? [] : [Team.terrorist, .counterTerrorist], id: \.self) { team in
                 VStack(spacing: 0) {
                     HStack {
                         Label(LocalizedStringKey(team.titleKey), systemImage: team.symbol)

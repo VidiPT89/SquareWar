@@ -34,6 +34,7 @@ struct PlayMenuView: View {
                             withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
                                 mode = m
                                 map = m.defaultMap
+                                if m == .freeForAll { bots = max(bots, 2) }
                             }
                         }
                     }
@@ -74,9 +75,11 @@ struct PlayMenuView: View {
         @Bindable var settings = settings
         SectionHeader(key: "play.options")
         VStack(spacing: 10) {
-            OptionRow(key: "play.team") {
-                Picker("play.team", selection: $team) {
-                    ForEach(TeamChoice.allCases) { Text(LocalizedStringKey($0.titleKey)).tag($0) }
+            if mode.hasTeams {
+                OptionRow(key: "play.team") {
+                    Picker("play.team", selection: $team) {
+                        ForEach(TeamChoice.allCases) { Text(LocalizedStringKey($0.titleKey)).tag($0) }
+                    }
                 }
             }
             OptionRow(key: "play.difficulty") {
@@ -84,11 +87,17 @@ struct PlayMenuView: View {
                     ForEach(BotDifficulty.allCases) { Text(LocalizedStringKey($0.titleKey)).tag($0) }
                 }
             }
-            OptionRow(key: "play.players") {
-                Stepper(value: $bots, in: 1...5) {
-                    Text(verbatim: "\(bots) vs \(bots)").monospacedDigit()
+            if mode != .wingman {
+                OptionRow(key: "play.players") {
+                    Stepper(value: $bots, in: mode == .freeForAll ? 2...5 : 1...5) {
+                        if mode == .freeForAll {
+                            Text(String(format: L10n.string("play.playersFFA"), bots * 2)).monospacedDigit()
+                        } else {
+                            Text(verbatim: "\(bots) vs \(bots)").monospacedDigit()
+                        }
+                    }
+                    .accessibilityValue(Text(verbatim: "\(mode == .freeForAll ? bots * 2 : bots)"))
                 }
-                .accessibilityValue(Text(verbatim: "\(bots)"))
             }
             if mode.isRoundBased {
                 OptionRow(key: "play.length") {

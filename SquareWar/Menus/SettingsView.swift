@@ -31,6 +31,8 @@ struct SettingsView: View {
     @State private var tab: SettingsTab = .general
     @State private var editingTouchLayout = false
     @State private var tipsReset = false
+    @State private var confirmErase = false
+    @State private var erased = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -91,6 +93,30 @@ struct SettingsView: View {
             .pickerStyle(.segmented)
             .labelsHidden()
         }
+        if !inGame {
+            SettingCard(title: "settings.data") {
+                Text("settings.data.local").font(.callout).foregroundStyle(.secondary)
+                Button(role: .destructive) {
+                    AudioEngine.shared.play(.uiClick)
+                    confirmErase = true
+                } label: {
+                    Label(erased ? "settings.data.erased" : "settings.data.erase", systemImage: erased ? "checkmark" : "trash.fill")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(VoxelButtonStyle(kind: .destructive, compact: true))
+                .disabled(erased)
+                .confirmationDialog("settings.data.erase.confirm", isPresented: $confirmErase, titleVisibility: .visible) {
+                    Button("settings.data.erase", role: .destructive) {
+                        StatsStore.shared.erase()
+                        Progression.shared.erase()
+                        GuideStore.reset()
+                        erased = true
+                    }
+                } message: {
+                    Text("settings.data.erase.detail")
+                }
+            }
+        }
     }
 
     @ViewBuilder private var controls: some View {
@@ -108,6 +134,7 @@ struct SettingsView: View {
             if settings.gyroAim {
                 SliderRow(title: "settings.gyroSensitivity", value: $s.gyroSensitivity, range: 0.2...3, step: 0.1) { String(format: "%.1f", $0) }
             }
+            ToggleRow(title: "settings.leftHanded", isOn: $s.leftHanded)
             ToggleRow(title: "settings.autoFire", isOn: $s.autoFire)
             ToggleRow(title: "settings.haptics", isOn: $s.haptics)
             Button {
@@ -156,6 +183,10 @@ struct SettingsView: View {
             ToggleRow(title: "settings.shadows", isOn: $s.shadows)
             ToggleRow(title: "settings.showFPS", isOn: $s.showFPS)
         }
+        SettingCard(title: "settings.batterySaver") {
+            ToggleRow(title: "settings.batterySaver.toggle", isOn: $s.batterySaver)
+            Text("settings.batterySaver.detail").font(.caption).foregroundStyle(.secondary)
+        }
         SettingCard(title: "settings.crosshair") {
             HStack(alignment: .center, spacing: 16) {
                 ZStack {
@@ -183,6 +214,7 @@ struct SettingsView: View {
             SliderRow(title: "settings.crosshair.size", value: $s.crosshairSize, range: 3...18, step: 1) { "\(Int($0))" }
             SliderRow(title: "settings.crosshair.thickness", value: $s.crosshairThickness, range: 1...5, step: 0.5) { String(format: "%.1f", $0) }
             SliderRow(title: "settings.crosshair.gap", value: $s.crosshairGap, range: 0...12, step: 1) { "\(Int($0))" }
+            SliderRow(title: "settings.crosshair.opacity", value: $s.crosshairOpacity, range: 0.2...1, step: 0.05) { "\(Int($0 * 100))%" }
             Button("settings.reset") { settings.resetCrosshair() }
                 .buttonStyle(VoxelButtonStyle(kind: .secondary, compact: true))
         }
@@ -196,11 +228,19 @@ struct SettingsView: View {
             SliderRow(title: "settings.volume.music", value: $s.musicVolume, range: 0...1, step: 0.05) { "\(Int($0 * 100))%" }
             SliderRow(title: "settings.volume.voice", value: $s.voiceVolume, range: 0...1, step: 0.05) { "\(Int($0 * 100))%" }
         }
+        SettingCard(title: "settings.volume.mix") {
+            SliderRow(title: "settings.volume.weapons", value: $s.weaponsVolume, range: 0...1, step: 0.05) { "\(Int($0 * 100))%" }
+            SliderRow(title: "settings.volume.footsteps", value: $s.footstepsVolume, range: 0...1, step: 0.05) { "\(Int($0 * 100))%" }
+            SliderRow(title: "settings.volume.world", value: $s.worldVolume, range: 0...1, step: 0.05) { "\(Int($0 * 100))%" }
+            SliderRow(title: "settings.volume.interface", value: $s.interfaceVolume, range: 0...1, step: 0.05) { "\(Int($0 * 100))%" }
+        }
     }
 
     @ViewBuilder private var game: some View {
         @Bindable var s = settings
         SettingCard(title: "settings.game.hud") {
+            SliderRow(title: "settings.hudScale", value: $s.hudScale, range: 0.8...1.25, step: 0.05) { "\(Int(($0 * 100).rounded()))%" }
+            SliderRow(title: "settings.hudOpacity", value: $s.hudOpacity, range: 0.4...1, step: 0.05) { "\(Int(($0 * 100).rounded()))%" }
             ToggleRow(title: "settings.showDamage", isOn: $s.showDamage)
             ToggleRow(title: "settings.killFeed", isOn: $s.showKillFeed)
             ToggleRow(title: "settings.radar", isOn: $s.showRadar)

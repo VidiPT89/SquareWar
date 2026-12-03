@@ -116,13 +116,12 @@ extension GameSession {
                 armor = max(0, armor - absorbed * 0.5)
                 damage -= absorbed
             }
-            if owner == .player || team(of: owner) != playerTeam || !hasMatch {
+            if owner == .player || hostile(owner, .player) || !hasMatch {
                 damagePlayer(damage, from: p, attacker: owner == .player ? nil : owner, weapon: .heGrenade)
             }
         }
         let spec = WeaponID.heGrenade.spec
-        let ownerTeam = team(of: owner)
-        for (i, b) in bots.enumerated() where b.alive && (b.team != ownerTeam || owner == .bot(i)) {
+        for (i, b) in bots.enumerated() where b.alive && (hostile(owner, .bot(i)) || owner == .bot(i)) {
             let center = b.body.position + Vec3(0, 1, 0)
             let dist = simd_distance(center, p)
             guard dist < radius, world.lineOfSight(from: damageSource, to: center) else { continue }
@@ -158,18 +157,17 @@ extension GameSession {
     private func flashbang(at p: Vec3, owner: Combatant) {
         audio.play(.flashPop, at: p, volume: 1)
         effects.flash(at: p)
-        let ownerTeam = team(of: owner)
         for i in bots.indices where bots[i].alive {
             let eye = bots[i].eye
             let distance = simd_distance(p, eye)
             guard distance < 30, world.lineOfSight(from: p, to: eye), !smokes.contains(where: { $0.blocks(from: p, to: eye) }) else { continue }
             let facing = simd_dot(bots[i].forward, simd_normalize(p - eye))
             // Teammates of the thrower hear the call and look away.
-            let warned: Float = bots[i].team == ownerTeam && owner != .bot(i) ? 0.35 : 1
+            let warned: Float = !hostile(owner, .bot(i)) && owner != .bot(i) ? 0.35 : 1
             let strength = (facing > 0.4 ? 1 : 0.3) * MathX.clamp(1.25 - distance / 24, 0, 1) * warned
             guard strength > 0.1 else { continue }
             bots[i].flashBlind = max(bots[i].flashBlind, strength * 3.5)
-            if owner == .player && bots[i].team != ownerTeam && strength > 0.5 { emit(.enemyFlashed) }
+            if owner == .player && hostile(owner, .bot(i)) && strength > 0.5 { emit(.enemyFlashed) }
         }
         guard !dead else { return }
         let eye = body.eyePosition

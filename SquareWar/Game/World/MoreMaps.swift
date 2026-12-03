@@ -549,6 +549,9 @@ nonisolated extension MapLibrary {
             MapZone(key: "zone.westDeck", minX: 1, minZ: 19, maxX: 23, maxZ: 44),
             MapZone(key: "zone.eastDeck", minX: 40, minZ: 19, maxX: 62, maxZ: 44)
         ]
+        w.hills = [BombSite(label: "A", center: Vec3(31.5, fy + 4, 31.5), radius: 4.5),
+                   BombSite(label: "B", center: Vec3(6.5, fy + 3, 31.5), radius: 4.5),
+                   BombSite(label: "C", center: Vec3(57.5, fy + 3, 31.5), radius: 4.5)]
         w.dummySpots = [
             DummySpot(position: Vec3(31.5, fy + 4, 31.5), yaw: 0, motion: .still, armored: true),
             DummySpot(position: Vec3(14.5, fy, 32.5), yaw: 0, motion: .strafe(3), armored: false),

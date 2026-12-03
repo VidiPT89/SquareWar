@@ -7,6 +7,11 @@
 
 import Foundation
 
+/// Groups of sounds with their own volume in Settings.
+nonisolated enum SoundMix: Sendable {
+    case interface, weapons, footsteps, world
+}
+
 nonisolated enum SoundID: String, CaseIterable, Sendable {
     // Interface
     case uiClick, uiHover, uiBack, buy, deny, splashBlock, splashBoom
@@ -21,6 +26,21 @@ nonisolated enum SoundID: String, CaseIterable, Sendable {
     case targetHit, targetSpawn, countdown, sessionEnd
     // Rounds
     case bombBeep, bombPlanted, bombDefused, plantStart, roundStart, roundWin, roundLose, radio, moneyEarned
+
+    var mix: SoundMix {
+        switch self {
+        case .uiClick, .uiHover, .uiBack, .buy, .deny, .splashBlock, .splashBoom, .moneyEarned, .countdown, .sessionEnd,
+             .roundStart, .roundWin, .roundLose, .radio, .hitMarker, .killConfirm, .targetSpawn:
+            .interface
+        case .pistol, .pistolHeavy, .smg, .rifle, .rifleHeavy, .shotgun, .sniper, .sniperHeavy, .lmg, .silenced,
+             .knifeSwing, .knifeHit, .dryFire, .magOut, .magIn, .slide, .bolt, .draw, .zoom:
+            .weapons
+        case .footStone, .footSand, .footWood, .footMetal, .jump, .land:
+            .footsteps
+        default:
+            .world
+        }
+    }
 
     /// Variants rendered with small random differences, so repeated sounds do not feel mechanical.
     var variants: Int {

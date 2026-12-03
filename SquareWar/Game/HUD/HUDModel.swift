@@ -9,6 +9,15 @@ import SwiftUI
 import Observation
 
 /// Who killed the player, shown while the camera turns to them.
+/// The hill in King of the Hill, as the HUD shows it.
+struct HillStatus: Equatable {
+    enum Holder: Equatable { case nobody, us, them, contested }
+    var label: String
+    var holder: Holder
+    var movesIn: Int
+    var distance: Int
+}
+
 struct KillCamInfo: Equatable {
     var name: String
     var weapon: WeaponID
@@ -172,6 +181,10 @@ final class HUDModel {
     var bombPlanted = false
     var hasBomb = false
     var armsRaceLevel = 0
+    /// King of the Hill: who holds the hill and its label.
+    var hill: HillStatus?
+    /// Free for all: the player's place by kills, 1 is first.
+    var ffaPlace = 1
     var canBuy = true
     var roundBanner: RoundBanner?
     var matchResult: MatchResult?

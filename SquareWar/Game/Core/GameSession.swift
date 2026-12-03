@@ -140,6 +140,8 @@ final class GameSession: FrameDriver {
     var moneyPopups: [MoneyPopup] = []
     var matchXP = 0
     var deathmatchTimeLeft: Float = MatchRules.deathmatchTime
+    var hillIndex = 0
+    var hillTimer: Float = MatchRules.hillMoveTime
     // Network
     var remoteInputs: [Int: NetInput] = [:]
     var remotePressed: [Int: Set<String>] = [:]
@@ -187,6 +189,8 @@ final class GameSession: FrameDriver {
     var killFeed: [KillFeedEntry] = []
     var damageFeed: [DamageEntry] = []
     var sessionStart = Date()
+    /// Kills since the player last died, for the best streak.
+    var lifeKills = 0
     var hudTimer: Float = 0
     var finishedSaved = false
     var onExit: (() -> Void)?
@@ -195,7 +199,7 @@ final class GameSession: FrameDriver {
 
     var mode: GameMode { config.mode }
     var isAimLab: Bool { mode == .aimLab }
-    var isRoundBased: Bool { mode == .bombDefusal || mode == .hostageRescue }
+    var isRoundBased: Bool { mode.isRoundBased }
     var hasMatch: Bool { mode.hasBots }
     var frozen: Bool { isRoundBased && match.phase == .freeze }
     var matchOver: Bool { match.phase == .matchOver }
@@ -211,13 +215,18 @@ final class GameSession: FrameDriver {
     init(config: GameConfig, world: World) {
         self.config = config
         self.world = world
+        // Wingman is played on one site only: the first.
+        if config.mode == .wingman && world.sites.count > 1 {
+            world.sites = [world.sites[0]]
+            world.holdSpots = Array(world.holdSpots.prefix(1))
+        }
         radar = RadarMap(world: world)
-        effects.quality = settings.particleQuality.multiplier
-        effects.maxParticles = Int(1500 * settings.particleQuality.multiplier)
+        effects.quality = settings.effectiveParticles.multiplier
+        effects.maxParticles = Int(1500 * settings.effectiveParticles.multiplier)
         if mode == .freeTraining {
             dummies = world.dummySpots.enumerated().map { Dummy(spot: $1, index: $0) }
         }
-        hud.infiniteMoney = mode == .freeTraining || mode == .teamDeathmatch
+        hud.infiniteMoney = mode == .freeTraining || mode.givesLoadout
         hud.mode = mode
         world.snapshotOriginal()
         if config.network == .client {
@@ -269,7 +278,7 @@ final class GameSession: FrameDriver {
             armor = 100
             helmet = true
             currentSlot = 1
-        case .teamDeathmatch:
+        case .teamDeathmatch, .kingOfTheHill, .freeForAll:
             if slots[1] == nil && slots[2] == nil {
                 slots = [3: InventoryItem(.knife), 2: InventoryItem(playerTeam.startPistol),
                          1: InventoryItem(playerTeam == .terrorist ? .ak47 : .m4a1)]
@@ -286,7 +295,7 @@ final class GameSession: FrameDriver {
             armor = 100
             helmet = true
             spawnProtection = MatchRules.spawnProtection
-        case .bombDefusal, .hostageRescue:
+        case .bombDefusal, .hostageRescue, .wingman:
             break
         }
         lastSlot = slots[2] != nil ? 2 : 3
@@ -296,9 +305,9 @@ final class GameSession: FrameDriver {
     }
 
     func playerSpawnPoint() -> SpawnPoint {
-        let list = playerTeam == .terrorist ? world.spawnsT : world.spawnsCT
+        let list = mode == .freeForAll ? world.spawnsT + world.spawnsCT : (playerTeam == .terrorist ? world.spawnsT : world.spawnsCT)
         guard !list.isEmpty else { return SpawnPoint(position: world.center, yaw: 0) }
-        if mode == .teamDeathmatch || mode == .armsRace {
+        if mode.respawnsInMatch {
             return safestSpawn(in: list)
         }
         return list[0]
@@ -306,7 +315,7 @@ final class GameSession: FrameDriver {
 
     /// The spawn point furthest from every living enemy.
     func safestSpawn(in list: [SpawnPoint]) -> SpawnPoint {
-        let enemies = bots.filter { $0.alive && $0.team != playerTeam }.map(\.body.position)
+        let enemies = bots.indices.filter { bots[$0].alive && hostile(.player, .bot($0)) }.map { bots[$0].body.position }
         guard !enemies.isEmpty else { return list[rng.int(list.count)] }
         return list.max { a, b in
             (enemies.map { simd_distance($0, a.position) }.min() ?? 0) < (enemies.map { simd_distance($0, b.position) }.min() ?? 0)
@@ -373,9 +382,9 @@ final class GameSession: FrameDriver {
 
     var canBuyNow: Bool {
         switch mode {
-        case .freeTraining, .teamDeathmatch: return true
+        case .freeTraining, .teamDeathmatch, .kingOfTheHill, .freeForAll: return true
         case .aimLab, .armsRace: return false
-        case .bombDefusal, .hostageRescue:
+        case .bombDefusal, .hostageRescue, .wingman:
             guard match.buyTimeLeft > 0, match.phase == .freeze || match.phase == .live else { return false }
             let spawnList = playerTeam == .terrorist ? world.spawnsT : world.spawnsCT
             return spawnList.contains { simd_distance(Vec2($0.position.x, $0.position.z), Vec2(body.position.x, body.position.z)) < 11 }
@@ -402,7 +411,7 @@ final class GameSession: FrameDriver {
         targets.removeAll()
         sprays.removeAll()
         effects = EffectsSystem()
-        effects.quality = settings.particleQuality.multiplier
+        effects.quality = settings.effectiveParticles.multiplier
         killFeed.removeAll()
         chat.removeAll()
         aimPhase = .countdown
@@ -431,11 +440,22 @@ final class GameSession: FrameDriver {
 
     func saveTrainingTime() {
         let elapsed = Date().timeIntervalSince(sessionStart)
-        stats.update { $0.trainingSeconds += elapsed }
+        let inMatch = hasMatch
+        stats.update { if inMatch { $0.playSeconds += elapsed } else { $0.trainingSeconds += elapsed } }
         sessionStart = Date()
     }
 
     func emit(_ event: GameEvent) {
+        switch event {
+        case .kill:
+            lifeKills += 1
+            let streak = lifeKills
+            stats.update { $0.bestKillStreak = max($0.bestKillStreak, streak) }
+        case .death:
+            lifeKills = 0
+        default:
+            break
+        }
         onEvent?(event)
         mission?.handle(event, in: self)
         Progression.shared.handle(event)
@@ -501,7 +521,7 @@ final class GameSession: FrameDriver {
         let dir = MathX.forward(yaw: yaw, pitch: pitch)
         let wall = VoxelRaycast.first(origin: eye, direction: dir, maxDistance: 120) { x, y, z in self.world.block(x, y, z).info.opaque }
         let limit = wall?.distance ?? 120
-        for b in bots where b.alive && b.team != playerTeam {
+        for (i, b) in bots.enumerated() where b.alive && hostile(.player, .bot(i)) {
             if let hit = SoldierShape.intersect(position: b.body.position, yaw: b.yaw, crouch: b.body.crouchBlend, origin: eye, direction: dir), hit.distance < limit {
                 return true
             }
@@ -517,6 +537,9 @@ final class GameSession: FrameDriver {
 
     func tick(_ dt: Float) {
         time += dt
+        // Death timers run on the simulation clock: respawns must not wait for frames to be drawn.
+        for i in bots.indices where !bots[i].alive { bots[i].deathTimer += dt }
+        for i in hostages.indices where !hostages[i].alive { hostages[i].deathTimer += dt }
         updateWorldEntities(dt)
         if isAimLab { updateAimLab(dt) }
         if !isNetClient {
@@ -588,7 +611,7 @@ final class GameSession: FrameDriver {
             if respawnTimer <= 0 { spawn() }
             return
         }
-        if mode == .teamDeathmatch || mode == .armsRace {
+        if mode.respawnsInMatch {
             respawnTimer -= dt
             if respawnTimer <= 0 && !matchOver { spawn() }
             return
@@ -756,6 +779,12 @@ final class GameSession: FrameDriver {
         }
     }
 
+    /// Whether two combatants fight each other: different teams, or anyone else in free for all.
+    func hostile(_ a: Combatant, _ b: Combatant) -> Bool {
+        guard a != b else { return false }
+        return mode == .freeForAll || team(of: a) != team(of: b)
+    }
+
     func team(of c: Combatant) -> Team {
         switch c {
         case .player: playerTeam
@@ -790,12 +819,10 @@ final class GameSession: FrameDriver {
         for i in bots.indices {
             bots[i].muzzleFlash = max(0, bots[i].muzzleFlash - dt * 20)
             bots[i].hitFlash = max(0, bots[i].hitFlash - dt * 4)
-            if !bots[i].alive { bots[i].deathTimer += dt }
             bots[i].walkPhase += bots[i].body.horizontalSpeed * dt * 2.2
         }
         for i in hostages.indices {
             hostages[i].hitFlash = max(0, hostages[i].hitFlash - dt * 4)
-            if !hostages[i].alive { hostages[i].deathTimer += dt }
             hostages[i].walkPhase += hostages[i].body.horizontalSpeed * dt * 2.2
         }
     }
@@ -804,9 +831,9 @@ final class GameSession: FrameDriver {
         var frame = FrameData()
         frame.world = world
         frame.time = time
-        frame.viewDistance = Float(settings.viewDistance)
-        frame.aoStrength = settings.shadows ? 1 : 0.35
-        frame.directional = settings.shadows ? 1 : 0.5
+        frame.viewDistance = Float(settings.effectiveViewDistance)
+        frame.aoStrength = settings.effectiveShadows ? 1 : 0.35
+        frame.directional = settings.effectiveShadows ? 1 : 0.5
         frame.nightVision = nightVisionOn ? 1 : 0
         let alpha = MathX.clamp(accumulator / Self.tick, 0, 1)
         let eye = previousEye + (body.eyePosition - previousEye) * alpha
@@ -861,7 +888,7 @@ final class GameSession: FrameDriver {
         }
         for (i, b) in bots.enumerated() where (b.alive || b.deathTimer < 6) && i != watched {
             var look = b.look()
-            if hasMatch && b.team == playerTeam && !isNetClient { look.style = Progression.shared.selectedStyle }
+            if mode.hasTeams && b.team == playerTeam && !isNetClient { look.style = Progression.shared.selectedStyle }
             frame.opaque.append(contentsOf: SoldierRenderer.instances(look, light: world.brightness(at: b.body.position + Vec3(0, 1, 0)), colorblind: colorblind))
         }
         for h in hostages where !h.rescued && (h.alive || h.deathTimer < 6) {
@@ -953,7 +980,7 @@ final class GameSession: FrameDriver {
         hud.set(\.dead, dead)
         hud.set(\.guideKey, guide?.key)
         hud.set(\.killCam, dead && spectating == nil && killCamTarget != nil ? killCam : nil)
-        hud.set(\.respawnIn, (mode == .freeTraining || mode == .teamDeathmatch || mode == .armsRace || isAimLab) ? Int(ceil(respawnTimer)) : -1)
+        hud.set(\.respawnIn, mode.respawns ? Int(ceil(respawnTimer)) : -1)
         let viewPosition = dead && spectating != nil ? bots[spectating ?? 0].body.position : body.position
         let viewYaw = dead && spectating != nil ? bots[spectating ?? 0].yaw : yaw
         hud.set(\.zoneKey, world.zone(at: viewPosition)?.key ?? "")
@@ -1000,7 +1027,7 @@ final class GameSession: FrameDriver {
         }
         var blips: [RadarBlip] = dummies.filter(\.alive).map { RadarBlip(x: $0.position.x, z: $0.position.z, terrorist: $0.isTerrorist, enemy: true, bomb: false) }
         for (i, b) in bots.enumerated() where b.alive {
-            let friendly = b.team == playerTeam
+            let friendly = !hostile(.player, .bot(i))
             if friendly || now - (spotted[i] ?? -100) < 2 {
                 blips.append(RadarBlip(x: b.body.position.x, z: b.body.position.z, terrorist: b.team == .terrorist, enemy: !friendly, bomb: b.hasBomb && friendly))
             }
