@@ -147,3 +147,78 @@ struct Pickup {
         }
     }
 }
+
+/// Burning ground left by an incendiary grenade. It hurts whoever stands in it until it burns out,
+/// and a smoke grenade puts it out.
+struct FireZone {
+    var cells: [Vec3]
+    var center: Vec3
+    var owner: Combatant = .player
+    var age: Float = 0
+    /// Time left before the next bite of damage, so hits come in steps instead of every tick.
+    var bite: Float = 0
+
+    static let lifetime: Float = 7
+    static let damagePerSecond: Float = 40
+    static let biteInterval: Float = 0.25
+
+    var alive: Bool { age < Self.lifetime }
+
+    var intensity: Float { min(1, age / 0.4) * min(1, (Self.lifetime - age) / 1.2) }
+
+    /// Spreads over the floor around the point where the grenade burst, up and down single steps,
+    /// never through walls. Empty when there is no floor close below.
+    static func make(at point: Vec3, world: World, owner: Combatant) -> FireZone {
+        let x = Int(floor(point.x)), z = Int(floor(point.z))
+        var y = Int(floor(point.y + 0.2))
+        if world.isSolid(x, y, z) { y += 1 }
+        var drop = 0
+        while y > 1 && !world.isSolid(x, y - 1, z) && drop < 6 { y -= 1; drop += 1 }
+        func standable(_ p: BlockPos) -> Bool { !world.isSolid(p.x, p.y, p.z) && world.isSolid(p.x, p.y - 1, p.z) }
+        let start = BlockPos(x, y, z)
+        guard standable(start) else { return FireZone(cells: [], center: point, owner: owner) }
+        var visited: Set<BlockPos> = [start]
+        var queue = [start]
+        var head = 0
+        var cells: [Vec3] = []
+        let radius: Float = 3.2
+        while head < queue.count && cells.count < 30 {
+            let p = queue[head]
+            head += 1
+            cells.append(Vec3(Float(p.x) + 0.5, Float(p.y) + 0.02, Float(p.z) + 0.5))
+            for d in [BlockPos(1, 0, 0), BlockPos(-1, 0, 0), BlockPos(0, 0, 1), BlockPos(0, 0, -1)] {
+                for dy in [0, 1, -1] {
+                    let n = BlockPos(p.x + d.x, p.y + dy, p.z + d.z)
+                    guard !visited.contains(n), standable(n),
+                          simd_distance(Vec2(Float(n.x) + 0.5, Float(n.z) + 0.5), Vec2(point.x, point.z)) < radius else { continue }
+                    // A step up needs head room above the current cell.
+                    if dy == 1 && world.isSolid(p.x, p.y + 1, p.z) { continue }
+                    visited.insert(n)
+                    queue.append(n)
+                    break
+                }
+            }
+        }
+        return FireZone(cells: cells, center: Vec3(point.x, Float(y), point.z), owner: owner)
+    }
+
+    /// True when feet at this point stand in the flames.
+    func burns(_ feet: Vec3) -> Bool {
+        cells.contains { abs($0.x - feet.x) < 0.85 && abs($0.z - feet.z) < 0.85 && feet.y > $0.y - 0.6 && feet.y < $0.y + 1.3 }
+    }
+}
+
+/// A decoy grenade on the ground, firing short bursts that sound like its owner's gun.
+struct DecoyBeacon {
+    var position: Vec3
+    var owner: Combatant
+    var weapon: WeaponID
+    var age: Float = 0
+    var nextBurst: Float = 0.6
+    var shotsLeft = 0
+    var shotTimer: Float = 0
+    var lastShot: Float = -10
+
+    static let lifetime: Float = 12
+    var alive: Bool { age < Self.lifetime }
+}

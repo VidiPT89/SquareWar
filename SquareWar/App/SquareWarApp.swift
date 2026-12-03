@@ -23,7 +23,9 @@ struct SquareWarApp: App {
                     AudioEngine.shared.start()
                     applyAppearance()
                     GameCenter.shared.signIn()
+                    CloudSync.shared.start()
                 }
+                .onChange(of: settings.iCloudSync) { _, on in if on { CloudSync.shared.start() } }
                 .onChange(of: settings.appearance) { applyAppearance() }
                 .onChange(of: settings.masterVolume) { AudioEngine.shared.applyVolumes() }
                 .onChange(of: settings.effectsVolume) { AudioEngine.shared.applyVolumes() }

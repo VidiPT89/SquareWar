@@ -121,6 +121,21 @@ struct EffectsSystem {
         }
     }
 
+    /// A tongue of flame rising from burning ground.
+    mutating func flame(at p: Vec3) {
+        add(Particle(position: p, velocity: Vec3(random(-0.3, 0.3), random(1.2, 2.6), random(-0.3, 0.3)), color: Vec3(1, random(0.35, 0.75), 0.1),
+                     size: random(0.12, 0.24), life: random(0.3, 0.6), maxLife: 0.6, gravity: -1.5, drag: 1.2, emissive: true, grows: -0.35, collides: false))
+    }
+
+    /// Steam and embers when a fire goes out.
+    mutating func extinguish(at p: Vec3) {
+        for _ in 0..<scaled(14) {
+            let dir = simd_normalize(randomDirection() + Vec3(0, 1.2, 0))
+            add(Particle(position: p + Vec3(0, 0.2, 0), velocity: dir * random(0.6, 1.8), color: Vec3(repeating: random(0.55, 0.75)),
+                         size: random(0.3, 0.6), life: random(0.8, 1.6), maxLife: 1.6, gravity: -0.8, drag: 1.5, translucent: true, grows: 0.5, collides: false))
+        }
+    }
+
     mutating func flash(at p: Vec3) {
         for _ in 0..<scaled(24) {
             let dir = randomDirection()

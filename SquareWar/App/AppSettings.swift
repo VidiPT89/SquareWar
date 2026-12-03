@@ -148,6 +148,8 @@ final class AppSettings {
     var crosshairOpacity: Double { didSet { save(crosshairOpacity, "crosshairOpacity") } }
     /// Lower frame rate, resolution, view distance and effects to save battery.
     var batterySaver: Bool { didSet { save(batterySaver, "batterySaver") } }
+    /// Progress and statistics follow the player to their other devices through iCloud.
+    var iCloudSync: Bool { didSet { save(iCloudSync, "iCloudSync") } }
 
     // Audio
     var masterVolume: Double { didSet { save(masterVolume, "masterVolume") } }
@@ -205,6 +207,7 @@ final class AppSettings {
         crosshairDynamic = d.object(forKey: "crosshairDynamic") as? Bool ?? true
         crosshairOpacity = d.object(forKey: "crosshairOpacity") as? Double ?? 1
         batterySaver = d.bool(forKey: "batterySaver")
+        iCloudSync = d.object(forKey: "iCloudSync") as? Bool ?? true
         masterVolume = d.object(forKey: "masterVolume") as? Double ?? 0.8
         effectsVolume = d.object(forKey: "effectsVolume") as? Double ?? 1
         musicVolume = d.object(forKey: "musicVolume") as? Double ?? 0.55

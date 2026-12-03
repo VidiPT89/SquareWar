@@ -62,6 +62,8 @@ struct MatchTopBar: View {
                     .shadow(color: .black, radius: 2)
             }
             if let hill = hud.hill, mode == .kingOfTheHill { HillBadge(hill: hill) }
+            if let flags = hud.flags, mode == .captureTheFlag { FlagBadge(flags: flags, team: hud.playerTeam) }
+            if let survival = hud.survival, mode == .survival { SurvivalBadge(status: survival) }
         }
         .accessibilityElement(children: .combine)
     }
@@ -138,6 +140,62 @@ private struct HillBadge: View {
         }
         .font(.system(.caption, design: .rounded, weight: .heavy))
         .foregroundStyle(color)
+        .padding(.horizontal, 10).padding(.vertical, 4)
+        .background(.black.opacity(0.55), in: PixelCornerShape(step: 3))
+        .monospacedDigit()
+    }
+}
+
+/// Capture the flag: both flags at a glance, and the distance to where the player should go.
+private struct FlagBadge: View {
+    let flags: FlagStatus
+    let team: Team
+
+    private func key(_ state: FlagStatus.State) -> String {
+        switch state {
+        case .home: "hud.flag.home"
+        case .taken: "hud.flag.taken"
+        case .dropped: "hud.flag.dropped"
+        case .withYou: "hud.flag.withYou"
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            HStack(spacing: 4) {
+                Image(systemName: "flag.fill").foregroundStyle(team.color)
+                Text(LocalizedStringKey(key(flags.ours))).foregroundStyle(flags.ours == .home ? .white : Palette.danger)
+            }
+            HStack(spacing: 4) {
+                Image(systemName: "flag.fill").foregroundStyle(team.opposite.color)
+                Text(LocalizedStringKey(key(flags.theirs))).foregroundStyle(flags.theirs == .home ? .white : Palette.success)
+            }
+            Text(verbatim: "\(flags.distance) m").foregroundStyle(.white.opacity(0.7))
+        }
+        .font(.system(.caption, design: .rounded, weight: .heavy))
+        .padding(.horizontal, 10).padding(.vertical, 4)
+        .background(.black.opacity(0.55), in: PixelCornerShape(step: 3))
+        .monospacedDigit()
+    }
+}
+
+/// Survival: the wave, enemies left, or the countdown to the next wave.
+private struct SurvivalBadge: View {
+    let status: SurvivalStatus
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "shield.righthalf.filled")
+            Text(String(format: L10n.string("hud.wave"), status.wave, status.waves))
+            if status.nextIn > 0 {
+                Text(String(format: L10n.string("hud.nextWave"), status.nextIn)).foregroundStyle(Palette.amber)
+                Text("hud.freezeBuy").foregroundStyle(.white.opacity(0.7))
+            } else {
+                Text(String(format: L10n.string("hud.enemiesLeft"), status.enemies)).foregroundStyle(Palette.danger)
+            }
+        }
+        .font(.system(.caption, design: .rounded, weight: .heavy))
+        .foregroundStyle(.white)
         .padding(.horizontal, 10).padding(.vertical, 4)
         .background(.black.opacity(0.55), in: PixelCornerShape(step: 3))
         .monospacedDigit()

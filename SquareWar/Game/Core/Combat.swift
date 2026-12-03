@@ -48,7 +48,7 @@ extension GameSession {
         if slot == 5 && !hasBomb { return }
         if slot == 4 {
             guard grenades.values.contains(where: { $0 > 0 }) else { return }
-            if (grenades[currentGrenade] ?? 0) == 0, let first = [WeaponID.heGrenade, .flashbang, .smokeGrenade].first(where: { (grenades[$0] ?? 0) > 0 }) {
+            if (grenades[currentGrenade] ?? 0) == 0, let first = WeaponID.grenadeOrder.first(where: { (grenades[$0] ?? 0) > 0 }) {
                 currentGrenade = first
             }
         } else if slots[slot] == nil {
@@ -60,8 +60,7 @@ extension GameSession {
     }
 
     private func cycleGrenade() {
-        let order: [WeaponID] = [.heGrenade, .flashbang, .smokeGrenade]
-        let owned = order.filter { (grenades[$0] ?? 0) > 0 }
+        let owned = WeaponID.grenadeOrder.filter { (grenades[$0] ?? 0) > 0 }
         guard !owned.isEmpty else { return }
         if currentSlot == 4, let index = owned.firstIndex(of: currentGrenade) {
             currentGrenade = owned[(index + 1) % owned.count]
@@ -446,8 +445,8 @@ extension GameSession {
         }
         guard spec.team == .both || mode == .freeTraining || (spec.team == .terrorist) == (playerTeam == .terrorist) else { audio.play(.deny); return false }
         if spec.category == .grenade {
-            let cap = id == .flashbang ? 2 : 1
-            guard (grenades[id] ?? 0) < cap else { audio.play(.deny); return false }
+            let carried = grenades.values.reduce(0, +)
+            guard (grenades[id] ?? 0) < id.grenadeCap, carried < MatchRules.maxGrenades else { audio.play(.deny); return false }
             grenades[id, default: 0] += 1
         } else {
             let slot = spec.category.slot

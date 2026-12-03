@@ -75,7 +75,7 @@ struct PlayMenuView: View {
         @Bindable var settings = settings
         SectionHeader(key: "play.options")
         VStack(spacing: 10) {
-            if mode.hasTeams {
+            if mode.hasTeams && !mode.squadOnly {
                 OptionRow(key: "play.team") {
                     Picker("play.team", selection: $team) {
                         ForEach(TeamChoice.allCases) { Text(LocalizedStringKey($0.titleKey)).tag($0) }
@@ -92,6 +92,8 @@ struct PlayMenuView: View {
                     Stepper(value: $bots, in: mode == .freeForAll ? 2...5 : 1...5) {
                         if mode == .freeForAll {
                             Text(String(format: L10n.string("play.playersFFA"), bots * 2)).monospacedDigit()
+                        } else if mode == .survival {
+                            Text(String(format: L10n.string("play.squad"), bots)).monospacedDigit()
                         } else {
                             Text(verbatim: "\(bots) vs \(bots)").monospacedDigit()
                         }

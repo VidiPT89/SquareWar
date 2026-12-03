@@ -30,7 +30,9 @@ extension GameSession {
     /// Gives each remote player a soldier of the team they picked, replacing a bot.
     private func assignRemotePlayers() {
         let service = NetworkService.shared
-        for player in service.lobby.players where player.id != service.myID {
+        for var player in service.lobby.players where player.id != service.myID {
+            // Survival is played together: every guest joins the host's squad.
+            if mode.squadOnly { player.team = playerTeam }
             if let i = bots.indices.first(where: { bots[$0].team == player.team && bots[$0].remotePeer == nil }) {
                 bots[i].remotePeer = player.id
                 bots[i].name = player.name
@@ -105,7 +107,7 @@ extension GameSession {
         if pressed.contains(.reload), let item = b.item, item.clip < item.weapon.spec.magazine, item.reserve > 0, b.reloadTimer <= 0 {
             b.reloadTimer = item.weapon.spec.reloadTime
         }
-        if pressed.contains(.slot4), let g = [WeaponID.heGrenade, .flashbang, .smokeGrenade].first(where: { (b.grenades[$0] ?? 0) > 0 }) {
+        if pressed.contains(.slot4), let g = WeaponID.grenadeOrder.first(where: { (b.grenades[$0] ?? 0) > 0 }) {
             b.grenades[g, default: 1] -= 1
             if (b.grenades[g] ?? 0) <= 0 { b.grenades[g] = nil }
             bots[i] = b
@@ -289,13 +291,17 @@ extension GameSession {
                                timer: timer, buyTime: match.buyTimeLeft, bomb: bombName,
                                bombX: bombPosition.x, bombY: bombPosition.y, bombZ: bombPosition.z, soldiers: soldiers, you: nil,
                                smokes: smokes.map { s in let c = s.center; return [c.x, c.y, c.z, s.age] },
-                               grenades: projectiles.map { [$0.position.x, $0.position.y, $0.position.z, Float(WeaponID.allCases.firstIndex(of: $0.kind) ?? 0)] },
+                               grenades: projectiles.map { [$0.position.x, $0.position.y, $0.position.z, Float(WeaponID.allCases.firstIndex(of: $0.kind) ?? 0)] }
+                                   + decoys.map { [$0.position.x, $0.position.y, $0.position.z, Float(WeaponID.allCases.firstIndex(of: .decoy) ?? 0)] },
                                hostages: hostages.map { [$0.body.position.x, $0.body.position.y, $0.body.position.z, $0.alive ? 1 : 0, $0.rescued ? 1 : 0, $0.yaw] },
                                bannerWinner: match.phase == .ended ? match.lastWinner : nil,
                                bannerReason: match.phase == .ended ? match.lastReason?.titleKey : nil,
                                bannerMVP: match.phase == .ended ? match.mvp.map(name(of:)) : nil,
                                hill: mode == .kingOfTheHill ? [Float(hillIndex), match.hillPoints[.terrorist] ?? 0,
-                                                               match.hillPoints[.counterTerrorist] ?? 0, hillTimer] : nil)
+                                                               match.hillPoints[.counterTerrorist] ?? 0, hillTimer] : nil,
+                               fires: fires.isEmpty ? nil : fires.map { [$0.center.x, $0.center.y, $0.center.z, $0.age] },
+                               flags: mode == .captureTheFlag ? netFlags() : nil,
+                               wave: mode == .survival ? [Float(match.wave), Float(match.wavesCleared), waveBreak] : nil)
         for (i, b) in bots.enumerated() {
             guard let peer = b.remotePeer else { continue }
             var snapshot = base
@@ -307,6 +313,43 @@ extension GameSession {
                                    actionIsDefuse: b.team == .counterTerrorist)
             NetworkService.shared.send(.snapshot(snapshot), to: peer, reliable: false)
         }
+    }
+
+    private func netFlags() -> [Float] {
+        var out: [Float] = []
+        for team in [Team.terrorist, .counterTerrorist] {
+            let p = flagPosition(team)
+            var state: Float = 0, carrier: Float = -2
+            switch flags[team] ?? .atBase {
+            case .atBase: break
+            case .carried(let c):
+                state = 1
+                if case .bot(let i) = c { carrier = Float(i) } else { carrier = -1 }
+            case .dropped: state = 2
+            }
+            out += [state, p.x, p.y, p.z, carrier]
+        }
+        return out + [Float(match.flagCaptures[.terrorist] ?? 0), Float(match.flagCaptures[.counterTerrorist] ?? 0)]
+    }
+
+    /// The host's flags in this device's terms: its own soldier is the player, the others are bots in snapshot order.
+    private func applyFlags(_ f: [Float], soldiers: [NetSoldier]) {
+        guard f.count == 12 else { return }
+        let others = soldiers.filter { $0.id != mySoldier }
+        for (k, team) in [Team.terrorist, .counterTerrorist].enumerated() {
+            let o = k * 5
+            let p = Vec3(f[o + 1], f[o + 2], f[o + 3])
+            switch Int(f[o]) {
+            case 1:
+                let id = Int(f[o + 4])
+                if id == mySoldier { flags[team] = .carried(.player) }
+                else if let j = others.firstIndex(where: { $0.id == id }) { flags[team] = .carried(.bot(j)) }
+                else { flags[team] = .dropped(p, 99) }
+            case 2: flags[team] = .dropped(p, 99)
+            default: flags[team] = .atBase
+            }
+        }
+        match.flagCaptures = [.terrorist: Int(f[10]), .counterTerrorist: Int(f[11])]
     }
 
     func netEvent(_ event: NetEvent, to peer: String? = nil) {
@@ -358,6 +401,12 @@ extension GameSession {
         match.phaseTimer = s.timer
         match.roundTimeLeft = s.timer
         deathmatchTimeLeft = s.timer
+        if let f = s.flags { applyFlags(f, soldiers: s.soldiers) }
+        if let w = s.wave, w.count == 3 {
+            match.wave = Int(w[0])
+            match.wavesCleared = Int(w[1])
+            waveBreak = w[2]
+        }
         if let h = s.hill, h.count == 4 {
             hillIndex = max(0, Int(h[0]))
             match.hillPoints = [.terrorist: h[1], .counterTerrorist: h[2]]
@@ -492,6 +541,14 @@ extension GameSession {
             var cloud = SmokeCloud.make(at: c, world: world)
             cloud.age = s.smokes[k][3]
             smokes.append(cloud)
+        }
+        let burning = (s.fires ?? []).map { Vec3($0[0], $0[1], $0[2]) }
+        fires.removeAll { fire in !burning.contains { simd_distance($0, fire.center) < 1 } }
+        for (k, c) in burning.enumerated() where !fires.contains(where: { simd_distance($0.center, c) < 1 }) {
+            var fire = FireZone.make(at: c + Vec3(0, 0.5, 0), world: world, owner: .player)
+            fire.center = c
+            fire.age = s.fires?[k][3] ?? 0
+            fires.append(fire)
         }
         projectiles = s.grenades.map { g in
             let kinds = WeaponID.allCases

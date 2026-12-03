@@ -56,6 +56,10 @@ extension GameSession {
             b.goal = hostageGoal(for: b, index: i)
         case .kingOfTheHill:
             b.goal = hillGoal(for: b)
+        case .captureTheFlag:
+            b.goal = flagGoal(for: b, index: i)
+        case .survival:
+            b.goal = survivalGoal(for: b) ?? roamGoal(for: b)
         default:
             b.goal = roamGoal(for: b)
         }
@@ -161,7 +165,8 @@ extension GameSession {
         }
         if team == .counterTerrorist && !b.defuseKit && b.money >= 400 && !eco, spend(200) { b.defuseKit = true }
         if !eco && b.difficulty != .beginner {
-            let order: [WeaponID] = rng.unit() < 0.5 ? [.smokeGrenade, .flashbang, .heGrenade] : [.heGrenade, .flashbang, .smokeGrenade]
+            var order: [WeaponID] = rng.unit() < 0.5 ? [.smokeGrenade, .flashbang, .heGrenade] : [.heGrenade, .flashbang, .smokeGrenade]
+            if b.aggression < 0.5 || team == .counterTerrorist { order.insert(.incendiary, at: rng.unit() < 0.5 ? 0 : order.count) }
             for g in order where (b.grenades[g] ?? 0) == 0 && b.money >= g.spec.price + 300 && rng.unit() < 0.4 + b.skill.grenadeChance * 0.6 {
                 if spend(g.spec.price) { b.grenades[g] = 1 }
             }
@@ -469,11 +474,14 @@ extension GameSession {
             }
             // On the hill the fight is for the zone: only the boldest chase.
             if mode == .kingOfTheHill && b.aggression < 0.85 { b.goal = hillGoal(for: b) }
+            if mode == .captureTheFlag { b.goal = flagGoal(for: b, index: i) }
         }
         bots[i] = b
         // Objectives
         if mode.hasBomb { decideBomb(i) }
         if mode == .hostageRescue { decideHostage(i) }
+        if mode == .captureTheFlag { decideFlag(i) }
+        if mode == .survival { decideSurvival(i) }
         b = bots[i]
         if let f = b.followTarget, isAlive(f) {
             let fp = position(of: f)
@@ -668,6 +676,17 @@ extension GameSession {
                     let f = MathX.forward(yaw: lookYaw, pitch: 0)
                     moveDirection = Vec2(f.x, f.z)
                 }
+                // With the flag in reach or in hand, keep running for it while shooting.
+                if mode == .captureTheFlag, let goal = b.goal, carriesFlag(.bot(i)) || simd_distance(goal, b.body.position) < 16 {
+                    if b.path.isEmpty { b.path = nav?.path(from: b.body.position, to: goal) ?? [goal]; b.pathIndex = 0 }
+                    let wp = b.pathIndex < b.path.count ? b.path[b.pathIndex] : goal
+                    let flat = Vec2(wp.x - b.body.position.x, wp.z - b.body.position.z)
+                    if simd_length(flat) < 0.45 && b.pathIndex < b.path.count { b.pathIndex += 1 }
+                    if simd_length(flat) > 0.05 { moveDirection = simd_normalize(flat) + moveDirection * 0.25 }
+                    jump = wp.y - b.body.position.y > 0.55
+                    crouch = false
+                    b.crouching = false
+                }
                 crouch = b.crouching
                 let aimed = angleDifference(b.yaw, lookYaw) < 0.08 + 1 / max(distance, 1)
                 wantFire = b.reactionTimer <= 0 && aimed && b.enemyVisible
@@ -753,6 +772,15 @@ extension GameSession {
             }
         case .dead:
             break
+        }
+
+        // Standing in fire: step out of it, away from its middle, unless busy with the bomb.
+        if b.actionProgress <= 0, let fire = fire(at: b.body.position) {
+            var away = Vec2(b.body.position.x - fire.center.x, b.body.position.z - fire.center.z)
+            if simd_length(away) < 0.1 { away = Vec2(cos(b.yaw), sin(b.yaw)) }
+            moveDirection = simd_normalize(away)
+            walk = false
+            if b.state != .combat { lookYaw = atan2(moveDirection.x, -moveDirection.y) }
         }
 
         // Turn towards the look direction at the bot's turn speed.
@@ -888,7 +916,11 @@ extension GameSession {
         let target = position(of: e)
         let distance = simd_distance(target, b.body.position)
         guard distance > 7 && distance < 28, rng.unit() < b.skill.grenadeChance * 0.25 else { b.grenadeCooldown = 1; bots[i] = b; return }
-        let kind: WeaponID? = (b.grenades[.heGrenade] ?? 0) > 0 ? .heGrenade : ((b.grenades[.flashbang] ?? 0) > 0 ? .flashbang : nil)
+        // Fire on an enemy who holds still behind cover, otherwise an HE or a flash.
+        let v = velocity(of: e)
+        let still = simd_length(Vec2(v.x, v.z)) < 1
+        let kind: WeaponID? = still && (b.grenades[.incendiary] ?? 0) > 0 ? .incendiary
+            : [WeaponID.heGrenade, .flashbang, .incendiary].first { (b.grenades[$0] ?? 0) > 0 }
         guard let kind else { return }
         b.grenades[kind, default: 1] -= 1
         if (b.grenades[kind] ?? 0) <= 0 { b.grenades[kind] = nil }
@@ -907,7 +939,7 @@ extension GameSession {
         let vy = (target.y - origin.y + 0.5 * 18 * t * t) / t
         let horizontal = flat / t
         let velocity = Vec3(horizontal.x, vy, horizontal.y)
-        var g = GrenadeProjectile(kind: kind, position: origin, velocity: velocity, fuse: kind == .smokeGrenade ? 3 : 1.6,
+        var g = GrenadeProjectile(kind: kind, position: origin, velocity: velocity, fuse: GrenadeProjectile.fuse(for: kind),
                                   spin: Vec3(rng.range(-8, 8), rng.range(-8, 8), 0))
         g.owner = .bot(i)
         projectiles.append(g)

@@ -39,6 +39,7 @@ struct PlayerStats: Codable, Equatable {
     var mapPlayed: [String: Int] = [:]
     var playSeconds: Double = 0
     var bestKillStreak = 0
+    var bestSurvivalWave = 0
 
     var killDeathRatio: Double { deaths > 0 ? Double(kills) / Double(deaths) : Double(kills) }
     var winRate: Double { matchesPlayed > 0 ? Double(matchesWon) / Double(matchesPlayed) : 0 }
@@ -57,6 +58,7 @@ struct PlayerStats: Codable, Equatable {
         roundsWon = v(.roundsWon, 0); bombsPlanted = v(.bombsPlanted, 0); bombsDefused = v(.bombsDefused, 0)
         hostagesRescued = v(.hostagesRescued, 0); modeWins = v(.modeWins, [:]); modePlayed = v(.modePlayed, [:]); mapPlayed = v(.mapPlayed, [:])
         playSeconds = v(.playSeconds, 0); bestKillStreak = v(.bestKillStreak, 0)
+        bestSurvivalWave = v(.bestSurvivalWave, 0)
     }
 
     var accuracy: Double { shots > 0 ? Double(hits) / Double(shots) : 0 }
@@ -92,6 +94,13 @@ final class StatsStore {
         SaveFile.save(stats, name: Self.fileName)
         GameCenter.shared.submit(stats.kills, to: .kills)
         GameCenter.shared.submit(stats.aimBestScore, to: .aimLab)
+        CloudSync.shared.push()
+    }
+
+    /// Takes the statistics recorded on another device.
+    func adopt(_ remote: PlayerStats) {
+        stats = remote
+        SaveFile.save(stats, name: Self.fileName)
     }
 
     func reset() {
@@ -103,5 +112,6 @@ final class StatsStore {
     func erase() {
         stats = PlayerStats()
         SaveFile.delete(name: Self.fileName)
+        CloudSync.shared.erase()
     }
 }

@@ -118,6 +118,8 @@ final class GameSession: FrameDriver {
     var dummies: [Dummy] = []
     var projectiles: [GrenadeProjectile] = []
     var smokes: [SmokeCloud] = []
+    var fires: [FireZone] = []
+    var decoys: [DecoyBeacon] = []
     var pickups: [Pickup] = []
     var effects = EffectsSystem()
     var targets: [AimTarget] = []
@@ -140,6 +142,8 @@ final class GameSession: FrameDriver {
     var moneyPopups: [MoneyPopup] = []
     var matchXP = 0
     var deathmatchTimeLeft: Float = MatchRules.deathmatchTime
+    var flags: [Team: FlagState] = [:]
+    var waveBreak: Float = 0
     var hillIndex = 0
     var hillTimer: Float = MatchRules.hillMoveTime
     // Network
@@ -274,11 +278,19 @@ final class GameSession: FrameDriver {
             currentSlot = 1
         case .freeTraining:
             slots = [3: InventoryItem(.knife), 1: InventoryItem(.ak47), 2: InventoryItem(.glock)]
-            grenades = [.heGrenade: 1, .flashbang: 2, .smokeGrenade: 1]
+            grenades = [.heGrenade: 1, .flashbang: 2, .smokeGrenade: 1, .incendiary: 1, .decoy: 1]
             armor = 100
             helmet = true
             currentSlot = 1
-        case .teamDeathmatch, .kingOfTheHill, .freeForAll:
+        case .survival:
+            if slots[1] == nil && slots[2] == nil {
+                slots = [3: InventoryItem(.knife), 2: InventoryItem(playerTeam.startPistol)]
+            } else {
+                slots[3] = InventoryItem(.knife)
+            }
+            currentSlot = slots[1] != nil ? 1 : 2
+            spawnProtection = MatchRules.spawnProtection
+        case .teamDeathmatch, .kingOfTheHill, .captureTheFlag, .freeForAll:
             if slots[1] == nil && slots[2] == nil {
                 slots = [3: InventoryItem(.knife), 2: InventoryItem(playerTeam.startPistol),
                          1: InventoryItem(playerTeam == .terrorist ? .ak47 : .m4a1)]
@@ -382,7 +394,8 @@ final class GameSession: FrameDriver {
 
     var canBuyNow: Bool {
         switch mode {
-        case .freeTraining, .teamDeathmatch, .kingOfTheHill, .freeForAll: return true
+        case .freeTraining, .teamDeathmatch, .kingOfTheHill, .captureTheFlag, .freeForAll: return true
+        case .survival: return waveBreak > 0
         case .aimLab, .armsRace: return false
         case .bombDefusal, .hostageRescue, .wingman:
             guard match.buyTimeLeft > 0, match.phase == .freeze || match.phase == .live else { return false }
@@ -408,6 +421,8 @@ final class GameSession: FrameDriver {
         pickups.removeAll()
         projectiles.removeAll()
         smokes.removeAll()
+        fires.removeAll()
+        decoys.removeAll()
         targets.removeAll()
         sprays.removeAll()
         effects = EffectsSystem()
@@ -685,6 +700,8 @@ final class GameSession: FrameDriver {
         if !isNetClient { updateProjectiles(dt) }
         for i in smokes.indices { smokes[i].age += dt }
         smokes.removeAll { !$0.alive }
+        updateFires(dt)
+        if !isNetClient { updateDecoys(dt) }
         for i in pickups.indices { pickups[i].step(dt: dt, world: world) }
         flashBlind = max(0, flashBlind - dt)
         damageFlash = max(0, damageFlash - dt * 1.6)
@@ -799,6 +816,13 @@ final class GameSession: FrameDriver {
         }
     }
 
+    func velocity(of c: Combatant) -> Vec3 {
+        switch c {
+        case .player: body.velocity
+        case .bot(let i): bots.indices.contains(i) ? bots[i].body.velocity : .zero
+        }
+    }
+
     func isAlive(_ c: Combatant) -> Bool {
         switch c {
         case .player: !dead
@@ -895,6 +919,7 @@ final class GameSession: FrameDriver {
             frame.opaque.append(contentsOf: SoldierRenderer.instances(h.look, light: world.brightness(at: h.body.position + Vec3(0, 1, 0)), colorblind: colorblind))
         }
         appendBomb(to: &frame)
+        if mode == .captureTheFlag { appendFlags(to: &frame, time: time) }
         for p in projectiles { frame.opaque.append(contentsOf: p.instances(light: world.brightness(at: p.position))) }
         for p in pickups { frame.opaque.append(contentsOf: p.instances(light: world.brightness(at: p.position + Vec3(0, 0.3, 0)), time: time)) }
         for spray in sprays { frame.translucent.append(contentsOf: spray.instances()) }
@@ -915,6 +940,19 @@ final class GameSession: FrameDriver {
                                                       color: Vec4(0.62, 0.63, 0.66, 0.42 * o), light: light))
             }
         }
+        for fire in fires {
+            let glow = fire.intensity
+            for (i, c) in fire.cells.enumerated() {
+                let flicker = 0.75 + 0.25 * sin(time * 11 + Float(i) * 1.7)
+                let height = (0.35 + 0.3 * sin(time * 7 + Float(i) * 2.3)) * glow
+                frame.translucent.append(.box(center: c + Vec3(0, height / 2, 0), size: Vec3(0.9, height, 0.9),
+                                              color: Vec4(1, 0.42 * flicker + 0.1, 0.08, 0.5 * glow), emissive: true))
+            }
+        }
+        for d in decoys {
+            frame.opaque.append(contentsOf: GrenadeProjectile(kind: .decoy, position: d.position, velocity: .zero, fuse: 0)
+                .instances(light: world.brightness(at: d.position)))
+        }
         if pinPulled && settings.grenadeTrajectory && mode == .freeTraining {
             for p in trajectoryPreview() {
                 frame.translucent.append(.box(center: p, size: Vec3(repeating: 0.06), color: Vec4(1, 0.8, 0.3, 0.8), emissive: true))
@@ -926,6 +964,36 @@ final class GameSession: FrameDriver {
             frame.viewModel = viewModelInstances()
         }
         return frame
+    }
+
+    /// Each flag on its pole, on the carrier's back, or lying where it fell, with a pad marking each base.
+    private func appendFlags(to frame: inout FrameData, time: Float) {
+        for team in [Team.terrorist, .counterTerrorist] {
+            let colorblind = settings.colorblindTeams
+            let color = team == .terrorist ? (colorblind ? Vec3(0.95, 0.65, 0.15) : Vec3(0.85, 0.25, 0.15))
+                                           : (colorblind ? Vec3(0.2, 0.45, 0.95) : Vec3(0.2, 0.42, 0.9))
+            let linear = Vec4(ColorSpace.linear(color), 1)
+            let base = flagBase(team)
+            frame.translucent.append(.box(center: base + Vec3(0, 0.03, 0), size: Vec3(2.4, 0.06, 2.4), color: Vec4(linear.x, linear.y, linear.z, 0.35), emissive: true))
+            var foot = flagPosition(team)
+            var lean: Float = 0
+            switch flags[team] ?? .atBase {
+            case .carried(.player): continue
+            case .carried(let c):
+                let yaw: Float = if case .bot(let i) = c, bots.indices.contains(i) { bots[i].yaw } else { 0 }
+                foot += Vec3(-sin(yaw), 0.9, cos(yaw)) * 0.3
+                lean = 0.25
+            case .dropped: lean = 1.2
+            case .atBase: break
+            }
+            let light = world.brightness(at: foot + Vec3(0, 1, 0))
+            let pole = Mat4.translation(foot) * .rotationZ(lean)
+            frame.opaque.append(CubeInstance(model: pole * .translation(Vec3(0, 1.1, 0)) * .scale(Vec3(0.07, 2.2, 0.07)),
+                                             color: Vec4(0.85, 0.85, 0.82, 1), light: light))
+            let wave = sin(time * 4 + (team == .terrorist ? 0 : 1.5)) * 0.12
+            frame.opaque.append(CubeInstance(model: pole * .translation(Vec3(0.38, 1.95, 0)) * .rotationY(wave) * .scale(Vec3(0.7, 0.45, 0.05)),
+                                             color: linear, light: light))
+        }
     }
 
     private func appendBomb(to frame: inout FrameData) {
@@ -991,7 +1059,7 @@ final class GameSession: FrameDriver {
         for s in [1, 2, 3] {
             if let item = slots[s] { slotList.append(WeaponSlotInfo(slot: s, index: 0, weapon: item.weapon, selected: currentSlot == s, count: 0)) }
         }
-        for (i, g) in [WeaponID.heGrenade, .flashbang, .smokeGrenade].enumerated() {
+        for (i, g) in WeaponID.grenadeOrder.enumerated() {
             if let c = grenades[g], c > 0 { slotList.append(WeaponSlotInfo(slot: 4, index: i, weapon: g, selected: currentSlot == 4 && currentGrenade == g, count: c)) }
         }
         if hasBomb { slotList.append(WeaponSlotInfo(slot: 5, index: 0, weapon: .c4, selected: currentSlot == 5, count: 0)) }
@@ -1031,6 +1099,15 @@ final class GameSession: FrameDriver {
             if friendly || now - (spotted[i] ?? -100) < 2 {
                 blips.append(RadarBlip(x: b.body.position.x, z: b.body.position.z, terrorist: b.team == .terrorist, enemy: !friendly, bomb: b.hasBomb && friendly))
             }
+        }
+        if mode == .captureTheFlag {
+            for team in [Team.terrorist, .counterTerrorist] {
+                let p = flagPosition(team)
+                blips.append(RadarBlip(x: p.x, z: p.z, terrorist: team == .terrorist, enemy: false, bomb: false, flag: true))
+            }
+        }
+        for d in decoys where hostile(d.owner, .player) && d.age - d.lastShot < 1.2 {
+            blips.append(RadarBlip(x: d.position.x, z: d.position.z, terrorist: team(of: d.owner) == .terrorist, enemy: true, bomb: false))
         }
         if playerTeam == .terrorist || bomb.isPlanted {
             switch bomb {

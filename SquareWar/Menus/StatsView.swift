@@ -70,6 +70,7 @@ struct StatsView: View {
                     StatTile(title: "stats.grenades", value: "\(s.grenadesThrown)", symbol: "circle.circle.fill")
                     StatTile(title: "stats.glass", value: "\(s.glassBroken)", symbol: "square.split.diagonal.2x2.fill")
                     StatTile(title: "stats.bestStreak", value: "\(s.bestKillStreak)", symbol: "flame.fill")
+                    StatTile(title: "stats.bestWave", value: "\(s.bestSurvivalWave)/\(MatchRules.survivalWaves)", symbol: "shield.righthalf.filled")
                     StatTile(title: "stats.favouriteMap", value: s.favouriteMap.map { L10n.string($0.titleKey) } ?? "–", symbol: "map.fill")
                     StatTile(title: "stats.favouriteMode", value: s.favouriteMode.map { L10n.string("mode.\($0.rawValue)") } ?? "–", symbol: "gamecontroller.fill")
                     StatTile(title: "stats.totalTime", value: duration(s.totalSeconds), symbol: "hourglass")

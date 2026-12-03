@@ -31,11 +31,17 @@ nonisolated enum WeaponID: String, CaseIterable, Sendable {
     case knife, usp, glock, deagle, elites, fiveseven
     case m3, xm1014, mp5, p90, mac10, tmp
     case galil, famas, ak47, m4a1, sg552, aug, scout, awp, m249
-    case heGrenade, flashbang, smokeGrenade
+    case heGrenade, flashbang, smokeGrenade, incendiary, decoy
     case c4
 
     var spec: WeaponSpec { WeaponDatabase.spec(self) }
     var isGrenade: Bool { spec.category == .grenade }
+
+    /// Grenades in the order of the inventory, the buy menu and slot 4.
+    static let grenadeOrder: [WeaponID] = [.heGrenade, .flashbang, .smokeGrenade, .incendiary, .decoy]
+
+    /// How many of this grenade a soldier can carry.
+    var grenadeCap: Int { self == .flashbang ? 2 : 1 }
 }
 
 /// How a weapon looks in the hand, assembled from boxes by `WeaponModel`.
@@ -273,6 +279,13 @@ enum WeaponDatabase {
         case .smokeGrenade:
             s.category = .grenade; s.name = "Smoke Grenade"; s.fictionalName = "Fog Cube"; s.price = 300; s.damage = 0; s.magazine = 0; s.reserve = 0
             s.speed = 6.1; s.drawTime = 0.5; s.model = ModelStyle(body: Vec3(0.45, 0.47, 0.5), accent: Vec3(0.85, 0.85, 0.3), metal: steel)
+        case .incendiary:
+            s.category = .grenade; s.name = "Incendiary"; s.fictionalName = "Ember Cube"; s.price = 500; s.damage = 40
+            s.magazine = 0; s.reserve = 0; s.speed = 6.1; s.drawTime = 0.5; s.killReward = 300
+            s.model = ModelStyle(body: Vec3(0.62, 0.2, 0.08), accent: Vec3(0.95, 0.55, 0.1), metal: steel)
+        case .decoy:
+            s.category = .grenade; s.name = "Decoy"; s.fictionalName = "Echo Cube"; s.price = 50; s.damage = 0; s.magazine = 0; s.reserve = 0
+            s.speed = 6.1; s.drawTime = 0.5; s.model = ModelStyle(body: Vec3(0.3, 0.42, 0.3), accent: Vec3(0.9, 0.9, 0.85), metal: steel)
         }
         return s
     }

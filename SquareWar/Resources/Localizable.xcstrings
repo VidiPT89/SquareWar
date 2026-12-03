@@ -2109,6 +2109,91 @@
         }
       }
     },
+    "chat.flagCaptured": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ captured the flag!"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ capturou a bandeira!"
+          }
+        }
+      }
+    },
+    "chat.flagDropped": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ dropped the flag."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ deixou cair a bandeira."
+          }
+        }
+      }
+    },
+    "chat.flagReturned": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flag back home: %@."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bandeira de volta à base: %@."
+          }
+        }
+      }
+    },
+    "chat.flagTakenThem": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ took our flag!"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ roubou a nossa bandeira!"
+          }
+        }
+      }
+    },
+    "chat.flagTakenUs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ has the enemy flag!"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ tem a bandeira inimiga!"
+          }
+        }
+      }
+    },
     "chat.guardHostages": {
       "extractionState": "manual",
       "localizations": {
@@ -2190,6 +2275,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Intervalo. As equipas trocam de lado."
+          }
+        }
+      }
+    },
+    "chat.waveCleared": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wave %d cleared!"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onda %d superada!"
+          }
+        }
+      }
+    },
+    "chat.waveSoon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First wave in %d seconds. Buy now."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primeira onda daqui a %d segundos. Compra agora."
+          }
+        }
+      }
+    },
+    "chat.waveStart": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wave %d: %d enemies incoming."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onda %d: vêm aí %d inimigos."
           }
         }
       }
@@ -2789,6 +2925,23 @@
         }
       }
     },
+    "hud.enemiesLeft": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d enemies left"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faltam %d inimigos"
+          }
+        }
+      }
+    },
     "hud.ffaLeader": {
       "extractionState": "manual",
       "localizations": {
@@ -2819,6 +2972,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "%dº lugar"
+          }
+        }
+      }
+    },
+    "hud.flag.dropped": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dropped"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caída"
+          }
+        }
+      }
+    },
+    "hud.flag.home": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em casa"
+          }
+        }
+      }
+    },
+    "hud.flag.taken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taken"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Roubada"
+          }
+        }
+      }
+    },
+    "hud.flag.withYou": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With you"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contigo"
           }
         }
       }
@@ -3027,6 +3248,23 @@
         }
       }
     },
+    "hud.nextWave": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next in %d s"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próxima em %d s"
+          }
+        }
+      }
+    },
     "hud.plantHint": {
       "extractionState": "manual",
       "localizations": {
@@ -3142,6 +3380,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "E: trocar por %@"
+          }
+        }
+      }
+    },
+    "hud.wave": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wave %d/%d"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onda %d/%d"
           }
         }
       }
@@ -3448,6 +3703,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cada um por si"
+          }
+        }
+      }
+    },
+    "lan.everyoneTogether": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everyone in the same squad"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos no mesmo esquadrão"
           }
         }
       }
@@ -4574,6 +4846,40 @@
         }
       }
     },
+    "mode.captureTheFlag": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capture the flag"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capturar a bandeira"
+          }
+        }
+      }
+    },
+    "mode.captureTheFlag.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take the enemy flag from their base and bring it to yours while your own flag is home. A dropped flag goes back on a teammate's touch or after 20 seconds. First to 3 captures, or the most after 8 minutes, wins."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rouba a bandeira inimiga da base deles e leva-a para a tua enquanto a tua bandeira está em casa. Uma bandeira caída volta se um colega lhe tocar ou ao fim de 20 segundos. Ganha quem fizer primeiro 3 capturas ou quem tiver mais ao fim de 8 minutos."
+          }
+        }
+      }
+    },
     "mode.freeForAll": {
       "extractionState": "manual",
       "localizations": {
@@ -4706,6 +5012,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Segura a colina: cada segundo em que só a tua equipa lá está vale um ponto. A colina muda de sítio a cada minuto. Ganha quem chegar primeiro aos 150 pontos ou quem tiver mais pontos ao fim de 8 minutos."
+          }
+        }
+      }
+    },
+    "mode.survival": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Survival"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sobrevivência"
+          }
+        }
+      }
+    },
+    "mode.survival.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold out against 10 waves of enemies that get stronger each time. Between waves you can buy anywhere and the fallen come back. The squad loses when everyone is down at once."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aguenta 10 ondas de inimigos, cada vez mais fortes. Entre ondas podes comprar em qualquer sítio e quem caiu volta. O esquadrão perde quando caem todos ao mesmo tempo."
           }
         }
       }
@@ -4893,6 +5233,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Colega abatido"
+          }
+        }
+      }
+    },
+    "money.waveCleared": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wave cleared"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onda superada"
           }
         }
       }
@@ -5165,6 +5522,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%d jogadores"
+          }
+        }
+      }
+    },
+    "play.squad": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Squad of %d"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esquadrão de %d"
           }
         }
       }
@@ -6019,6 +6393,23 @@
         }
       }
     },
+    "round.reason.flagsCaptured": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The flags decided it"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As bandeiras decidiram"
+          }
+        }
+      }
+    },
     "round.reason.hillHeld": {
       "extractionState": "manual",
       "localizations": {
@@ -6070,6 +6461,23 @@
         }
       }
     },
+    "round.reason.squadDown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The squad fell"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O esquadrão caiu"
+          }
+        }
+      }
+    },
     "round.reason.timeExpired": {
       "extractionState": "manual",
       "localizations": {
@@ -6083,6 +6491,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "O tempo acabou"
+          }
+        }
+      }
+    },
+    "round.reason.wavesSurvived": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every wave survived"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas as ondas superadas"
           }
         }
       }
@@ -6739,13 +7164,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "XP, levels, unlocks, achievements, challenges, missions, statistics and tips seen are deleted from this device. This cannot be undone. Settings are kept."
+            "value": "XP, levels, unlocks, achievements, challenges, missions, statistics and tips seen are deleted from this device and from your iCloud. This cannot be undone. Settings are kept."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "O XP, os níveis, os desbloqueios, as conquistas, os desafios, as missões, as estatísticas e as dicas já vistas são apagados deste dispositivo. Não é possível desfazer. As definições mantêm-se."
+            "value": "O XP, os níveis, os desbloqueios, as conquistas, os desafios, as missões, as estatísticas e as dicas já vistas são apagados deste dispositivo e da tua iCloud. Não é possível desfazer. As definições mantêm-se."
           }
         }
       }
@@ -6773,13 +7198,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Square War collects no personal data. Progress, statistics and settings are kept only on this device. Game Center, when you sign in, is handled by Apple."
+            "value": "Square War collects no personal data. Progress, statistics and settings are kept on this device. With iCloud on, progress and statistics are also kept in your own iCloud, to follow you to your other devices. Game Center, when you sign in, is handled by Apple."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Square War não recolhe dados pessoais. O progresso, as estatísticas e as definições ficam guardados apenas neste dispositivo. O Game Center, se iniciares sessão, é gerido pela Apple."
+            "value": "O Square War não recolhe dados pessoais. O progresso, as estatísticas e as definições ficam guardados neste dispositivo. Com a iCloud ligada, o progresso e as estatísticas ficam também na tua iCloud, para te acompanharem nos teus outros dispositivos. O Game Center, se iniciares sessão, é gerido pela Apple."
           }
         }
       }
@@ -6950,6 +7375,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tamanho do HUD"
+          }
+        }
+      }
+    },
+    "settings.iCloudSync": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync with iCloud"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronizar com a iCloud"
           }
         }
       }
@@ -8038,6 +8480,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Melhor série"
+          }
+        }
+      }
+    },
+    "stats.bestWave": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best survival wave"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melhor onda na sobrevivência"
           }
         }
       }

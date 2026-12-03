@@ -29,6 +29,10 @@ extension GameSession {
             return (match.teamKills[side] ?? 0, match.teamKills[side.opposite] ?? 0)
         case .kingOfTheHill:
             return (Int(match.hillPoints[side] ?? 0), Int(match.hillPoints[side.opposite] ?? 0))
+        case .captureTheFlag:
+            return (match.flagCaptures[side] ?? 0, match.flagCaptures[side.opposite] ?? 0)
+        case .survival:
+            return (match.wavesCleared, MatchRules.survivalWaves)
         case .freeForAll:
             var kills: [Combatant: Int] = [.player: playerLine.kills]
             for (i, b) in bots.enumerated() { kills[.bot(i)] = b.line.kills }

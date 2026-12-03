@@ -119,6 +119,13 @@ struct NetSnapshot: Codable, Equatable {
     var bannerMVP: String?
     /// King of the Hill: hill index, points of each team and seconds before it moves.
     var hill: [Float]? = nil
+    /// Burning ground: x, y, z and age of each fire.
+    var fires: [[Float]]? = nil
+    /// Capture the flag, per team (attackers first): state (0 home, 1 carried, 2 dropped), x, y, z,
+    /// the carrier's soldier id (-1 the host, -2 nobody); then the captures of both teams.
+    var flags: [Float]? = nil
+    /// Survival: wave, waves cleared, seconds of the break.
+    var wave: [Float]? = nil
 }
 
 /// Something that happened once.

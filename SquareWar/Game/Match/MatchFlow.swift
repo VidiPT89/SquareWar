@@ -36,10 +36,21 @@ extension GameSession {
         match.hillPoints = [.terrorist: 0, .counterTerrorist: 0]
         hillIndex = 0
         hillTimer = MatchRules.hillMoveTime
+        fires.removeAll()
+        decoys.removeAll()
+        if mode == .captureTheFlag { setupFlags() }
         createBots()
         if isNetHost { setupNetwork() }
         if isRoundBased {
             startRound(first: true)
+        } else if mode == .survival {
+            match.phase = .live
+            for i in bots.indices {
+                bots[i].respawn(at: playerSpawnPoint(), keepGear: false)
+                if bots[i].remotePeer == nil { equipSurvivalBot(i, wave: 1) }
+            }
+            spawn()
+            setupSurvival()
         } else {
             match.phase = .live
             for i in bots.indices { respawnBot(i, keepGear: false) }
@@ -54,7 +65,7 @@ extension GameSession {
         var id = 0
         for team in [Team.terrorist, .counterTerrorist] {
             // Free for all: the same number of soldiers, every one of them on their own.
-            let count = team == playerTeam ? perTeam - 1 : perTeam
+            let count = team == playerTeam ? perTeam - 1 : (mode == .survival ? 0 : perTeam)
             for _ in 0..<max(0, count) {
                 let name = names.isEmpty ? "Bot \(id + 1)" : names.removeFirst()
                 var bot = Bot(id: id, name: name, team: team, difficulty: config.difficulty, rng: &rng)
@@ -187,10 +198,14 @@ extension GameSession {
                     updateHill(dt)
                 case .freeForAll:
                     updateFreeForAll(dt)
+                case .captureTheFlag:
+                    updateCaptureTheFlag(dt)
+                case .survival:
+                    updateSurvival(dt)
                 default:
                     break
                 }
-                for i in bots.indices where !bots[i].alive {
+                for i in bots.indices where !bots[i].alive && mode.respawnsInMatch {
                     if bots[i].deathTimer > MatchRules.respawnDelay && !matchOver { respawnBot(i, keepGear: false) }
                 }
             }
@@ -685,6 +700,14 @@ extension GameSession {
             hud.set(\.scoreT, Int(match.hillPoints[.terrorist] ?? 0))
             hud.set(\.scoreCT, Int(match.hillPoints[.counterTerrorist] ?? 0))
             updateHillHUD()
+        case .captureTheFlag:
+            hud.set(\.scoreT, match.flagCaptures[.terrorist] ?? 0)
+            hud.set(\.scoreCT, match.flagCaptures[.counterTerrorist] ?? 0)
+            updateFlagHUD()
+        case .survival:
+            hud.set(\.scoreT, match.wavesCleared)
+            hud.set(\.scoreCT, match.wavesCleared)
+            updateSurvivalHUD()
         case .freeForAll:
             hud.set(\.scoreT, playerLine.kills)
             hud.set(\.scoreCT, bots.map(\.line.kills).max() ?? 0)
@@ -709,6 +732,7 @@ extension GameSession {
             if bomb.isPlanted { hud.set(\.timerText, "--:--") }
             else if isRoundBased { hud.set(\.timerText, Self.format(seconds: Int(ceil(match.roundTimeLeft)))) }
             else if mode.givesLoadout { hud.set(\.timerText, Self.format(seconds: Int(ceil(max(0, deathmatchTimeLeft))))) }
+            else if mode == .survival && waveBreak > 0 { hud.set(\.timerText, Self.format(seconds: Int(ceil(waveBreak)))) }
             else { hud.set(\.timerText, Self.format(seconds: Int(time))) }
         case .ended, .matchOver:
             break

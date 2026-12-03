@@ -86,7 +86,17 @@ struct RadarView: View {
                 rotated.fill(ring, with: .color(color.opacity(0.28)))
                 rotated.stroke(ring, with: .color(color), lineWidth: 0.6)
             }
-            for blip in hud.radarBlips {
+            for blip in hud.radarBlips where blip.flag {
+                let color = blip.terrorist ? Palette.terrorist : Palette.counterTerrorist
+                var flag = Path()
+                flag.move(to: CGPoint(x: CGFloat(blip.x), y: CGFloat(blip.z) + 1.4))
+                flag.addLine(to: CGPoint(x: CGFloat(blip.x), y: CGFloat(blip.z) - 1.6))
+                flag.addLine(to: CGPoint(x: CGFloat(blip.x) + 1.8, y: CGFloat(blip.z) - 1))
+                flag.addLine(to: CGPoint(x: CGFloat(blip.x), y: CGFloat(blip.z) - 0.4))
+                rotated.fill(flag, with: .color(color))
+                rotated.stroke(flag, with: .color(.white), lineWidth: 0.35)
+            }
+            for blip in hud.radarBlips where !blip.flag {
                 let rect = CGRect(x: CGFloat(blip.x) - 0.9, y: CGFloat(blip.z) - 0.9, width: 1.8, height: 1.8)
                 rotated.fill(Path(rect), with: .color(blip.terrorist ? Palette.terrorist : Palette.counterTerrorist))
             }

@@ -22,7 +22,7 @@ nonisolated enum SoundID: String, CaseIterable, Sendable {
     case footStone, footSand, footWood, footMetal, jump, land, hurt
     case hitFlesh, headshot, hitMarker, killConfirm
     case impactStone, impactWood, impactMetal, glassBreak, crateBreak
-    case explosion, flashPop, earRing, smokeHiss, grenadeBounce, pinPull
+    case explosion, flashPop, earRing, smokeHiss, grenadeBounce, pinPull, fireIgnite, fireCrackle
     case targetHit, targetSpawn, countdown, sessionEnd
     // Rounds
     case bombBeep, bombPlanted, bombDefused, plantStart, roundStart, roundWin, roundLose, radio, moneyEarned
@@ -126,6 +126,8 @@ nonisolated enum SoundSynth {
         case .flashPop: return mix(gunshot(0.35, crack: 1, cutoff: 6000, body: 200, decay: 22, boom: 0.3, seed: seed), click(0.05, freq: 4200, seed: seed, volume: 0.5))
         case .earRing: return earRing()
         case .smokeHiss: return hiss(2.2, seed: seed)
+        case .fireIgnite: return mix(explosion(0.7, seed: seed, volume: 0.45, brightness: 0.4), hiss(0.9, seed: seed &+ 3))
+        case .fireCrackle: return crackle(0.8, seed: seed)
         case .grenadeBounce: return mix(click(0.05, freq: 1600, seed: seed, volume: 0.45), thud(0.06, freq: 200, noiseAmount: 0.3, seed: seed, volume: 0.3))
         case .pinPull: return concat([click(0.03, freq: 2800, seed: seed, volume: 0.35), tone(0.18, freq: 3400, decay: 22, harmonics: [1], volume: 0.15)])
         case .targetHit: return mix(tone(0.25, freq: 1568, decay: 16, harmonics: [1, 0.5, 0.2], volume: 0.35), tone(0.25, freq: 2093, decay: 20, harmonics: [1], volume: 0.2))
@@ -375,6 +377,25 @@ nonisolated enum SoundSynth {
             let t = Float(i) / Float(sampleRate)
             let env = min(1, t * 20) * exp(-t * 0.9)
             s[i] = (sin(2 * .pi * 3700 * t) + sin(2 * .pi * 3711 * t) * 0.6) * env * 0.5
+        }
+        finish(&s, volume: 0.45)
+        return s
+    }
+
+    /// Burning wood: a low rumble with sharp random pops.
+    private static func crackle(_ seconds: Double, seed: UInt64) -> [Float] {
+        let n = count(seconds)
+        var noise = Noise(seed: seed)
+        var lp = OnePole(cutoff: 500)
+        var s = [Float](repeating: 0, count: n)
+        var pop: Float = 0
+        for i in 0..<n {
+            let p = Float(i) / Float(n)
+            let env = min(1, p * 10) * min(1, (1 - p) * 4)
+            let r = noise.next()
+            if abs(r) > 0.995 { pop = 1 }
+            pop *= 0.992
+            s[i] = (lp.lowpass(noise.next()) * 0.6 + noise.next() * pop * 0.8) * env
         }
         finish(&s, volume: 0.45)
         return s

@@ -227,7 +227,7 @@ struct ProgressData: Codable, Equatable {
 @Observable
 final class Progression {
     static let shared = Progression()
-    static let maxLevel = 50
+    static let maxLevel = 100
 
     private(set) var data: ProgressData
     /// The newest unlocked achievement, shown as a toast.
@@ -242,6 +242,14 @@ final class Progression {
 
     func save() {
         SaveFile.save(data, name: Self.fileName)
+        CloudSync.shared.push()
+    }
+
+    /// Takes the progress made on another device.
+    func adopt(_ remote: ProgressData) {
+        data = remote
+        refreshChallenges()
+        SaveFile.save(data, name: Self.fileName)
     }
 
     func reset() {
@@ -255,6 +263,7 @@ final class Progression {
         data = ProgressData()
         refreshChallenges()
         SaveFile.delete(name: Self.fileName)
+        CloudSync.shared.erase()
     }
 
     // MARK: Levels

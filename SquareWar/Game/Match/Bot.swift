@@ -149,7 +149,7 @@ struct Bot {
         switch slot {
         case 1: primary?.weapon ?? .knife
         case 2: pistol?.weapon ?? .knife
-        case 4: [WeaponID.heGrenade, .flashbang, .smokeGrenade].first { (grenades[$0] ?? 0) > 0 } ?? .knife
+        case 4: WeaponID.grenadeOrder.first { (grenades[$0] ?? 0) > 0 } ?? .knife
         default: .knife
         }
     }

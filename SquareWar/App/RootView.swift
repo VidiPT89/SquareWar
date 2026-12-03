@@ -9,24 +9,26 @@ import SwiftUI
 import Observation
 
 enum GameMode: String, CaseIterable, Identifiable, Hashable {
-    case freeTraining, aimLab, bombDefusal, hostageRescue, wingman, teamDeathmatch, kingOfTheHill, freeForAll, armsRace
+    case freeTraining, aimLab, bombDefusal, hostageRescue, wingman, teamDeathmatch, kingOfTheHill, captureTheFlag, freeForAll, armsRace, survival
 
     var id: String { rawValue }
     var titleKey: LocalizedStringKey { LocalizedStringKey("mode.\(rawValue)") }
     var detailKey: LocalizedStringKey { LocalizedStringKey("mode.\(rawValue).detail") }
     var isAvailable: Bool { true }
     /// Modes with teams and bots.
-    var hasBots: Bool { isRoundBased || respawnsInMatch }
+    var hasBots: Bool { isRoundBased || respawnsInMatch || self == .survival }
     /// Two sides fighting each other; in free for all everyone fights everyone.
     var hasTeams: Bool { hasBots && self != .freeForAll }
     var isRoundBased: Bool { self == .bombDefusal || self == .hostageRescue || self == .wingman }
     /// Modes played with the bomb and its sites.
     var hasBomb: Bool { self == .bombDefusal || self == .wingman }
-    var usesEconomy: Bool { isRoundBased }
+    var usesEconomy: Bool { isRoundBased || self == .survival }
     /// Match modes where the dead come back after a short wait.
-    var respawnsInMatch: Bool { self == .teamDeathmatch || self == .kingOfTheHill || self == .freeForAll || self == .armsRace }
+    var respawnsInMatch: Bool { self == .teamDeathmatch || self == .kingOfTheHill || self == .captureTheFlag || self == .freeForAll || self == .armsRace }
     /// Respawn modes where everyone starts with a rifle and can buy freely.
-    var givesLoadout: Bool { self == .teamDeathmatch || self == .kingOfTheHill || self == .freeForAll }
+    var givesLoadout: Bool { self == .teamDeathmatch || self == .kingOfTheHill || self == .captureTheFlag || self == .freeForAll }
+    /// The player's side picks no team: everyone plays together against the bots.
+    var squadOnly: Bool { self == .survival }
     var respawns: Bool { respawnsInMatch || self == .freeTraining || self == .aimLab }
     /// Maps this mode can be played on.
     var maps: [MapID] {
@@ -36,7 +38,8 @@ enum GameMode: String, CaseIterable, Identifiable, Hashable {
         case .bombDefusal, .wingman: [.sandstoneCitadel, .frostbyteStation, .harbor17, .jungleRuins]
         case .hostageRescue: [.blocktownOffice]
         case .kingOfTheHill: [.pixelArena, .sandstoneCitadel, .frostbyteStation, .harbor17, .jungleRuins]
-        case .teamDeathmatch, .freeForAll, .armsRace: [.pixelArena, .sandstoneCitadel, .frostbyteStation, .harbor17, .jungleRuins, .blocktownOffice]
+        case .captureTheFlag: [.pixelArena, .sandstoneCitadel, .frostbyteStation, .harbor17, .jungleRuins]
+        case .teamDeathmatch, .freeForAll, .armsRace, .survival: [.pixelArena, .sandstoneCitadel, .frostbyteStation, .harbor17, .jungleRuins, .blocktownOffice]
         }
     }
 
@@ -51,6 +54,8 @@ enum GameMode: String, CaseIterable, Identifiable, Hashable {
         case .kingOfTheHill: "crown.fill"
         case .freeForAll: "person.crop.circle.badge.xmark"
         case .armsRace: "arrow.triangle.2.circlepath"
+        case .captureTheFlag: "flag.2.crossed.fill"
+        case .survival: "shield.righthalf.filled"
         }
     }
 

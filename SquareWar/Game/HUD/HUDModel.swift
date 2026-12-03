@@ -54,6 +54,7 @@ struct RadarBlip: Equatable {
     var terrorist: Bool
     var enemy = true
     var bomb = false
+    var flag = false
 }
 
 struct ChatEntry: Identifiable, Equatable {
@@ -186,6 +187,8 @@ final class HUDModel {
     var armsRaceLevel = 0
     /// King of the Hill: who holds the hill and its label.
     var hill: HillStatus?
+    var flags: FlagStatus?
+    var survival: SurvivalStatus?
     /// Free for all: the player's place by kills, 1 is first.
     var ffaPlace = 1
     var canBuy = true
@@ -213,4 +216,21 @@ final class HUDModel {
     func set<T: Equatable>(_ keyPath: ReferenceWritableKeyPath<HUDModel, T>, _ value: T) {
         if self[keyPath: keyPath] != value { self[keyPath: keyPath] = value }
     }
+}
+
+/// Capture the flag: where both flags are, and how far the player is from the next stop
+/// (the enemy flag, or home when carrying it).
+struct FlagStatus: Equatable {
+    enum State: Equatable { case home, taken, dropped, withYou }
+    var ours: State
+    var theirs: State
+    var distance: Int
+}
+
+/// Survival: the wave, the enemies still up and the countdown of the break.
+struct SurvivalStatus: Equatable {
+    var wave: Int
+    var waves: Int
+    var enemies: Int
+    var nextIn: Int
 }

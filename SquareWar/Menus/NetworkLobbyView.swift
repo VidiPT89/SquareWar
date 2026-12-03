@@ -133,9 +133,9 @@ struct NetworkLobbyView: View {
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
-            if !lobbyMode.hasTeams {
+            if !lobbyMode.hasTeams || lobbyMode.squadOnly {
                 VStack(alignment: .leading, spacing: 6) {
-                    Label("lan.everyoneAlone", systemImage: lobbyMode.symbol)
+                    Label(lobbyMode.squadOnly ? "lan.everyoneTogether" : "lan.everyoneAlone", systemImage: lobbyMode.symbol)
                         .font(.system(.subheadline, design: .rounded, weight: .heavy))
                         .foregroundStyle(Palette.gold)
                     ForEach(l.players) { p in
@@ -145,7 +145,7 @@ struct NetworkLobbyView: View {
                         }
                         .font(.callout)
                     }
-                    let botCount = max(0, l.botsPerTeam * 2 - l.players.count)
+                    let botCount = max(0, (lobbyMode.squadOnly ? l.botsPerTeam : l.botsPerTeam * 2) - l.players.count)
                     if botCount > 0 {
                         Text(String(format: L10n.string("lan.bots"), botCount)).font(.caption).foregroundStyle(.secondary)
                     }
@@ -155,7 +155,7 @@ struct NetworkLobbyView: View {
                 .background(Palette.gold.opacity(0.08), in: PixelCornerShape(step: 4))
             }
             HStack(alignment: .top, spacing: 10) {
-                ForEach(lobbyMode.hasTeams ? [Team.terrorist, .counterTerrorist] : [], id: \.self) { team in
+                ForEach(lobbyMode.hasTeams && !lobbyMode.squadOnly ? [Team.terrorist, .counterTerrorist] : [], id: \.self) { team in
                     VStack(alignment: .leading, spacing: 6) {
                         Label(LocalizedStringKey(team.titleKey), systemImage: team.symbol)
                             .font(.system(.subheadline, design: .rounded, weight: .heavy))

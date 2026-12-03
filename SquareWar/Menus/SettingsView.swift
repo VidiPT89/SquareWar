@@ -96,6 +96,7 @@ struct SettingsView: View {
         if !inGame {
             SettingCard(title: "settings.data") {
                 Text("settings.data.local").font(.callout).foregroundStyle(.secondary)
+                ToggleRow(title: "settings.iCloudSync", isOn: Bindable(settings).iCloudSync)
                 Button(role: .destructive) {
                     AudioEngine.shared.play(.uiClick)
                     confirmErase = true

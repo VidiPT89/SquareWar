@@ -40,7 +40,7 @@ enum RoundPhase: Equatable {
 }
 
 enum RoundEndReason: String, Equatable {
-    case eliminated, bombExploded, bombDefused, timeExpired, hostagesRescued, killLimit, armsRaceWon, hillHeld
+    case eliminated, bombExploded, bombDefused, timeExpired, hostagesRescued, killLimit, armsRaceWon, hillHeld, flagsCaptured, wavesSurvived, squadDown
 
     var titleKey: String { "round.reason.\(rawValue)" }
 }
@@ -83,6 +83,16 @@ nonisolated enum MatchRules {
     static let deathmatchTime: Float = 600
     static let deathmatchKillLimit = 50
     /// Length of King of the Hill and free for all matches.
+    static let flagCapturesToWin = 3
+    static let flagReturnTime: Float = 20
+    static let flagTouch: Float = 1.4
+    static let survivalWaves = 10
+    static let survivalMaxEnemies = 12
+    static let survivalFirstBreak: Float = 8
+    static let survivalBreak: Float = 14
+    static let survivalWaveReward = 1_500
+    /// Grenades one soldier can carry in all.
+    static let maxGrenades = 4
     static let shortMatchTime: Float = 480
     static let freeForAllKillLimit = 25
     static let hillPointsToWin: Float = 150
@@ -154,6 +164,11 @@ struct MatchState {
     var teamKills: [Team: Int] = [.terrorist: 0, .counterTerrorist: 0]
     /// King of the Hill: seconds each team has held the hill alone.
     var hillPoints: [Team: Float] = [.terrorist: 0, .counterTerrorist: 0]
+    /// Capture the flag: flags each team brought home.
+    var flagCaptures: [Team: Int] = [.terrorist: 0, .counterTerrorist: 0]
+    /// Survival: the wave being fought (or the last one) and how many were cleared.
+    var wave = 0
+    var wavesCleared = 0
     var winnerSquad: Int?
     var switchedSides = false
 
