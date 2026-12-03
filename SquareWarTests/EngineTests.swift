@@ -185,3 +185,32 @@ struct SaveFileTests {
         #expect(SaveFile.load(PlayerStats.self, name: "stats", in: folder) == nil)
     }
 }
+
+@MainActor
+struct CloudSyncTests {
+    @Test func adoptsOnlyACopyThatWentFurther() {
+        let store = MemoryKeyValueStore()
+        let sync = CloudSync(store: store)
+        var stats = PlayerStats()
+        stats.matchesPlayed = 12
+        sync.write(stats, key: "stats", progress: CloudSync.progress(of: stats))
+        // A fresh device takes it.
+        let fresh: PlayerStats? = sync.newer(key: "stats", than: CloudSync.progress(of: PlayerStats()))
+        #expect(fresh?.matchesPlayed == 12)
+        // A device that played more keeps its own.
+        var ahead = PlayerStats()
+        ahead.matchesPlayed = 20
+        let kept: PlayerStats? = sync.newer(key: "stats", than: CloudSync.progress(of: ahead))
+        #expect(kept == nil)
+        sync.erase()
+        let gone: PlayerStats? = sync.newer(key: "stats", than: 0)
+        #expect(gone == nil)
+    }
+
+    @Test func unreadableCopiesAreIgnored() {
+        let store = MemoryKeyValueStore()
+        store.set(Data("not json".utf8), forKey: "progress")
+        let copy: ProgressData? = CloudSync(store: store).newer(key: "progress", than: 0)
+        #expect(copy == nil)
+    }
+}

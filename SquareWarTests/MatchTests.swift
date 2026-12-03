@@ -481,3 +481,101 @@ struct NewModeTests {
         session.shutdown()
     }
 }
+
+@MainActor
+struct ObjectiveModeTests {
+    private func tick(_ session: GameSession, seconds: Float) {
+        for _ in 0..<Int(seconds * GameConstants.tickRate) { session.tick(GameSession.tick) }
+    }
+
+    @Test func incendiaryBurnsAndSmokePutsItOut() {
+        let session = GameSession(config: GameConfig(mode: .freeTraining, map: .pixelArena), world: MapLibrary.make(.pixelArena))
+        session.worldDidLoad()
+        session.spawnProtection = 0
+        let feet = session.body.position
+        session.projectiles.append(GrenadeProjectile(kind: .incendiary, position: feet + Vec3(0, 0.6, 0), velocity: .zero, fuse: 2))
+        tick(session, seconds: 1.5)
+        #expect(session.fires.count == 1)
+        #expect(session.health < 100, "standing in the fire hurts")
+        session.projectiles.append(GrenadeProjectile(kind: .smokeGrenade, position: feet + Vec3(0, 0.6, 0), velocity: .zero, fuse: 3))
+        tick(session, seconds: 2)
+        #expect(session.fires.isEmpty, "smoke puts the fire out")
+        session.shutdown()
+    }
+
+    @Test func decoyDrawsEnemiesWithFakeShots() throws {
+        let config = GameConfig(mode: .teamDeathmatch, map: .pixelArena, team: .defenders, botsPerTeam: 3, difficulty: .normal)
+        let session = GameSession(config: config, world: MapLibrary.make(.pixelArena))
+        session.worldDidLoad()
+        let spot = try #require(session.world.spawnsT.first).position + Vec3(0, 0.5, 0)
+        var g = GrenadeProjectile(kind: .decoy, position: spot, velocity: .zero, fuse: 3)
+        g.owner = .player
+        session.projectiles.append(g)
+        // Other shots overwrite what a bot heard last, so watch the whole time.
+        var heard = false
+        for _ in 0..<Int(3 * GameConstants.tickRate) {
+            session.tick(GameSession.tick)
+            if session.bots.contains(where: { $0.team == .terrorist && ($0.heardPosition.map { simd_distance($0, spot) < 2 } ?? false) }) { heard = true }
+        }
+        #expect(session.decoys.count == 1)
+        #expect(heard, "enemies heard the decoy")
+        session.shutdown()
+    }
+
+    @Test func playerCapturesTheFlag() {
+        let config = GameConfig(mode: .captureTheFlag, map: .pixelArena, team: .defenders, botsPerTeam: 2, difficulty: .beginner)
+        let session = GameSession(config: config, world: MapLibrary.make(.pixelArena))
+        session.worldDidLoad()
+        let enemy = session.playerTeam.opposite
+        session.body.position = session.flagBase(enemy)
+        tick(session, seconds: 0.1)
+        #expect(session.flags[enemy] == .carried(.player))
+        session.body.position = session.flagBase(session.playerTeam)
+        tick(session, seconds: 0.1)
+        #expect(session.match.flagCaptures[session.playerTeam] == 1)
+        #expect(session.flags[enemy] == .atBase)
+        session.shutdown()
+    }
+
+    @Test func botsPlayForTheFlag() {
+        let config = GameConfig(mode: .captureTheFlag, map: .pixelArena, team: .defenders, botsPerTeam: 4, difficulty: .normal)
+        let session = GameSession(config: config, world: MapLibrary.make(.pixelArena))
+        session.worldDidLoad()
+        var taken = false
+        for _ in 0..<Int(120 * GameConstants.tickRate) {
+            session.tick(GameSession.tick)
+            if session.flags.values.contains(where: { $0 != .atBase }) { taken = true }
+        }
+        let captures = session.match.flagCaptures.values.reduce(0, +)
+        print("[flag] taken \(taken), captures \(captures)")
+        #expect(taken, "bots should take a flag within two minutes")
+        session.shutdown()
+    }
+
+    @Test func survivalWavesComeAndGo() {
+        let config = GameConfig(mode: .survival, map: .pixelArena, team: .auto, botsPerTeam: 3, difficulty: .hard)
+        let session = GameSession(config: config, world: MapLibrary.make(.pixelArena))
+        session.worldDidLoad()
+        #expect(session.bots.count == 2, "only the squad before the first wave")
+        #expect(session.canBuyNow)
+        let squad = session.bots.map(\.name)
+        tick(session, seconds: MatchRules.survivalFirstBreak + 0.5)
+        #expect(session.match.wave == 1)
+        let enemies = session.bots.indices.filter { session.bots[$0].team != session.playerTeam }
+        #expect(enemies.count == 4)
+        #expect(enemies.allSatisfy { session.bots[$0].difficulty == .beginner })
+        #expect(!session.canBuyNow)
+        let money = session.money
+        for i in enemies {
+            session.damageBot(i, zone: .head, amount: 500, weapon: .ak47, attacker: .player, direction: Vec3(0, 0, 1), point: session.bots[i].body.position, wallbang: false)
+        }
+        tick(session, seconds: 0.2)
+        #expect(session.match.wavesCleared == 1)
+        #expect(session.money > money)
+        #expect(session.canBuyNow)
+        tick(session, seconds: MatchRules.survivalBreak + 0.5)
+        #expect(session.match.wave == 2)
+        #expect(Array(session.bots.prefix(2).map(\.name)) == squad, "the squad keeps its places")
+        session.shutdown()
+    }
+}
