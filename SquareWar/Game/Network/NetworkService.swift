@@ -55,7 +55,6 @@ final class NetworkService: NSObject {
     private let decoder = JSONDecoder()
 
     var myID: String { peer?.displayName ?? "" }
-    var connectedCount: Int { session?.connectedPeers.count ?? 0 }
 
     private func makePeer() -> MCPeerID {
         let name = String(AppSettings.shared.playerName.prefix(20))

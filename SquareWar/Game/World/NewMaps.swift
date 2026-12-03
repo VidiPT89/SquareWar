@@ -34,16 +34,6 @@ nonisolated extension MapBuilder {
         }
     }
 
-    /// Stairs climbing `rise` blocks in half steps along +Z (or -Z when `step` is -1).
-    func stairsZ(fromZ: Int, step: Int, y: Int, x0: Int, x1: Int, rise: Int, block: Block, slab: Block) {
-        for i in 0..<(rise * 2) {
-            let z = fromZ + i * step
-            let fullHeight = i / 2
-            if fullHeight > 0 { fill(x0, y, z, x1, y + fullHeight - 1, z, block) }
-            fill(x0, y + fullHeight, z, x1, y + fullHeight, z, i % 2 == 0 ? slab : block)
-        }
-    }
-
     /// A small house with a pitched-looking roof, doors two blocks tall and glass windows.
     func house(_ x0: Int, _ z0: Int, _ x1: Int, _ z1: Int, y: Int, wall: Block, roof: Block, doors: [(Int, Int)]) {
         building(x0, z0, x1, z1, y: y, height: 4, wall: wall, floor: .planks, roof: roof)

@@ -14,7 +14,6 @@ enum Palette {
     static let ember = Color(red: 0.86, green: 0.36, blue: 0.08)
     static let ink = Color(red: 0.063, green: 0.063, blue: 0.063)
     static let night = Color(red: 0.106, green: 0.106, blue: 0.106)
-    static let mist = Color(red: 0.91, green: 0.91, blue: 0.91)
     static let sand = Color(red: 0.95, green: 0.89, blue: 0.76)
     static let paper = Color(red: 0.97, green: 0.95, blue: 0.9)
     static let health = Color(red: 0.36, green: 0.92, blue: 0.45)

@@ -160,7 +160,6 @@ extension GameSession {
 
     // MARK: Survival
 
-    var isSurvivalBreak: Bool { mode == .survival && waveBreak > 0 }
 
     func setupSurvival() {
         match.wave = 0

@@ -30,7 +30,6 @@ struct InputFrame {
     var pressed: Set<GameAction> = []
     var released: Set<GameAction> = []
 
-    func isHeld(_ a: GameAction) -> Bool { held.contains(a) }
     func wasPressed(_ a: GameAction) -> Bool { pressed.contains(a) }
 }
 

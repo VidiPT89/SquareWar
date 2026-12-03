@@ -14,7 +14,6 @@ nonisolated enum MapID: String, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
     var titleKey: String { "map.\(rawValue)" }
-    var isPlayable: Bool { true }
 }
 
 /// Helpers to write a map out of boxes.

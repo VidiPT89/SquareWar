@@ -121,8 +121,6 @@ struct Bot {
     var strafeDirection: Float = 1
     var strafeTimer: Float = 0
     var crouching = false
-    var jumpRequest = false
-    var walkQuietly = false
     var targetSite = 0
     var followTarget: Combatant?
     var actionProgress: Float = 0

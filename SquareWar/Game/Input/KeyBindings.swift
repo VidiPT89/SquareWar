@@ -88,13 +88,6 @@ enum KeyID: String, CaseIterable, Codable {
         }
     }
 
-    var isMouse: Bool {
-        switch self {
-        case .mouseLeft, .mouseRight, .mouseMiddle, .mouse4, .mouse5, .wheelUp, .wheelDown: true
-        default: false
-        }
-    }
-
     /// Mouse button number as reported by the system (0 left, 1 right, 2 middle...).
     var mouseButton: Int? {
         switch self {

@@ -12,7 +12,6 @@ extension Team {
     var opposite: Team { self == .terrorist ? .counterTerrorist : .terrorist }
     /// Faction name shown in the interface.
     var titleKey: String { self == .terrorist ? "team.attackers" : "team.defenders" }
-    var shortKey: String { self == .terrorist ? "team.attackers.short" : "team.defenders.short" }
     var color: Color { self == .terrorist ? Palette.terrorist : Palette.counterTerrorist }
     var startPistol: WeaponID { self == .terrorist ? .glock : .usp }
     var symbol: String { self == .terrorist ? "flame.fill" : "shield.lefthalf.filled" }

@@ -195,11 +195,6 @@ nonisolated struct NavGrid: Sendable {
         return result
     }
 
-    /// True when the link from one cell to the next needs a jump.
-    func needsJump(from a: Vec3, to b: Vec3) -> Bool {
-        b.y - a.y > 0.55
-    }
-
     /// Simple binary heap keyed by priority.
     private struct MinHeap {
         private var items: [(Float, Int)] = []

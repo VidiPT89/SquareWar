@@ -35,7 +35,6 @@ nonisolated enum WeaponID: String, CaseIterable, Sendable {
     case c4
 
     var spec: WeaponSpec { WeaponDatabase.spec(self) }
-    var isGrenade: Bool { spec.category == .grenade }
 
     /// Grenades in the order of the inventory, the buy menu and slot 4.
     static let grenadeOrder: [WeaponID] = [.heGrenade, .flashbang, .smokeGrenade, .incendiary, .decoy]
