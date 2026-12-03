@@ -10,14 +10,17 @@
 - [x] Spectator mode for running network matches and a map editor
 - [x] Local network play in every match mode
 - [x] Progression, achievements, challenges, Game Center
-- [x] Saves with versions and backups, iCloud sync
+- [x] Saves with versions and backups, iCloud sync (custom maps included)
+- [x] Match and campaign music, VoiceOver labels and states in the menus
+- [x] App Store texts in English and Portuguese and a privacy policy
 - [ ] Test on a range of real iPhones, iPads and Macs, and measure frame rates
-- [ ] App Store screenshots, trailer, descriptions in English and Portuguese, TestFlight
+- [ ] App Store screenshots at Apple's sizes, trailer, TestFlight
 
 ## Later
 
-- More maps for capture the flag and wingman (a metro station, a village, rooftops)
-- Cosmetic avatars, player cards and knives
+- Custom maps in network matches, sent from the host to every player
+- Campaign chapters on custom maps
+- More music, one loop per map
 
 ## Not planned
 

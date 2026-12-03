@@ -46,7 +46,7 @@
 
 ### Ten maps
 
-Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins, Pixel Arena, Metro Line (an underground station), Millbrook Village, Reactor Plant and Skyline Rooftops (railed roofs high above the street), each with its own sky, its own synthesised ambience (wind, cold wind, waves and gulls, insects and birds, office hum), optional falling snow or drifting dust, ladders, breakable glass and wood, named zones on the radar and spots the bots know for holding and throwing grenades. Broken blocks are restored every round.
+Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins, Pixel Arena, Metro Line (an underground station), Millbrook Village, Reactor Plant and Skyline Rooftops (walled roofs high above the street), each with its own sky, its own synthesised ambience (wind, cold wind, waves and gulls, insects and birds, office hum), optional falling snow or drifting dust, ladders, breakable glass and wood, named zones on the radar and spots the bots know for holding and throwing grenades. Broken blocks are restored every round.
 
 ### Bots that play as a team
 
@@ -63,7 +63,7 @@ Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins,
 - ✅ 16 achievements and 3 leaderboards in **Game Center** (see [docs/GameCenter.md](docs/GameCenter.md)), daily and weekly challenges, stars per map, and statistics by mode and map (K/D, accuracy, headshots, best kill streak, time played, favourite weapon, map and mode, win rate)
 - ✅ **Safe saves**: progress and statistics are versioned, keep a backup of the previous save and recover from a damaged file
 - ✅ **Backups**: export progress and statistics to a file and restore them on any device
-- ✅ **iCloud sync**: progress and statistics follow you to your other iPhone, iPad or Mac signed in to the same iCloud (can be turned off)
+- ✅ **iCloud sync**: progress, statistics and the maps you build follow you to your other iPhone, iPad or Mac signed in to the same iCloud (can be turned off)
 - ✅ **Five grenades**: HE, flashbang, smoke, incendiary (burning ground that smoke puts out) and decoy (fake shots that draw enemies and show on their radar)
 
 ### Engine and presentation
@@ -77,7 +77,7 @@ Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins,
 - ✅ **Kill-cam**: after a death the camera turns to the killer and shows their weapon, the health they kept and the distance
 - ✅ **Arsenal**: every weapon in a turning 3D view with your finish, its numbers and its recoil pattern
 - ✅ **First-match tips** that show once each, when they become useful (buying, the bomb, grenades, the scoreboard, the radio)
-- ✅ **Spatial audio**: HRTF and reverb with AVAudioEngine; every sound is synthesised in code
+- ✅ **Spatial audio**: HRTF and reverb with AVAudioEngine; every sound is synthesised in code, including the music: a loop for the menus, a tense one for matches and a march for the campaign
 
 ### Every platform
 
@@ -175,12 +175,12 @@ The screenshots above are rendered by these tests. On an Apple Silicon Mac a 160
 - ✅ **Modo espectador**: outro dispositivo na mesma rede pode entrar numa partida a decorrer para ver
 - ✅ **Cosméticos**: acabamentos de armas e facas, avatares, cartões de jogador, uniformes e sprays, alguns ganhos com estrelas da campanha
 - ✅ **Cópias de segurança**: exportar e importar o progresso e as estatísticas num ficheiro
-- ✅ **Sincronização com a iCloud**: o progresso e as estatísticas acompanham-te nos teus outros iPhone, iPad ou Mac com a mesma iCloud (pode ser desligada)
+- ✅ **Sincronização com a iCloud**: o progresso, as estatísticas e os mapas que constróis acompanham-te nos teus outros iPhone, iPad ou Mac com a mesma iCloud (pode ser desligada)
 - ✅ **Cinco granadas**: HE, flash, fumo, incendiária (chão a arder que o fumo apaga) e de distração (tiros falsos que atraem os inimigos e aparecem no radar deles)
 - ✅ **Kill-cam, Arsenal e dicas**: depois de morrer, a câmara mostra quem te abateu; o Arsenal mostra cada arma em 3D com os valores e o padrão de recuo; dicas curtas aparecem uma vez nas primeiras partidas
 - ✅ **Rede local**: cria ou entra numa partida na mesma rede Wi-Fi, até 10 jogadores, com bots nos lugares vazios, em todos os modos de partida
 - ✅ **Motor Metal próprio**: chunks de 16³ gerados em paralelo, oclusão ambiente, luz do céu e de candeeiros, MSAA 4x
-- ✅ **Som espacial** sintetizado em código, sem ficheiros de áudio
+- ✅ **Som espacial** sintetizado em código, sem ficheiros de áudio, incluindo a música do menu, das partidas e da campanha
 - ✅ **Todas as plataformas**: teclado e rato no Mac com teclas configuráveis, joystick, botões móveis e giroscópio no iPhone e iPad, comandos de jogo
 - ✅ **Bilingue** (Português de Portugal e Inglês) e **temas** Sistema, Claro e Escuro
 - ✅ **Definições para todos**: volumes separados para armas, passos, ambiente e interface, tamanho e opacidade do HUD, opacidade da mira, disposição para canhotos, poupança de bateria, fogo amigo opcional, indicador de acerto, bússola com os locais, mira que escurece sobre fundo claro e um botão para apagar os dados locais; prolongamento depois de um empate; **mudar de equipa** no menu de pausa

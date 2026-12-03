@@ -4665,13 +4665,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Build your own maps block by block, then play them with bots. Maps are 64 by 64 blocks and saved on this device."
+            "value": "Build your own maps block by block, then play them with bots. Maps are 64 by 64 blocks, saved on this device and, with iCloud on, on your other devices too."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Constrói os teus mapas bloco a bloco e joga-os com bots. Os mapas têm 64 por 64 blocos e ficam guardados neste dispositivo."
+            "value": "Constrói os teus mapas bloco a bloco e joga-os com bots. Os mapas têm 64 por 64 blocos e ficam guardados neste dispositivo e, com a iCloud ligada, também nos teus outros dispositivos."
           }
         }
       }
@@ -10377,13 +10377,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Square War collects no personal data. Progress, statistics and settings are kept on this device. With iCloud on, progress and statistics are also kept in your own iCloud, to follow you to your other devices. Game Center, when you sign in, is handled by Apple."
+            "value": "Square War collects no personal data. Progress, statistics, settings and your maps are kept on this device. With iCloud on, progress, statistics and maps are also kept in your own iCloud, to follow you to your other devices. Game Center, when you sign in, is handled by Apple."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Square War não recolhe dados pessoais. O progresso, as estatísticas e as definições ficam guardados neste dispositivo. Com a iCloud ligada, o progresso e as estatísticas ficam também na tua iCloud, para te acompanharem nos teus outros dispositivos. O Game Center, se iniciares sessão, é gerido pela Apple."
+            "value": "O Square War não recolhe dados pessoais. O progresso, as estatísticas, as definições e os teus mapas ficam guardados neste dispositivo. Com a iCloud ligada, o progresso, as estatísticas e os mapas ficam também na tua iCloud, para te acompanharem nos teus outros dispositivos. O Game Center, se iniciares sessão, é gerido pela Apple."
           }
         }
       }

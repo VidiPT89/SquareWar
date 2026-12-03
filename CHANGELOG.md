@@ -6,6 +6,11 @@ All notable changes to Square War are listed here. The format follows [Keep a Ch
 
 ### Added
 
+- Music for matches (tense and quiet, so footsteps stay clear) and a march for the campaign, with a setting to turn match music off.
+- Maps built in the editor sync through iCloud, deletions included.
+- A button to step back through the editor's blocks on touch screens, and the use button in the editor for box corners.
+- VoiceOver says which mode, map, chapter, settings tab or item is chosen, which are locked and how many stars a chapter has.
+- App Store texts in English and Portuguese and a privacy policy (docs/APP_STORE.md, docs/PRIVACY.md).
 - Wingman: two against two on a single bomb site, with 90-second rounds and a 12-round match (16 in a long match).
 - King of the hill: a team scores a point for every second it holds the hill alone; the hill moves every minute. First to 150 points or the most points after 8 minutes.
 - Free for all: no teams, first to 25 kills or the most kills after 8 minutes, with its own scoreboard and top bar.
@@ -44,6 +49,9 @@ All notable changes to Square War are listed here. The format follows [Keep a Ch
 - `PRIVACY.md` and this changelog.
 
 ### Changed
+
+- Skyline Rooftops has solid parapets with windows instead of glass railings, so the bots reach the sites instead of trading shots across the roofs.
+- The bomb tactics test runs on all eight bomb maps with a fixed seed.
 
 - New slogan on the splash screen and the main menu: "Small Blocks. Big Battles." / "Pequenos Blocos. Grandes Batalhas.".
 - Test runs no longer write to the player's saves.

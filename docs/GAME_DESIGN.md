@@ -76,7 +76,7 @@ Off by default. When on, bullets, fire and grenades hurt teammates at half stren
 | Metro Line | Underground station: depot at A, ticket hall at B | A, B |
 | Millbrook Village | Farming village: barn at A, market square at B | A, B |
 | Reactor Plant | Power plant: cooling tower at A, reactor hall at B | A, B |
-| Skyline Rooftops | Railed rooftops and bridges: helipad at A, billboard roof at B | A, B |
+| Skyline Rooftops | Walled rooftops (parapets with windows) and railed bridges: helipad at A, billboard roof at B | A, B |
 
 ## Aim assist
 
