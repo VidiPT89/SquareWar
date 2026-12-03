@@ -55,6 +55,42 @@ enum Appearance: String, CaseIterable, Identifiable {
     }
 }
 
+/// One tap for the graphics settings: view distance, particles and shadows together.
+enum GraphicsPreset: String, CaseIterable, Identifiable {
+    case low, medium, high, ultra
+    var id: String { rawValue }
+    var titleKey: LocalizedStringKey { LocalizedStringKey("settings.preset.\(rawValue)") }
+    var viewDistance: Double {
+        switch self {
+        case .low: 72
+        case .medium: 112
+        case .high: 160
+        case .ultra: 220
+        }
+    }
+    var particles: ParticleQuality {
+        switch self {
+        case .low: .low
+        case .medium: .medium
+        case .high, .ultra: .high
+        }
+    }
+    var shadows: Bool { self != .low }
+}
+
+extension AppSettings {
+    func apply(_ preset: GraphicsPreset) {
+        viewDistance = preset.viewDistance
+        particleQuality = preset.particles
+        shadows = preset.shadows
+    }
+
+    /// The preset matching the current values, if any.
+    var graphicsPreset: GraphicsPreset? {
+        GraphicsPreset.allCases.first { $0.viewDistance == viewDistance && $0.particles == particleQuality && $0.shadows == shadows }
+    }
+}
+
 enum ParticleQuality: Int, CaseIterable, Identifiable {
     case low, medium, high
 
@@ -128,6 +164,9 @@ final class AppSettings {
     var haptics: Bool { didSet { save(haptics, "haptics") } }
     var autoFire: Bool { didSet { save(autoFire, "autoFire") } }
     var gyroSensitivity: Double { didSet { save(gyroSensitivity, "gyroSensitivity") } }
+    /// Controller sticks: how far a stick must move before it counts, and how fast the right stick turns.
+    var stickDeadZone: Double { didSet { save(stickDeadZone, "stickDeadZone") } }
+    var stickSensitivity: Double { didSet { save(stickSensitivity, "stickSensitivity") } }
     var keyBindings: KeyBindings { didSet { saveJSON(keyBindings, "keyBindings") } }
     /// Offsets of the touch buttons moved by the player, by button id, in points.
     var touchLayout: [String: CGPoint] { didSet { saveJSON(touchLayout.mapValues { [$0.x, $0.y] }, "touchLayout") } }
@@ -226,6 +265,8 @@ final class AppSettings {
         showCompass = d.object(forKey: "showCompass") as? Bool ?? true
         adaptiveCrosshair = d.object(forKey: "adaptiveCrosshair") as? Bool ?? true
         friendlyFire = d.bool(forKey: "friendlyFire")
+        stickDeadZone = d.object(forKey: "stickDeadZone") as? Double ?? 0.14
+        stickSensitivity = d.object(forKey: "stickSensitivity") as? Double ?? 1
         weatherEffects = d.object(forKey: "weatherEffects") as? Bool ?? true
         showKillFeed = d.object(forKey: "showKillFeed") as? Bool ?? true
         showRadar = d.object(forKey: "showRadar") as? Bool ?? true

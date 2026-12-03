@@ -283,12 +283,18 @@ final class InputManager {
 
         // Game controllers
         if let pad = GCController.current?.extendedGamepad {
-            let l = Vec2(pad.leftThumbstick.xAxis.value, pad.leftThumbstick.yAxis.value)
-            if simd_length(l) > 0.15 { move += l }
-            let r = Vec2(pad.rightThumbstick.xAxis.value, pad.rightThumbstick.yAxis.value)
-            if simd_length(r) > 0.12 {
+            let dead = Float(AppSettings.shared.stickDeadZone)
+            /// Past the dead zone the stick is rescaled so it still reaches full speed.
+            func shaped(_ v: Vec2) -> Vec2 {
+                let length = simd_length(v)
+                guard length > dead else { return .zero }
+                return v / length * min(1, (length - dead) / max(0.01, 1 - dead))
+            }
+            move += shaped(Vec2(pad.leftThumbstick.xAxis.value, pad.leftThumbstick.yAxis.value))
+            let r = shaped(Vec2(pad.rightThumbstick.xAxis.value, pad.rightThumbstick.yAxis.value))
+            if r != .zero {
                 let curve = r * simd_length(r)
-                look += Vec2(curve.x, curve.y * (invertY ? -1 : 1)) * dt * 3.2 * (sensitivity / 2.5)
+                look += Vec2(curve.x, curve.y * (invertY ? -1 : 1)) * dt * 3.2 * (sensitivity / 2.5) * Float(AppSettings.shared.stickSensitivity)
             }
             for action in BindableAction.allCases {
                 guard let gameAction = action.gameAction else { continue }

@@ -127,6 +127,10 @@ struct SettingsView: View {
             SliderRow(title: "settings.zoomSensitivity", value: $s.zoomSensitivity, range: 0.2...2, step: 0.05) { String(format: "%.2f", $0) }
             ToggleRow(title: "settings.invertY", isOn: $s.invertY)
         }
+        SettingCard(title: "settings.controls.controller") {
+            SliderRow(title: "settings.stickSensitivity", value: $s.stickSensitivity, range: 0.4...2.5, step: 0.05) { String(format: "%.2f", $0) }
+            SliderRow(title: "settings.stickDeadZone", value: $s.stickDeadZone, range: 0.02...0.4, step: 0.01) { "\(Int(($0 * 100).rounded()))%" }
+        }
         #if os(iOS)
         SettingCard(title: "settings.controls.touch") {
             SliderRow(title: "settings.touchSize", value: $s.touchControlScale, range: 0.7...1.4, step: 0.05) { "\(Int($0 * 100))%" }
@@ -157,6 +161,17 @@ struct SettingsView: View {
     @ViewBuilder private var graphics: some View {
         @Bindable var s = settings
         SettingCard(title: "settings.graphics.display") {
+            HStack(spacing: 6) {
+                ForEach(GraphicsPreset.allCases) { preset in
+                    Button {
+                        AudioEngine.shared.play(.uiClick)
+                        settings.apply(preset)
+                    } label: {
+                        Text(preset.titleKey).frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(VoxelButtonStyle(kind: settings.graphicsPreset == preset ? .primary : .secondary, compact: true))
+                }
+            }
             SliderRow(title: "settings.fov", value: $s.fieldOfView, range: 70...110, step: 1) { "\(Int($0))°" }
             SliderRow(title: "settings.viewDistance", value: $s.viewDistance, range: 48...220, step: 4) { "\(Int($0))" }
             HStack {
@@ -165,6 +180,7 @@ struct SettingsView: View {
                 Picker("settings.fpsLimit", selection: $s.fpsLimit) {
                     Text(verbatim: "30").tag(30)
                     Text(verbatim: "60").tag(60)
+                    Text(verbatim: "90").tag(90)
                     Text(verbatim: "120").tag(120)
                 }
                 .pickerStyle(.segmented)
