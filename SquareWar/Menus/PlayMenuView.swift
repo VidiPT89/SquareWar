@@ -209,6 +209,10 @@ struct MapThumbnail: View {
         case .blocktownOffice: (Color(red: 0.6, green: 0.7, blue: 0.85), Color(red: 0.8, green: 0.8, blue: 0.78), Color(red: 0.5, green: 0.5, blue: 0.52), Color(red: 0.6, green: 0.85, blue: 0.95))
         case .jungleRuins: (Color(red: 0.55, green: 0.75, blue: 0.7), Color(red: 0.45, green: 0.5, blue: 0.42), Color(red: 0.3, green: 0.5, blue: 0.22), Color(red: 0.45, green: 0.68, blue: 0.28))
         case .pixelArena: (Color(red: 0.25, green: 0.2, blue: 0.4), Color(red: 0.9, green: 0.3, blue: 0.5), Color(red: 0.2, green: 0.2, blue: 0.3), Color(red: 0.3, green: 0.9, blue: 0.9))
+        case .metroLine: (Color(red: 0.3, green: 0.32, blue: 0.36), Color(red: 0.62, green: 0.62, blue: 0.6), Color(red: 0.42, green: 0.42, blue: 0.44), Color(red: 0.2, green: 0.4, blue: 0.85))
+        case .millbrookVillage: (Color(red: 0.5, green: 0.7, blue: 0.95), Color(red: 0.92, green: 0.88, blue: 0.8), Color(red: 0.4, green: 0.62, blue: 0.3), Color(red: 0.75, green: 0.3, blue: 0.2))
+        case .reactorPlant: (Color(red: 0.6, green: 0.64, blue: 0.7), Color(red: 0.7, green: 0.7, blue: 0.68), Color(red: 0.5, green: 0.5, blue: 0.5), Color(red: 0.95, green: 0.78, blue: 0.1))
+        case .skylineRooftops: (Color(red: 0.95, green: 0.6, blue: 0.45), Color(red: 0.6, green: 0.35, blue: 0.3), Color(red: 0.35, green: 0.36, blue: 0.4), Color(red: 1, green: 0.48, blue: 0))
         case .aimRange: (Color(red: 0.95, green: 0.62, blue: 0.4), Color(red: 0.78, green: 0.78, blue: 0.76), Color(red: 0.34, green: 0.35, blue: 0.37), Color(red: 0.9, green: 0.22, blue: 0.2))
         }
     }

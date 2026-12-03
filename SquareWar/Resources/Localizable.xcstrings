@@ -5271,6 +5271,40 @@
         }
       }
     },
+    "map.metroLine": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metro Line"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metro Line"
+          }
+        }
+      }
+    },
+    "map.millbrookVillage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Millbrook Village"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Millbrook Village"
+          }
+        }
+      }
+    },
     "map.pixelArena": {
       "extractionState": "manual",
       "localizations": {
@@ -5288,6 +5322,23 @@
         }
       }
     },
+    "map.reactorPlant": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reactor Plant"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reactor Plant"
+          }
+        }
+      }
+    },
     "map.sandstoneCitadel": {
       "extractionState": "manual",
       "localizations": {
@@ -5301,6 +5352,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sandstone Citadel"
+          }
+        }
+      }
+    },
+    "map.skylineRooftops": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skyline Rooftops"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skyline Rooftops"
           }
         }
       }
@@ -11221,6 +11289,40 @@
         }
       }
     },
+    "zone.barn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barn"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Celeiro"
+          }
+        }
+      }
+    },
+    "zone.billboard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Billboard"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Painel"
+          }
+        }
+      }
+    },
     "zone.blueBase": {
       "extractionState": "manual",
       "localizations": {
@@ -11285,6 +11387,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Contentores"
+          }
+        }
+      }
+    },
+    "zone.coolingTower": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cooling tower"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Torre de arrefecimento"
           }
         }
       }
@@ -11374,6 +11493,23 @@
         }
       }
     },
+    "zone.depot": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depot"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oficina"
+          }
+        }
+      }
+    },
     "zone.eastAlley": {
       "extractionState": "manual",
       "localizations": {
@@ -11404,6 +11540,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plataforma leste"
+          }
+        }
+      }
+    },
+    "zone.eastFields": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "East fields"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Campos leste"
           }
         }
       }
@@ -11459,6 +11612,40 @@
         }
       }
     },
+    "zone.eastRoofs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "East roofs"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telhados leste"
+          }
+        }
+      }
+    },
+    "zone.eastTunnel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "East tunnel"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Túnel leste"
+          }
+        }
+      }
+    },
     "zone.firingLine": {
       "extractionState": "manual",
       "localizations": {
@@ -11506,6 +11693,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hangar"
+          }
+        }
+      }
+    },
+    "zone.helipad": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Helipad"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heliporto"
           }
         }
       }
@@ -11591,6 +11795,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Túneis inferiores"
+          }
+        }
+      }
+    },
+    "zone.market": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Market"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mercado"
           }
         }
       }
@@ -11782,6 +12003,23 @@
         }
       }
     },
+    "zone.platforms": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Platforms"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plataformas"
+          }
+        }
+      }
+    },
     "zone.quay": {
       "extractionState": "manual",
       "localizations": {
@@ -11795,6 +12033,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cais"
+          }
+        }
+      }
+    },
+    "zone.reactorHall": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reactor hall"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sala do reator"
           }
         }
       }
@@ -11935,6 +12190,23 @@
         }
       }
     },
+    "zone.ticketHall": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ticket hall"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilheteira"
+          }
+        }
+      }
+    },
     "zone.tower": {
       "extractionState": "manual",
       "localizations": {
@@ -12037,6 +12309,23 @@
         }
       }
     },
+    "zone.westFields": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "West fields"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Campos oeste"
+          }
+        }
+      }
+    },
     "zone.westRoad": {
       "extractionState": "manual",
       "localizations": {
@@ -12050,6 +12339,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Estrada oeste"
+          }
+        }
+      }
+    },
+    "zone.westRoofs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "West roofs"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telhados oeste"
+          }
+        }
+      }
+    },
+    "zone.westTunnel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "West tunnel"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Túnel oeste"
+          }
+        }
+      }
+    },
+    "zone.westYard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "West yard"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pátio oeste"
+          }
+        }
+      }
+    },
+    "zone.yard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yard"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pátio"
           }
         }
       }

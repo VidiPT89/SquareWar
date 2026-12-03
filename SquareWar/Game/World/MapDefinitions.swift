@@ -9,7 +9,8 @@ import Foundation
 import simd
 
 nonisolated enum MapID: String, CaseIterable, Identifiable, Sendable {
-    case sandstoneCitadel, frostbyteStation, harbor17, blocktownOffice, jungleRuins, pixelArena, aimRange
+    case sandstoneCitadel, frostbyteStation, harbor17, blocktownOffice, jungleRuins, pixelArena
+    case metroLine, millbrookVillage, reactorPlant, skylineRooftops, aimRange
 
     var id: String { rawValue }
     var titleKey: String { "map.\(rawValue)" }
@@ -132,6 +133,10 @@ nonisolated enum MapLibrary {
         case .blocktownOffice: world = blocktownOffice()
         case .jungleRuins: world = jungleRuins()
         case .pixelArena: world = pixelArena()
+        case .metroLine: world = metroLine()
+        case .millbrookVillage: world = millbrookVillage()
+        case .reactorPlant: world = reactorPlant()
+        case .skylineRooftops: world = skylineRooftops()
         }
         world.buildNav()
         return world

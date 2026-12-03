@@ -30,7 +30,10 @@ nonisolated extension MapID {
         case .sandstoneCitadel, .pixelArena: .wind
         case .frostbyteStation: .coldWind
         case .harbor17: .harbor
-        case .jungleRuins: .jungle
+        case .jungleRuins, .millbrookVillage: .jungle
+        case .metroLine: .interior
+        case .reactorPlant: .wind
+        case .skylineRooftops: .coldWind
         case .blocktownOffice, .aimRange: .interior
         }
     }

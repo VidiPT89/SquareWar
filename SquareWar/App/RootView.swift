@@ -37,12 +37,12 @@ enum GameMode: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .aimLab: [.aimRange]
         case .freeTraining: MapID.allCases.filter { $0 != .aimRange }
-        case .bombDefusal, .wingman: [.sandstoneCitadel, .frostbyteStation, .harbor17, .jungleRuins]
+        case .bombDefusal, .wingman: [.sandstoneCitadel, .frostbyteStation, .harbor17, .jungleRuins, .metroLine, .millbrookVillage, .reactorPlant, .skylineRooftops]
         case .hostageRescue: [.blocktownOffice]
-        case .escort: [.sandstoneCitadel, .frostbyteStation, .harbor17, .jungleRuins]
-        case .kingOfTheHill: [.pixelArena, .sandstoneCitadel, .frostbyteStation, .harbor17, .jungleRuins]
-        case .captureTheFlag: [.pixelArena, .sandstoneCitadel, .frostbyteStation, .harbor17, .jungleRuins]
-        case .teamDeathmatch, .freeForAll, .armsRace, .survival: [.pixelArena, .sandstoneCitadel, .frostbyteStation, .harbor17, .jungleRuins, .blocktownOffice]
+        case .escort: [.sandstoneCitadel, .frostbyteStation, .harbor17, .jungleRuins, .millbrookVillage, .reactorPlant]
+        case .kingOfTheHill: [.pixelArena, .sandstoneCitadel, .frostbyteStation, .harbor17, .jungleRuins, .metroLine, .millbrookVillage, .reactorPlant, .skylineRooftops]
+        case .captureTheFlag: [.pixelArena, .sandstoneCitadel, .frostbyteStation, .harbor17, .jungleRuins, .millbrookVillage, .reactorPlant, .skylineRooftops]
+        case .teamDeathmatch, .freeForAll, .armsRace, .survival: [.pixelArena, .sandstoneCitadel, .frostbyteStation, .harbor17, .jungleRuins, .blocktownOffice, .metroLine, .millbrookVillage, .reactorPlant, .skylineRooftops]
         }
     }
 
