@@ -271,3 +271,44 @@ struct CosmeticsTests {
         #expect(data.skin == .desert && data.knife == .factory && data.avatar == .recruit && data.card == .plain)
     }
 }
+
+@MainActor
+struct BackupTests {
+    @Test func backupRoundTrips() throws {
+        var progress = ProgressData()
+        progress.xp = 4321
+        progress.knife = .ocean
+        progress.campaignStars = ["firstContact": 3]
+        var stats = PlayerStats()
+        stats.shots = 99
+        let backup = Backup(progress: progress, stats: stats)
+        let back = try Backup.decode(Backup.encode(backup))
+        #expect(back.progress == progress && back.stats == stats)
+    }
+
+    @Test func newerBackupsAreRefused() throws {
+        var backup = Backup(progress: ProgressData(), stats: PlayerStats())
+        backup.version = Backup.currentVersion + 1
+        let data = try Backup.encode(backup)
+        #expect(throws: (any Error).self) { try Backup.decode(data) }
+    }
+}
+
+@MainActor
+struct AimAssistTests {
+    @Test func findsAVisibleEnemyNearTheCrosshair() throws {
+        let session = GameSession(config: GameConfig(mode: .teamDeathmatch, map: .pixelArena, team: .defenders, botsPerTeam: 1, difficulty: .easy),
+                                  world: MapLibrary.make(.pixelArena))
+        session.worldDidLoad()
+        let enemy = try #require(session.bots.firstIndex { $0.team != session.playerTeam })
+        session.body.position = Vec3(24.5, 3, 36.5)
+        session.bots[enemy].body.position = Vec3(24.5, 3, 26.5)
+        session.yaw = 0.03
+        session.pitch = -0.02
+        let hit = try #require(session.aimAssistCandidate())
+        #expect(hit.angle < 0.1)
+        session.yaw = 1.2
+        #expect(session.aimAssistCandidate() == nil, "far off the crosshair")
+        session.shutdown()
+    }
+}
