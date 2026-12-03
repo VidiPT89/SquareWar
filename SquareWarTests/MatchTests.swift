@@ -706,3 +706,43 @@ struct EscortTests {
         session.shutdown()
     }
 }
+
+@MainActor
+struct CampaignTests {
+    @Test func everyChapterIsPlayable() {
+        for chapter in CampaignChapter.allCases {
+            let config = chapter.config()
+            #expect(chapter.mode.maps.contains(chapter.map), "\(chapter) plays on a map of its mode")
+            #expect(config.team == .defenders, "the player is always the Sentinel Force")
+            #expect(chapter.goals.count == 2)
+        }
+        #expect(CampaignChapter.firstContact.config(level: .recruit).difficulty == .beginner, "never below beginner")
+        #expect(CampaignChapter.finalSquare.config(level: .elite).difficulty == .expert, "never above expert")
+        #expect(CampaignChapter.harborLockdown.config(level: .elite).difficulty == .hard)
+    }
+
+    @Test func chapterIsShortAndScoresStars() {
+        let chapter = CampaignChapter.desertStrike
+        let session = GameSession(config: chapter.config(), world: MapLibrary.make(chapter.map))
+        session.worldDidLoad()
+        #expect(session.maxRounds == 6)
+        #expect(session.roundsToWin == 4)
+        session.playerLine.kills = 9
+        session.campaignTally.headshots = 1
+        session.finishMatch(winner: session.playerTeam, reason: .eliminated)
+        let result = session.hud.matchResult
+        #expect(result?.campaignStars == 2, "won and took down 8, but only 1 headshot of 3")
+        #expect(result?.campaignLines.count == 3)
+        #expect(result?.outroKey == chapter.outroKey)
+        #expect(Progression.shared.chapterStars(chapter) >= 2)
+        #expect(Progression.shared.chapterUnlocked(.frozenEcho))
+        session.shutdown()
+    }
+
+    @Test func campaignSurvivalHoldsSixWaves() {
+        let chapter = CampaignChapter.blackReactor
+        let session = GameSession(config: chapter.config(), world: MapLibrary.make(chapter.map))
+        #expect(session.survivalTarget == 6)
+        session.shutdown()
+    }
+}
