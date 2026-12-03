@@ -20,7 +20,8 @@ import SwiftUI
 struct ScreenshotTests {
     static let folder = ProcessInfo.processInfo.environment["SQWAR_SHOTS"]
 
-    @Test(arguments: [MapID.sandstoneCitadel, .frostbyteStation, .harbor17, .blocktownOffice, .jungleRuins, .pixelArena])
+    @Test(arguments: [MapID.sandstoneCitadel, .frostbyteStation, .harbor17, .blocktownOffice, .jungleRuins, .pixelArena,
+                      .metroLine, .millbrookVillage, .reactorPlant, .skylineRooftops])
     func rendersMap(_ map: MapID) async throws {
         guard let device = MTLCreateSystemDefaultDevice(), let renderer = Renderer(device: device) else { return }
         let mode: GameMode = map == .blocktownOffice ? .hostageRescue : (map == .pixelArena ? .teamDeathmatch : .bombDefusal)
