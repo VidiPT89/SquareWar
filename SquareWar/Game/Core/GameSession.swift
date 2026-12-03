@@ -353,12 +353,14 @@ final class GameSession: FrameDriver {
     func start() {
         input.start()
         audio.stopMusic()
+        audio.startAmbience(config.map.ambience)
         sessionStart = Date()
     }
 
     func shutdown() {
         input.stop()
         audio.stopEffects()
+        audio.stopAmbience()
         saveTrainingTime()
         stats.save()
     }
@@ -938,6 +940,7 @@ final class GameSession: FrameDriver {
         appendBomb(to: &frame)
         if mode == .captureTheFlag { appendFlags(to: &frame, time: time) }
         if mode == .escort { appendVIPMarker(to: &frame, time: time) }
+        if settings.weatherEffects && !settings.batterySaver { appendWeather(to: &frame, time: time) }
         for p in projectiles { frame.opaque.append(contentsOf: p.instances(light: world.brightness(at: p.position))) }
         for p in pickups { frame.opaque.append(contentsOf: p.instances(light: world.brightness(at: p.position + Vec3(0, 0.3, 0)), time: time)) }
         for spray in sprays { frame.translucent.append(contentsOf: spray.instances()) }
@@ -982,6 +985,38 @@ final class GameSession: FrameDriver {
             frame.viewModel = viewModelInstances()
         }
         return frame
+    }
+
+    /// Snow on the frozen station and dust over the desert, around the camera only.
+    /// Each flake is placed from its index and the time, so nothing is stored or simulated.
+    private func appendWeather(to frame: inout FrameData, time: Float) {
+        let snow: Bool
+        switch config.map {
+        case .frostbyteStation: snow = true
+        case .sandstoneCitadel: snow = false
+        default: return
+        }
+        let eye = body.eyePosition
+        let span: Float = 24, height: Float = 14
+        let count = snow ? 420 : 110
+        for i in 0..<count {
+            let fx = Hash.unit(i, 1, seed: 31), fz = Hash.unit(i, 2, seed: 31), fy = Hash.unit(i, 3, seed: 31)
+            let fall = snow ? 1.6 + fx * 0.8 : 0.15
+            var y = fy * height - (time * fall).truncatingRemainder(dividingBy: height)
+            if y < 0 { y += height }
+            let drift = snow ? sin(time * 0.8 + Float(i)) * 0.4 : time * (0.9 + fz * 0.6)
+            // Flakes repeat every `span` blocks in the world; each is drawn in the copy nearest the camera.
+            func wrap(_ base: Float, around c: Float) -> Float {
+                var d = (base - c + span / 2).truncatingRemainder(dividingBy: span)
+                if d < 0 { d += span }
+                return c + d - span / 2
+            }
+            let q = Vec3(wrap(fx * span * 7 + drift, around: eye.x), eye.y - 4 + y, wrap(fz * span * 7 + drift * 0.3, around: eye.z))
+            guard !world.isSolid(Int(floor(q.x)), Int(floor(q.y)), Int(floor(q.z))) else { continue }
+            let size: Float = snow ? 0.09 : 0.045
+            let color = snow ? Vec4(0.95, 0.97, 1, 0.85) : Vec4(0.9, 0.78, 0.55, 0.45)
+            frame.translucent.append(.box(center: q, size: Vec3(repeating: size), color: color, emissive: false))
+        }
     }
 
     /// Each flag on its pole, on the carrier's back, or lying where it fell, with a pad marking each base.
@@ -1057,6 +1092,13 @@ final class GameSession: FrameDriver {
         return marks
     }
 
+    /// A solid block within twelve blocks over the head: the player is indoors.
+    func isUnderRoof() -> Bool {
+        let eye = body.eyePosition
+        let x = Int(floor(eye.x)), z = Int(floor(eye.z)), y0 = Int(floor(eye.y)) + 1
+        return (y0..<(y0 + 12)).contains { world.isSolid(x, $0, z) }
+    }
+
     /// Whether the block straight ahead is bright enough to wash out a light crosshair.
     func aimIsOnBright() -> Bool {
         var bright = false
@@ -1075,6 +1117,7 @@ final class GameSession: FrameDriver {
         if aimCheckTimer <= 0 {
             aimCheckTimer = 0.1
             hud.set(\.aimOnBright, settings.adaptiveCrosshair && aimIsOnBright())
+            audio.setIndoors(isUnderRoof())
             hud.set(\.compassMarks, settings.showCompass && hasMatch ? compassMarks() : [])
         }
         hud.set(\.health, Int(ceil(health)))

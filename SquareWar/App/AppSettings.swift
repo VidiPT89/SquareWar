@@ -169,6 +169,8 @@ final class AppSettings {
     var adaptiveCrosshair: Bool { didSet { save(adaptiveCrosshair, "adaptiveCrosshair") } }
     /// Bullets, fire and grenades also hurt teammates, at half strength.
     var friendlyFire: Bool { didSet { save(friendlyFire, "friendlyFire") } }
+    /// Falling snow and drifting dust on the maps that have them.
+    var weatherEffects: Bool { didSet { save(weatherEffects, "weatherEffects") } }
     var showKillFeed: Bool { didSet { save(showKillFeed, "showKillFeed") } }
     var showRadar: Bool { didSet { save(showRadar, "showRadar") } }
     var reduceFlashes: Bool { didSet { save(reduceFlashes, "reduceFlashes") } }
@@ -224,6 +226,7 @@ final class AppSettings {
         showCompass = d.object(forKey: "showCompass") as? Bool ?? true
         adaptiveCrosshair = d.object(forKey: "adaptiveCrosshair") as? Bool ?? true
         friendlyFire = d.bool(forKey: "friendlyFire")
+        weatherEffects = d.object(forKey: "weatherEffects") as? Bool ?? true
         showKillFeed = d.object(forKey: "showKillFeed") as? Bool ?? true
         showRadar = d.object(forKey: "showRadar") as? Bool ?? true
         reduceFlashes = d.bool(forKey: "reduceFlashes")

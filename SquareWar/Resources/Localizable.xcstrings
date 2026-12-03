@@ -8569,6 +8569,23 @@
         }
       }
     },
+    "settings.weather": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weather effects"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Efeitos meteorológicos"
+          }
+        }
+      }
+    },
     "settings.zoomSensitivity": {
       "extractionState": "manual",
       "localizations": {

@@ -249,6 +249,7 @@ struct SettingsView: View {
             ToggleRow(title: "settings.killFeed", isOn: $s.showKillFeed)
             ToggleRow(title: "settings.radar", isOn: $s.showRadar)
             ToggleRow(title: "settings.trajectory", isOn: $s.grenadeTrajectory)
+            ToggleRow(title: "settings.weather", isOn: $s.weatherEffects)
             Button {
                 AudioEngine.shared.play(.uiClick)
                 GuideStore.reset()

@@ -30,6 +30,7 @@ struct SquareWarApp: App {
                 .onChange(of: settings.masterVolume) { AudioEngine.shared.applyVolumes() }
                 .onChange(of: settings.effectsVolume) { AudioEngine.shared.applyVolumes() }
                 .onChange(of: settings.musicVolume) { AudioEngine.shared.applyVolumes() }
+                .onChange(of: settings.worldVolume) { AudioEngine.shared.applyVolumes() }
                 #if os(macOS)
                 .frame(minWidth: 960, minHeight: 600)
                 #endif

@@ -15,6 +15,11 @@ final class AudioEngine {
     private let environment = AVAudioEnvironmentNode()
     private let effectsMixer = AVAudioMixerNode()
     private let musicPlayer = AVAudioPlayerNode()
+    private let ambiencePlayer = AVAudioPlayerNode()
+    private var ambienceBuffers: [AmbienceKind: AVAudioPCMBuffer] = [:]
+    private var ambienceKind: AmbienceKind?
+    /// 1 outdoors, lower under a roof for outdoor ambiences.
+    private var ambienceShade: Float = 1
     private var spatialPool: [AVAudioPlayerNode] = []
     private var flatPool: [AVAudioPlayerNode] = []
     private var nextSpatial = 0
@@ -40,9 +45,11 @@ final class AudioEngine {
         engine.attach(environment)
         engine.attach(effectsMixer)
         engine.attach(musicPlayer)
+        engine.attach(ambiencePlayer)
         engine.link(environment, to: effectsMixer, format: nil)
         engine.link(effectsMixer, to: engine.mainMixerNode, format: nil)
         engine.link(musicPlayer, to: engine.mainMixerNode, format: format)
+        engine.link(ambiencePlayer, to: effectsMixer, format: format)
         environment.distanceAttenuationParameters.distanceAttenuationModel = .inverse
         environment.distanceAttenuationParameters.referenceDistance = 3
         environment.distanceAttenuationParameters.maximumDistance = 90
@@ -98,6 +105,45 @@ final class AudioEngine {
         let s = AppSettings.shared
         effectsMixer.outputVolume = Float(s.masterVolume * s.effectsVolume)
         musicPlayer.volume = Float(s.masterVolume * s.musicVolume) * 0.55
+        ambiencePlayer.volume = Float(s.worldVolume) * 0.5 * ambienceShade
+    }
+
+    /// Loops the map's background sound, synthesising it the first time.
+    func startAmbience(_ kind: AmbienceKind) {
+        ambienceKind = kind
+        ambienceShade = 1
+        applyVolumes()
+        if let buffer = ambienceBuffers[kind] {
+            playAmbience(buffer)
+            return
+        }
+        Task {
+            let samples = await Task.detached(priority: .utility) { SoundSynth.ambience(kind) }.value
+            guard let buffer = makeBuffer(samples) else { return }
+            ambienceBuffers[kind] = buffer
+            if ambienceKind == kind { playAmbience(buffer) }
+        }
+    }
+
+    private func playAmbience(_ buffer: AVAudioPCMBuffer) {
+        guard engine.isRunning else { return }
+        ambiencePlayer.stop()
+        ambiencePlayer.scheduleBuffer(buffer, at: nil, options: .loops)
+        ambiencePlayer.startPlaying()
+    }
+
+    func stopAmbience() {
+        ambienceKind = nil
+        ambiencePlayer.stop()
+    }
+
+    /// Indoors the reverb grows and the wind or the sea outside quietens.
+    func setIndoors(_ indoors: Bool) {
+        environment.reverbParameters.level = indoors ? -4 : -12
+        let shade: Float = indoors && (ambienceKind?.outdoor ?? false) ? 0.35 : 1
+        guard shade != ambienceShade else { return }
+        ambienceShade = shade
+        applyVolumes()
     }
 
     /// Plays a sound. With a position it is heard in 3D from there, otherwise it plays in the centre.
