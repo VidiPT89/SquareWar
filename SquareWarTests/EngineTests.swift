@@ -214,3 +214,21 @@ struct CloudSyncTests {
         #expect(copy == nil)
     }
 }
+
+struct AmbienceTests {
+    @Test(arguments: [AmbienceKind.wind, .coldWind, .harbor, .jungle, .interior])
+    func ambienceLoopsQuietlyAndSeamlessly(_ kind: AmbienceKind) {
+        let s = SoundSynth.ambience(kind)
+        #expect(s.count == Int(16 * SoundSynth.sampleRate))
+        let rms = sqrt(s.reduce(0) { $0 + $1 * $1 } / Float(s.count))
+        #expect(rms > 0.01, "not silent")
+        #expect((s.map(abs).max() ?? 0) <= 0.4, "never loud")
+        // The end flows into the start without a click.
+        #expect(abs(s[s.count - 1] - s[0]) < 0.12)
+    }
+
+    @Test func everyMapHasAnAmbience() {
+        #expect(MapID.harbor17.ambience == .harbor)
+        #expect(MapID.blocktownOffice.ambience.outdoor == false)
+    }
+}
