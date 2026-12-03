@@ -232,3 +232,12 @@ struct AmbienceTests {
         #expect(MapID.blocktownOffice.ambience.outdoor == false)
     }
 }
+
+struct GraphicsPresetTests {
+    @Test func presetsGoFromLightToFull() {
+        let presets = GraphicsPreset.allCases
+        #expect(zip(presets, presets.dropFirst()).allSatisfy { $0.viewDistance < $1.viewDistance })
+        #expect(!GraphicsPreset.low.shadows && GraphicsPreset.ultra.shadows)
+        #expect(GraphicsPreset.ultra.particles == .high)
+    }
+}
