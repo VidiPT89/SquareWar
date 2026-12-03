@@ -641,3 +641,68 @@ struct MatchRuleTests {
         session.shutdown()
     }
 }
+
+@MainActor
+struct EscortTests {
+    private func tick(_ session: GameSession, seconds: Float) {
+        for _ in 0..<Int(seconds * GameConstants.tickRate) { session.tick(GameSession.tick) }
+    }
+
+    @Test func escortedPlayerHasOnlyAPistolAndWinsAtTheSite() throws {
+        let config = GameConfig(mode: .escort, map: .sandstoneCitadel, team: .attackers, botsPerTeam: 2, difficulty: .beginner)
+        let session = GameSession(config: config, world: MapLibrary.make(.sandstoneCitadel))
+        session.worldDidLoad()
+        #expect(session.vip == .player, "the player is escorted first")
+        #expect(session.slots[1] == nil)
+        #expect(session.helmet && session.armor == 100)
+        #expect(!session.vipMayBuy(.ak47, by: .player))
+        #expect(session.vipMayBuy(.deagle, by: .player))
+        tick(session, seconds: MatchRules.freezeTime + 0.5)
+        let site = try #require(session.world.sites.first)
+        session.body.position = site.center
+        session.spawnProtection = 99
+        tick(session, seconds: 1)
+        #expect(session.match.phase == .live, "one second on the site is not enough")
+        #expect(session.vipExtract > 0.5)
+        tick(session, seconds: MatchRules.vipExtractTime)
+        #expect(session.match.lastReason == .vipEscaped)
+        #expect(session.match.lastWinner == .terrorist)
+        session.shutdown()
+    }
+
+    @Test func defendersWinWhenTheEscortedSoldierFalls() {
+        let config = GameConfig(mode: .escort, map: .harbor17, team: .defenders, botsPerTeam: 3, difficulty: .normal)
+        let session = GameSession(config: config, world: MapLibrary.make(.harbor17))
+        session.worldDidLoad()
+        guard case .bot(let i)? = session.vip else { Issue.record("a bot is escorted"); return }
+        #expect(session.bots[i].primary == nil)
+        tick(session, seconds: MatchRules.freezeTime + 0.5)
+        session.bots[i].spawnProtection = 0
+        session.damageBot(i, zone: .head, amount: 500, weapon: .ak47, attacker: .player, direction: Vec3(0, 0, 1), point: session.bots[i].body.position, wallbang: false)
+        tick(session, seconds: 0.2)
+        #expect(session.match.lastReason == .vipDown)
+        #expect(session.match.lastWinner == .counterTerrorist)
+        session.shutdown()
+    }
+
+    @Test func botsPlayEscortRounds() {
+        let config = GameConfig(mode: .escort, map: .sandstoneCitadel, team: .attackers, botsPerTeam: 4, difficulty: .normal)
+        let session = GameSession(config: config, world: MapLibrary.make(.sandstoneCitadel))
+        session.worldDidLoad()
+        session.dead = true
+        var reasons: [RoundEndReason] = []
+        var lastRound = 0
+        for _ in 0..<Int(400 * GameConstants.tickRate) {
+            session.tick(GameSession.tick)
+            if session.match.phase == .ended, session.match.round != lastRound, let r = session.match.lastReason {
+                lastRound = session.match.round
+                reasons.append(r)
+            }
+            if reasons.count >= 4 || session.match.phase == .matchOver { break }
+        }
+        print("[escort] reasons \(reasons.map(\.rawValue))")
+        #expect(reasons.count >= 3, "rounds finish")
+        #expect(reasons.contains(.vipEscaped) || reasons.contains(.vipDown), "the escorted soldier decides some rounds")
+        session.shutdown()
+    }
+}
