@@ -164,7 +164,9 @@ extension GameSession {
             let distance = simd_distance(p, eye)
             guard distance < 30, world.lineOfSight(from: p, to: eye), !smokes.contains(where: { $0.blocks(from: p, to: eye) }) else { continue }
             let facing = simd_dot(bots[i].forward, simd_normalize(p - eye))
-            let strength = (facing > 0.4 ? 1 : 0.3) * MathX.clamp(1.25 - distance / 24, 0, 1)
+            // Teammates of the thrower hear the call and look away.
+            let warned: Float = bots[i].team == ownerTeam && owner != .bot(i) ? 0.35 : 1
+            let strength = (facing > 0.4 ? 1 : 0.3) * MathX.clamp(1.25 - distance / 24, 0, 1) * warned
             guard strength > 0.1 else { continue }
             bots[i].flashBlind = max(bots[i].flashBlind, strength * 3.5)
             if owner == .player && bots[i].team != ownerTeam && strength > 0.5 { emit(.enemyFlashed) }

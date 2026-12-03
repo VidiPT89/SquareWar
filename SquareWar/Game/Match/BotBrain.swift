@@ -913,8 +913,10 @@ extension GameSession {
         if b.team == playerTeam && b.skill.talks { addChat(L10n.string("radio.grenadeOut"), sender: b.name, team: b.team) }
     }
 
-    /// Smoke grenades thrown at the map's known spots on the way to a site.
+    /// Smoke grenades thrown at the map's known spots on the way to a site, and a flash or an HE
+    /// into the site just before the team goes in (attackers before the plant, defenders on the retake).
     func botUtilityOnRoute(_ i: Int) {
+        botEntryUtility(i)
         let b = bots[i]
         guard (b.grenades[.smokeGrenade] ?? 0) > 0, b.grenadeCooldown <= 0 else { return }
         for spot in world.grenadeSpots where spot.team == b.team && spot.kind == .smokeGrenade && simd_distance(spot.from, b.body.position) < spot.radius {
@@ -923,6 +925,43 @@ extension GameSession {
             botThrow(i, kind: .smokeGrenade, at: spot.target)
             return
         }
+    }
+}
+
+extension GameSession {
+    /// Where a bot's team is pushing: the planted bomb for defenders, the target site for attackers.
+    private func entryObjective(for b: Bot) -> Vec3? {
+        switch bomb {
+        case .planted(_, let p): return b.team == .counterTerrorist ? p : nil
+        case .carried, .dropped: return b.team == .terrorist ? siteCenterPoint(b.targetSite) : nil
+        default: return nil
+        }
+    }
+
+    private func siteCenterPoint(_ s: Int) -> Vec3? { world.sites.indices.contains(s) ? world.sites[s].center : nil }
+
+    func botEntryUtility(_ i: Int) {
+        let b = bots[i]
+        guard b.grenadeCooldown <= 0, rng.unit() < 0.3 + b.skill.grenadeChance * 0.7 else { return }
+        let kind: WeaponID
+        if (b.grenades[.flashbang] ?? 0) > 0 { kind = .flashbang } else if (b.grenades[.heGrenade] ?? 0) > 0 { kind = .heGrenade } else { return }
+        guard let target = entryObjective(for: b) else { return }
+        if let last = entryUtilityClock[b.team], clock - last < 5 { return }
+        let distance = simd_distance(b.body.position, target)
+        guard distance > 9 && distance < 22 else { return }
+        // Only over open ground: the arc needs the way to the site to be clear.
+        let aim = target + Vec3(0, 1.5, 0)
+        let blocked = VoxelRaycast.first(origin: b.eye, direction: aim - b.eye, maxDistance: simd_distance(aim, b.eye)) { x, y, z in self.world.isSolid(x, y, z) }
+        guard blocked == nil else { return }
+        // Throw only when a teammate is close enough to follow it in.
+        let support = bots.indices.contains { j in j != i && bots[j].alive && bots[j].team == b.team && simd_distance(bots[j].body.position, b.body.position) < 9 }
+            || (!dead && playerTeam == b.team && simd_distance(body.position, b.body.position) < 9)
+        guard support else { return }
+        bots[i].grenades[kind, default: 1] -= 1
+        if (bots[i].grenades[kind] ?? 0) <= 0 { bots[i].grenades[kind] = nil }
+        bots[i].grenadeCooldown = 6
+        entryUtilityClock[b.team] = clock
+        botThrow(i, kind: kind, at: target + Vec3(0, 0.5, 0))
     }
 }
 
