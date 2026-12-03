@@ -6,6 +6,7 @@ All notable changes to Square War are listed here. The format follows [Keep a Ch
 
 ### Added
 
+- Visual sound cues (Settings › Game › Accessibility): enemy footsteps, shots and explosions appear around the crosshair, pointing where they came from.
 - Music for matches (tense and quiet, so footsteps stay clear) and a march for the campaign, with a setting to turn match music off.
 - Maps built in the editor sync through iCloud, deletions included.
 - A button to step back through the editor's blocks on touch screens, and the use button in the editor for box corners.
@@ -48,11 +49,19 @@ All notable changes to Square War are listed here. The format follows [Keep a Ch
 - Documentation: architecture, game design, controls, maps, networking, build, testing, performance, third-party notices and roadmap in `docs/`.
 - `PRIVACY.md` and this changelog.
 
+### Fixed
+
+- The kill-cam panel (who took you down, their weapon, the health they kept and the distance) now shows; it was worked out but never drawn.
+
+### Removed
+
+- Unused code: an old key help table, helpers and properties nothing called, an unused colour and 16 strings no screen showed.
+- The duplicate privacy policy in docs; PRIVACY.md at the root is the one.
+
 ### Changed
 
 - Skyline Rooftops has solid parapets with windows instead of glass railings, so the bots reach the sites instead of trading shots across the roofs.
 - The bomb tactics test runs on all eight bomb maps with a fixed seed.
-
 - New slogan on the splash screen and the main menu: "Small Blocks. Big Battles." / "Pequenos Blocos. Grandes Batalhas.".
 - Test runs no longer write to the player's saves.
 - 100 experience levels instead of 50.

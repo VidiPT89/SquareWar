@@ -49,7 +49,7 @@ YOURS TO EARN
 100 levels, weapon and knife finishes, avatars, player cards, uniforms and sprays, plus achievements and leaderboards in Game Center. Nothing is for sale: everything is earned by playing.
 
 MADE FOR EVERY DEVICE
-Touch controls you can move anywhere, game controllers with aim assist, or keyboard and mouse on Mac. Progress syncs through iCloud. Works offline. Accessibility options include colour-blind team colours, reduced flashes, a high-contrast HUD and VoiceOver in the menus.
+Touch controls you can move anywhere, game controllers with aim assist, or keyboard and mouse on Mac. Progress syncs through iCloud. Works offline. Accessibility options include colour-blind team colours, reduced flashes, a high-contrast HUD, sounds shown on screen and VoiceOver in the menus.
 
 No ads, no purchases, no account and no data collected.
 
@@ -90,7 +90,7 @@ GANHA O QUE É TEU
 100 níveis, acabamentos de armas e facas, avatares, cartões, uniformes e grafitis, mais conquistas e tabelas no Game Center. Nada está à venda: tudo se ganha a jogar.
 
 FEITO PARA TODOS OS DISPOSITIVOS
-Controlos táteis que podes pôr onde quiseres, comandos com ajuda na mira, ou teclado e rato no Mac. O progresso sincroniza pela iCloud. Funciona sem internet. Nas opções de acessibilidade há cores de equipa para daltónicos, menos clarões, um HUD de alto contraste e VoiceOver nos menus.
+Controlos táteis que podes pôr onde quiseres, comandos com ajuda na mira, ou teclado e rato no Mac. O progresso sincroniza pela iCloud. Funciona sem internet. Nas opções de acessibilidade há cores de equipa para daltónicos, menos clarões, um HUD de alto contraste, sons mostrados no ecrã e VoiceOver nos menus.
 
 Sem anúncios, sem compras, sem conta e sem recolha de dados.
 

@@ -86,6 +86,7 @@ Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins,
 - ✅ **Game controllers** on every device
 - ✅ **Bilingual**: Portuguese (Portugal) and English, switchable live; **themes**: System, Light and Dark
 - ✅ **Settings for everyone**: separate volumes for weapons, footsteps, ambience and the interface, HUD size and opacity, crosshair opacity, a left-handed touch layout, graphics presets, controller stick speed and dead zone, a battery saver, optional friendly fire, a hit indicator, a compass with the sites, a crosshair that darkens over bright ground and a button that deletes every local save
+- ✅ **Accessibility**: colour-blind team colours and symbols, reduced flashes, a high-contrast HUD, visual sound cues (enemy steps, shots and explosions shown around the crosshair) and VoiceOver in the menus
 - ✅ **Change team** from the pause menu in offline team matches
 
 ## 🛠️ Tech Stack
@@ -183,6 +184,7 @@ The screenshots above are rendered by these tests. On an Apple Silicon Mac a 160
 - ✅ **Som espacial** sintetizado em código, sem ficheiros de áudio, incluindo a música do menu, das partidas e da campanha
 - ✅ **Todas as plataformas**: teclado e rato no Mac com teclas configuráveis, joystick, botões móveis e giroscópio no iPhone e iPad, comandos de jogo
 - ✅ **Bilingue** (Português de Portugal e Inglês) e **temas** Sistema, Claro e Escuro
+- ✅ **Acessibilidade**: cores e símbolos de equipa para daltónicos, menos clarões, HUD de alto contraste, sons no ecrã (passos, tiros e explosões inimigas à volta da mira) e VoiceOver nos menus
 - ✅ **Definições para todos**: volumes separados para armas, passos, ambiente e interface, tamanho e opacidade do HUD, opacidade da mira, disposição para canhotos, poupança de bateria, fogo amigo opcional, indicador de acerto, bússola com os locais, mira que escurece sobre fundo claro e um botão para apagar os dados locais; prolongamento depois de um empate; **mudar de equipa** no menu de pausa
 
 ### 🚀 Como começar
