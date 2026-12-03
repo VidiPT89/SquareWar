@@ -330,6 +330,9 @@ nonisolated extension MapLibrary {
         b.fill(60, upper, 26, 62, upper + 2, 26, .air)
         b.fill(52, upper + 1, 20, 52, upper + 2, 24, .glass)
         b.fill(56, upper, 14, 65, upper, 20, .darkPlanks)                 // conference table
+        // Maintenance hatch: a ladder from the east offices straight up into the conference room.
+        b.fill(68, g + 4, 24, 68, g + 5, 24, .air)
+        b.ladder(x: 68, z: 24, from: g, to: upper - 1)
         for x in stride(from: 14, through: 46, by: 8) {
             for z in stride(from: 12, through: 40, by: 10) {
                 b.fill(x, upper, z, x + 3, upper, z + 1, .darkPlanks)

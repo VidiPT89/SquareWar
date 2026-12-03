@@ -155,7 +155,8 @@ nonisolated struct NavGrid: Sendable {
     }
 
     /// A* search between two points. Returns the cells to walk through, start excluded.
-    func path(from a: Vec3, to b: Vec3, maxExpanded: Int = 20_000) -> [Vec3]? {
+    /// Cells in `avoid` are treated as walls (used to look for alternative routes).
+    func path(from a: Vec3, to b: Vec3, maxExpanded: Int = 20_000, avoid: Set<Int> = []) -> [Vec3]? {
         guard let start = nearest(to: a), let goal = nearest(to: b) else { return nil }
         if start == goal { return [b] }
         let goalPos = position(goal)
@@ -174,7 +175,7 @@ nonisolated struct NavGrid: Sendable {
             if expanded > maxExpanded { return nil }
             for link in neighbours(current) {
                 let t = Int(link.target)
-                if closed[t] { continue }
+                if closed[t] || avoid.contains(t) { continue }
                 let g = gScore[current] + link.cost
                 if g < gScore[t] {
                     gScore[t] = g

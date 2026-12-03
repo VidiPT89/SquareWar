@@ -314,3 +314,46 @@ struct BotTacticsTests {
         #expect(Double(r.reasons[.timeExpired] ?? 0) <= Double(rounds) * 0.3)
     }
 }
+
+@MainActor
+struct RouteTests {
+    /// Counts clearly different ways from a spawn to a point: after each route is found, the cells
+    /// around its middle (away from the spawn and the target) are closed and the search runs again.
+    private func routes(_ nav: NavGrid, from a: Vec3, to b: Vec3, wanted: Int = 3) -> Int {
+        var avoid = Set<Int>()
+        var found = 0
+        for _ in 0..<wanted {
+            guard let path = nav.path(from: a, to: b, maxExpanded: 200_000, avoid: avoid) else { break }
+            found += 1
+            for p in path where simd_distance(p, a) > 12 && simd_distance(p, b) > 9 {
+                for dz in -2...2 { for dx in -2...2 { for dy in -2...2 {
+                    if let n = nav.node(at: Int(floor(p.x)) + dx, Int(floor(p.y)) + dy, Int(floor(p.z)) + dz) { avoid.insert(n) }
+                } } }
+            }
+        }
+        return found
+    }
+
+    @Test(arguments: [MapID.sandstoneCitadel, .frostbyteStation, .harbor17, .jungleRuins])
+    func everySiteHasThreeRoutes(_ map: MapID) throws {
+        let world = MapLibrary.make(map)
+        let nav = try #require(world.nav)
+        for spawns in [world.spawnsT, world.spawnsCT] {
+            let start = try #require(spawns.first).position
+            for site in world.sites {
+                let n = routes(nav, from: start, to: site.center)
+                #expect(n >= 3, "\(map.rawValue): only \(n) route(s) from spawn \(start) to site \(site.label)")
+            }
+        }
+    }
+
+    @Test func rescueZoneHasThreeRoutes() throws {
+        let world = MapLibrary.make(.blocktownOffice)
+        let nav = try #require(world.nav)
+        let start = try #require(world.spawnsCT.first).position
+        for h in world.hostageSpots {
+            let n = routes(nav, from: start, to: h)
+            #expect(n >= 3, "blocktownOffice: only \(n) route(s) to hostage at \(h)")
+        }
+    }
+}

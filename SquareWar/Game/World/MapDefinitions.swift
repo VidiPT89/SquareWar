@@ -244,7 +244,11 @@ nonisolated enum MapLibrary {
         // Short A catwalk climbing out of mid
         b.fill(66, g, 52, 77, g + 2, 57, .sandstoneSmooth)
         b.stairsX(fromX: 60, step: 1, y: g, z0: 52, z1: 57, rise: 3, block: .sandstoneSmooth, slab: .slabSandstone)
-        b.fill(66, g + 3, 52, 77, g + 3, 52, .sandstoneBrick)
+        b.fill(66, g + 3, 52, 71, g + 3, 52, .sandstoneBrick)
+        // Short A: the catwalk carries on north, raised, onto the A platform.
+        b.carve(72, 36, 77, 51, from: g)
+        b.fill(72, g, 36, 77, g + 2, 51, .sandstoneSmooth)
+        w.put(74, g + 7, 44, .lamp)
 
         // A site: raised platform on the west side, stairs down to the plaza.
         b.fill(78, g, 12, 84, g + 2, 36, .sandstoneSmooth)
