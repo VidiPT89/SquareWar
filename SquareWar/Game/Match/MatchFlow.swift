@@ -821,12 +821,31 @@ extension GameSession {
     }
 
     /// A sound bots can hear: footsteps, gunshots, explosions.
-    func noise(at p: Vec3, radius: Float, from source: Combatant) {
+    func noise(at p: Vec3, radius: Float, from source: Combatant, kind: SoundCue.Kind? = nil) {
         for i in bots.indices where bots[i].alive && hostile(source, .bot(i)) {
             if simd_distance(bots[i].body.position, p) < radius * (bots[i].difficulty.isLow ? 0.6 : 1) {
                 bots[i].heardPosition = p
                 bots[i].heardTime = clock
             }
+        }
+        // The same sound, shown to the player when visual sound cues are on.
+        if settings.visualSounds && !dead && hostile(source, .player) && simd_distance(body.position, p) < radius {
+            heardSounds.removeAll { $0.source == source || clock - $0.time > SoundCueRules.lifetime }
+            heardSounds.append((source, p, kind ?? (radius < 20 ? .step : .shot), clock))
+            if heardSounds.count > SoundCueRules.limit { heardSounds.removeFirst() }
+        }
+    }
+
+    /// The sounds to draw around the crosshair, fading out as they age.
+    func currentSoundCues() -> [SoundCue] {
+        guard settings.visualSounds, !dead else { return [] }
+        return heardSounds.enumerated().compactMap { index, sound in
+            let age = clock - sound.time
+            guard age < SoundCueRules.lifetime else { return nil }
+            let d = sound.position - body.position
+            let angle = Double(atan2(d.x, -d.z) - yaw)
+            return SoundCue(id: index, kind: sound.kind, angle: (angle * 20).rounded() / 20,
+                            strength: ((1 - age / SoundCueRules.lifetime) * 10).rounded() / 10)
         }
     }
 
@@ -905,4 +924,10 @@ extension GameSession {
         paused = false
         capturePointer()
     }
+}
+
+enum SoundCueRules {
+    /// Seconds a sound stays on screen.
+    static let lifetime: Double = 1.2
+    static let limit = 6
 }

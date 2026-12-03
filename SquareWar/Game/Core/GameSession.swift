@@ -123,6 +123,8 @@ final class GameSession: FrameDriver {
     var headshotMarker = false
     var damageAngle: Double?
     var damageAngleTimer: Float = 0
+    /// Enemy sounds heard recently, for the visual sound cues: where they came from, what they were and when.
+    var heardSounds: [(source: Combatant, position: Vec3, kind: SoundCue.Kind, time: Double)] = []
     var wasClimbing = false
 
     // World
@@ -208,7 +210,6 @@ final class GameSession: FrameDriver {
     var lifeKills = 0
     var hudTimer: Float = 0
     var finishedSaved = false
-    var onExit: (() -> Void)?
 
     static let tick: Float = 1 / GameConstants.tickRate
 
@@ -1162,6 +1163,7 @@ final class GameSession: FrameDriver {
         hud.set(\.flash, (Double(blind) * 30).rounded() / 30)
         hud.set(\.damageFlash, (Double(damageFlash) * 20).rounded() / 20)
         hud.set(\.damageAngle, damageAngle.map { ($0 * 20).rounded() / 20 })
+        hud.set(\.soundCues, currentSoundCues())
         hud.set(\.nightVision, nightVisionOn)
         hud.set(\.dead, dead)
         hud.set(\.guideKey, guide?.key)

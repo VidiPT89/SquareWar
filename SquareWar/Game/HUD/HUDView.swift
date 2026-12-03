@@ -62,6 +62,7 @@ struct HUDView: View {
                     Spacer()
                     if let banner = hud.roundBanner { RoundBannerView(banner: banner).padding(.bottom, 30) }
                     if let name = hud.spectating { SpectatorLabel(name: name).padding(.bottom, 10) }
+                    if let info = hud.killCam { KillCamPanel(info: info).padding(.bottom, 10) }
                     ActionProgressView(hud: hud).padding(.bottom, 10)
                     if let key = hud.guideKey { GuideLabel(key: key).padding(.bottom, 8) }
                     HintLabel(hud: hud)
@@ -123,6 +124,9 @@ private struct EffectOverlays: View {
             if let angle = hud.damageAngle {
                 DamageIndicator(angle: angle)
             }
+            if !hud.soundCues.isEmpty {
+                SoundCueRing(cues: hud.soundCues)
+            }
             if hud.flash > 0 {
                 Color.white.opacity(hud.flash).ignoresSafeArea()
             }
@@ -142,6 +146,45 @@ private struct DamageIndicator: View {
             context.stroke(p, with: .color(Palette.danger.opacity(0.85)), style: StrokeStyle(lineWidth: 10, lineCap: .butt))
         }
         .ignoresSafeArea()
+    }
+}
+
+/// Enemy sounds around the crosshair: footprints for steps, a burst for shots, a flame for explosions.
+private struct SoundCueRing: View {
+    let cues: [SoundCue]
+
+    var body: some View {
+        GeometryReader { proxy in
+            let c = CGPoint(x: proxy.size.width / 2, y: proxy.size.height / 2)
+            let r = min(proxy.size.width, proxy.size.height) * 0.2
+            ForEach(cues) { cue in
+                Image(systemName: symbol(cue.kind))
+                    .font(.system(size: cue.kind == .step ? 15 : 19, weight: .heavy))
+                    .foregroundStyle(color(cue.kind))
+                    .padding(5)
+                    .background(.black.opacity(0.45), in: Circle())
+                    .opacity(0.35 + 0.65 * cue.strength)
+                    .position(x: c.x + CGFloat(sin(cue.angle)) * r, y: c.y - CGFloat(cos(cue.angle)) * r)
+            }
+        }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
+    }
+
+    private func symbol(_ kind: SoundCue.Kind) -> String {
+        switch kind {
+        case .step: "shoeprints.fill"
+        case .shot: "burst.fill"
+        case .blast: "flame.fill"
+        }
+    }
+
+    private func color(_ kind: SoundCue.Kind) -> Color {
+        switch kind {
+        case .step: .white
+        case .shot: Palette.amber
+        case .blast: Palette.danger
+        }
     }
 }
 
@@ -283,6 +326,34 @@ private struct KillFeedView: View {
             }
         }
         .animation(.spring(response: 0.35, dampingFraction: 0.8), value: hud.killFeed)
+    }
+}
+
+/// Who took the player down, shown while the camera turns to them.
+private struct KillCamPanel: View {
+    let info: KillCamInfo
+
+    var body: some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 8) {
+                Text(verbatim: L10n.format("hud.killedBy", info.name))
+                    .font(.system(.headline, design: .rounded, weight: .heavy))
+                if info.headshot { Image(systemName: "scope").foregroundStyle(Palette.danger) }
+            }
+            HStack(spacing: 12) {
+                WeaponIconView(id: info.weapon, tint: .white).frame(width: 52, height: 18)
+                Text(verbatim: info.weapon.spec.displayName)
+                Text(verbatim: L10n.format("hud.killerHealth", info.health)).foregroundStyle(Palette.health)
+                Text(verbatim: L10n.format("hud.distance", info.distance)).foregroundStyle(.white.opacity(0.75))
+            }
+            .font(.system(.caption, design: .rounded, weight: .bold))
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 16).padding(.vertical, 9)
+        .background(.black.opacity(HUDPlate.alpha(0.6)), in: PixelCornerShape(step: 3))
+        .overlay(PixelCornerShape(step: 3).strokeBorder(Palette.danger.opacity(0.7), lineWidth: 1))
+        .transition(.opacity)
+        .accessibilityElement(children: .combine)
     }
 }
 

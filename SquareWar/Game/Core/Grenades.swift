@@ -118,7 +118,7 @@ extension GameSession {
         let fire = FireZone.make(at: p, world: world, owner: owner)
         guard !fire.cells.isEmpty else { effects.extinguish(at: p); return }
         fires.append(fire)
-        noise(at: p, radius: 25, from: owner)
+        noise(at: p, radius: 25, from: owner, kind: .blast)
     }
 
     /// Burns whoever stands in the fire, crackles, throws sparks and lets smoke put it out.
@@ -241,7 +241,7 @@ extension GameSession {
                       direction: simd_normalize(center - p), point: center, wallbang: false, explosive: true)
             if owner == .player { emit(.grenadeHit(.heGrenade)) }
         }
-        noise(at: p, radius: 40, from: owner)
+        noise(at: p, radius: 40, from: owner, kind: .blast)
         for (i, d) in dummies.enumerated() where d.alive {
             let center = d.position + Vec3(0, 1, 0)
             let dist = simd_distance(center, p)

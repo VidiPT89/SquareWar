@@ -420,6 +420,34 @@ struct NewModeTests {
         session.shutdown()
     }
 
+    @Test func enemySoundsShowAroundTheCrosshairWhenAsked() throws {
+        let settings = AppSettings.shared
+        let before = settings.visualSounds
+        defer { settings.visualSounds = before }
+        let session = GameSession(config: GameConfig(mode: .teamDeathmatch, map: .pixelArena, team: .defenders, botsPerTeam: 2, difficulty: .normal),
+                                  world: MapLibrary.make(.pixelArena))
+        let enemy = try #require(session.bots.indices.first { session.hostile(.player, .bot($0)) })
+        let friend = session.bots.indices.first { !session.hostile(.player, .bot($0)) }
+        session.yaw = 0
+        let ahead = session.body.position + Vec3(0, 0, -6)
+        settings.visualSounds = false
+        session.noise(at: ahead, radius: 45, from: .bot(enemy))
+        #expect(session.currentSoundCues().isEmpty)
+        settings.visualSounds = true
+        session.noise(at: ahead, radius: 45, from: .bot(enemy))
+        if let friend { session.noise(at: ahead, radius: 45, from: .bot(friend)) }
+        let cues = session.currentSoundCues()
+        #expect(cues.count == 1)
+        #expect(cues.first?.kind == SoundCue.Kind.shot)
+        #expect(abs(cues.first?.angle ?? 9) < 0.1)
+        // A step to the right reads as a step, a quarter turn clockwise.
+        session.noise(at: session.body.position + Vec3(5, 0, 0), radius: 18, from: .bot(enemy))
+        let step = session.currentSoundCues().first
+        #expect(step?.kind == SoundCue.Kind.step)
+        #expect(abs((step?.angle ?? 0) - .pi / 2) < 0.1)
+        session.shutdown()
+    }
+
     @Test func freeForAllMakesEveryoneAnEnemy() {
         let config = GameConfig(mode: .freeForAll, map: .pixelArena, team: .auto, botsPerTeam: 3, difficulty: .normal)
         let session = GameSession(config: config, world: MapLibrary.make(.pixelArena))

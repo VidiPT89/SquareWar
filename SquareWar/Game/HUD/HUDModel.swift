@@ -52,6 +52,16 @@ struct KillFeedEntry: Identifiable, Equatable {
     var time: Double
 }
 
+/// An enemy sound shown around the crosshair, for players who cannot hear it.
+struct SoundCue: Identifiable, Equatable {
+    enum Kind: Equatable { case step, shot, blast }
+    let id: Int
+    var kind: Kind
+    /// Direction relative to where the player looks, in radians, clockwise from straight ahead.
+    var angle: Double
+    var strength: Double
+}
+
 struct DamageEntry: Identifiable, Equatable {
     let id = UUID()
     var amount: Int
@@ -185,6 +195,7 @@ final class HUDModel {
     var flash: Double = 0
     var damageFlash: Double = 0
     var damageAngle: Double?
+    var soundCues: [SoundCue] = []
     var killFeed: [KillFeedEntry] = []
     var damageFeed: [DamageEntry] = []
     var zoneKey = ""

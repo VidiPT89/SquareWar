@@ -342,6 +342,8 @@ struct SettingsView: View {
             ToggleRow(title: "settings.reduceFlashes", isOn: $s.reduceFlashes)
             ToggleRow(title: "settings.colorblind", isOn: $s.colorblindTeams)
             ToggleRow(title: "settings.highContrast", isOn: $s.highContrastHUD)
+            ToggleRow(title: "settings.visualSounds", isOn: $s.visualSounds)
+            Text("settings.visualSounds.detail").font(.caption).foregroundStyle(.secondary)
         }
     }
 
@@ -417,25 +419,4 @@ struct ToggleRow: View {
         Toggle(isOn: $isOn) { Text(title).font(.callout) }
             .tint(Palette.amber)
     }
-}
-
-/// Default key bindings, shown in Settings.
-enum KeyHelp {
-    struct Row { let action: String; let keys: String }
-    static let rows: [Row] = [
-        Row(action: "keys.move", keys: "W A S D"),
-        Row(action: "keys.jump", keys: "Space"),
-        Row(action: "keys.crouch", keys: "Ctrl / C"),
-        Row(action: "keys.walk", keys: "Shift"),
-        Row(action: "keys.fire", keys: "Mouse 1"),
-        Row(action: "keys.aim", keys: "Mouse 2"),
-        Row(action: "keys.reload", keys: "R"),
-        Row(action: "keys.weapons", keys: "1-5 · Wheel"),
-        Row(action: "keys.lastWeapon", keys: "Q"),
-        Row(action: "keys.drop", keys: "G"),
-        Row(action: "keys.inspect", keys: "F"),
-        Row(action: "keys.buy", keys: "B"),
-        Row(action: "keys.nightVision", keys: "N"),
-        Row(action: "keys.pause", keys: "Esc")
-    ]
 }

@@ -215,6 +215,8 @@ final class AppSettings {
     var reduceFlashes: Bool { didSet { save(reduceFlashes, "reduceFlashes") } }
     /// Darker plates behind the HUD and no see-through panels.
     var highContrastHUD: Bool { didSet { save(highContrastHUD, "highContrastHUD") } }
+    /// Arrows around the crosshair for enemy footsteps, shots and explosions.
+    var visualSounds: Bool { didSet { save(visualSounds, "visualSounds") } }
     /// Music during matches, quieter than in the menus.
     var matchMusic: Bool { didSet { save(matchMusic, "matchMusic") } }
     /// Controllers and touch: the aim slows down over an enemy and follows it a little.
@@ -278,6 +280,7 @@ final class AppSettings {
         showRadar = d.object(forKey: "showRadar") as? Bool ?? true
         reduceFlashes = d.bool(forKey: "reduceFlashes")
         highContrastHUD = d.bool(forKey: "highContrastHUD")
+        visualSounds = d.bool(forKey: "visualSounds")
         matchMusic = d.object(forKey: "matchMusic") as? Bool ?? true
         aimAssist = d.object(forKey: "aimAssist") as? Bool ?? true
         colorblindTeams = d.bool(forKey: "colorblindTeams")
