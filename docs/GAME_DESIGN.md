@@ -81,3 +81,11 @@ Off by default. When on, bullets, fire and grenades hurt teammates at half stren
 ## Aim assist
 
 Only for controllers and touch, never with a mouse and never against other people on the network. Over a visible enemy close to the crosshair the aim slows to 60 %, and while the player is already turning or moving it follows that enemy a little. Scoped sniper rifles get none. It can be turned off.
+
+## Map editor
+
+Maps are 64 × 24 × 64 blocks, start as a field of grass and are saved as JSON (run-length encoded blocks) in Application Support. The editor runs inside the game: the player flies through blocks, fire removes the block in the crosshair, aim places the chosen block against it, and the weapon keys cycle through 28 blocks and four markers (attacker spawn, defender spawn, site A, site B). Light is worked out again shortly after each change and the map saves itself every 20 seconds and on leaving. Without placed spawns each side gets five along its end of the map. Bomb defusal and wingman need both sites; team deathmatch, free for all, king of the hill, arms race and free training play on any map. Custom maps stay on the device and are not offered for network play.
+
+## Spectators
+
+While a network match runs, the host keeps advertising it as live. Up to four more devices can join to watch: they get the match setup and the shared snapshot without a soldier of their own, follow any living soldier from behind (fire for the next, aim for the previous) and see the final score as attackers against defenders.

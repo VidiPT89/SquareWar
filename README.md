@@ -41,7 +41,8 @@
 - ✅ **Campaign, Operation Broken Blocks**: ten chapters of the Sentinel Force against the Shadow Unit across every map and mode, each with a briefing, radio lines from command, a choice of bot level and three stars (win, then two chapter goals); a chapter opens once the one before has a star
 - ✅ **Training**: ten guided lessons, from walking to winning a round, each scored with up to three stars
 - ✅ **Free training and aim training**: unlimited money, moving dummies, a grenade path preview and a 60-second target course with saved records
-- ✅ **Local network play**: host or join on the same Wi-Fi with MultipeerConnectivity, up to 10 players, empty places filled with bots, in every match mode
+- ✅ **Local network play**: host or join on the same Wi-Fi with MultipeerConnectivity, up to 10 players, empty places filled with bots, in every match mode; up to 4 more devices can join a running match to watch
+- ✅ **Map editor**: build your own 64 × 64 maps in the first person, mark spawns and bomb sites, choose the sky, and play them with bots
 
 ### Ten maps
 
@@ -170,6 +171,8 @@ The screenshots above are rendered by these tests. On an Apple Silicon Mac a 160
 - ✅ **Economia clássica**: recompensas por abate e por ronda, bónus de derrotas seguidas e bónus de objetivo
 - ✅ **Progressão**: 100 níveis com acabamentos de armas gerados (camuflado, gelo, lava, ouro…), fardas de equipa, cores da mira e sprays para desbloquear, 16 conquistas e 3 tabelas de classificação no Game Center, desafios diários e semanais, estrelas por mapa e estatísticas por modo e por mapa, com melhor série de abates, tempo de jogo e mapa e modo favoritos
 - ✅ **Gravação segura**: o progresso e as estatísticas têm versão, guardam uma cópia da gravação anterior e recuperam de um ficheiro estragado
+- ✅ **Editor de mapas**: constrói os teus mapas na primeira pessoa, marca bases e locais de bomba e joga-os com bots
+- ✅ **Modo espectador**: outro dispositivo na mesma rede pode entrar numa partida a decorrer para ver
 - ✅ **Cosméticos**: acabamentos de armas e facas, avatares, cartões de jogador, uniformes e sprays, alguns ganhos com estrelas da campanha
 - ✅ **Cópias de segurança**: exportar e importar o progresso e as estatísticas num ficheiro
 - ✅ **Sincronização com a iCloud**: o progresso e as estatísticas acompanham-te nos teus outros iPhone, iPad ou Mac com a mesma iCloud (pode ser desligada)

@@ -6,6 +6,8 @@
 - [x] The Operation Broken Blocks campaign, escort mode, overtime, map ambiences and weather
 - [x] Original names for every weapon
 - [x] Graphics presets and controller dead zone settings
+- [x] Four more maps, knife finishes, avatars and player cards
+- [x] Spectator mode for running network matches and a map editor
 - [x] Local network play in every match mode
 - [x] Progression, achievements, challenges, Game Center
 - [x] Saves with versions and backups, iCloud sync
@@ -14,10 +16,8 @@
 
 ## Later
 
-- Spectator mode for network matches that are already running
 - More maps for capture the flag and wingman (a metro station, a village, rooftops)
 - Cosmetic avatars, player cards and knives
-- Map editor
 
 ## Not planned
 
