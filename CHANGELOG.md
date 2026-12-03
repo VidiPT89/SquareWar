@@ -28,6 +28,7 @@ All notable changes to Square War are listed here. The format follows [Keep a Ch
 - Decoy grenade: fires short bursts that sound like the thrower's gun, draws enemy bots and shows on the enemy radar.
 - At most four grenades per soldier.
 - Campaign, Operation Broken Blocks: ten chapters (First Contact, Desert Strike, Frozen Echo, Silent Office, Harbor Lockdown, Underground Signal, Lost Territory, Black Reactor, Above the City, Final Square) across every map and mode, with briefings, radio lines, three bot levels, shorter matches and three stars each; progress is saved and synced with the rest.
+- Graphics presets (Low, Medium, High, Ultra), a 90 FPS limit, and controller settings for the right stick speed and the stick dead zone.
 - Map ambiences synthesised in the game, more reverb indoors with the outside quieter, and optional falling snow and drifting dust.
 - Escort: the attackers walk one of their own, armed only with a pistol (the main weapon is refunded), to either site and hold it for 4 seconds; the defenders win by taking that soldier down or by holding until time runs out. Bots escort, defend and play it over the local network.
 - Overtime: a draw after regulation goes to halves of three rounds with $10000 for each side, until one squad leads.

@@ -83,7 +83,7 @@ Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins 
 - ✅ **iPhone and iPad**: floating joystick, buttons you can move, optional gyroscope aiming and fire-on-target; pointer lock with a keyboard and mouse on iPad
 - ✅ **Game controllers** on every device
 - ✅ **Bilingual**: Portuguese (Portugal) and English, switchable live; **themes**: System, Light and Dark
-- ✅ **Settings for everyone**: separate volumes for weapons, footsteps, ambience and the interface, HUD size and opacity, crosshair opacity, a left-handed touch layout, a battery saver, optional friendly fire, a hit indicator, a compass with the sites, a crosshair that darkens over bright ground and a button that deletes every local save
+- ✅ **Settings for everyone**: separate volumes for weapons, footsteps, ambience and the interface, HUD size and opacity, crosshair opacity, a left-handed touch layout, graphics presets, controller stick speed and dead zone, a battery saver, optional friendly fire, a hit indicator, a compass with the sites, a crosshair that darkens over bright ground and a button that deletes every local save
 - ✅ **Change team** from the pause menu in offline team matches
 
 ## 🛠️ Tech Stack
