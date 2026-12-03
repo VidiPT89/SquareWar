@@ -208,6 +208,7 @@ struct ProgressData: Codable, Equatable {
     var weeklyWeek = ""
     var mapStars: [String: Int] = [:]
     var missionsDone: [String: Int] = [:]
+    var campaignStars: [String: Int] = [:]
     var skin: WeaponSkin = .factory
     var spray: SprayPattern = .square
     var style: TeamStyle = .standard
@@ -221,6 +222,7 @@ struct ProgressData: Codable, Equatable {
         daily = v(.daily, []); dailyDay = v(.dailyDay, ""); weekly = v(.weekly, []); weeklyWeek = v(.weeklyWeek, "")
         mapStars = v(.mapStars, [:]); missionsDone = v(.missionsDone, [:]); skin = v(.skin, .factory); spray = v(.spray, .square)
         style = v(.style, .standard)
+        campaignStars = v(.campaignStars, [:])
     }
 }
 
@@ -368,6 +370,23 @@ final class Progression {
         data.missionsDone[id.rawValue] = max(stars, data.missionsDone[id.rawValue] ?? 0)
         if first { data.xp += 150 }
         if MissionID.allCases.allSatisfy({ data.missionsDone[$0.rawValue] != nil }) { unlock(.graduate) }
+        save()
+    }
+
+    // MARK: Campaign
+
+    func chapterStars(_ chapter: CampaignChapter) -> Int { data.campaignStars[chapter.rawValue] ?? 0 }
+
+    /// A chapter opens once the one before it has a star.
+    func chapterUnlocked(_ chapter: CampaignChapter) -> Bool {
+        guard let previous = chapter.previous else { return true }
+        return chapterStars(previous) > 0
+    }
+
+    func completeChapter(_ chapter: CampaignChapter, stars: Int) {
+        let first = data.campaignStars[chapter.rawValue] == nil
+        data.campaignStars[chapter.rawValue] = max(stars, data.campaignStars[chapter.rawValue] ?? 0)
+        if first { data.xp += 300 }
         save()
     }
 

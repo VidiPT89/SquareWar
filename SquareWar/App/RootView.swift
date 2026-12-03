@@ -75,6 +75,8 @@ struct GameConfig: Hashable {
     var length: MatchLength = .short
     var mission: MissionID?
     var network: NetworkRole?
+    /// A chapter of the campaign, with its own length and goals.
+    var campaign: CampaignChapter? = nil
 }
 
 enum AppScreen: Equatable {

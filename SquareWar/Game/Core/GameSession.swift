@@ -62,6 +62,8 @@ final class GameSession: FrameDriver {
     var vip: Combatant?
     /// Seconds the escorted soldier has spent on a site without leaving it.
     var vipExtract: Float = 0
+    /// Campaign: what the player did this match, for the chapter goals.
+    var campaignTally = CampaignTally()
     var deathTime: Double = 0
     var killedBy: Combatant?
     var killCam: KillCamInfo?
@@ -481,6 +483,7 @@ final class GameSession: FrameDriver {
             break
         }
         onEvent?(event)
+        if config.campaign != nil { campaignTally.count(event) }
         mission?.handle(event, in: self)
         Progression.shared.handle(event)
     }

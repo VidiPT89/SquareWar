@@ -1599,6 +1599,958 @@
         }
       }
     },
+    "campaign.aboveTheCity": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Above the City"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acima da Cidade"
+          }
+        }
+      }
+    },
+    "campaign.aboveTheCity.briefing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two against two over the citadel, one site, eight rounds. Their best are waiting: be faster."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dois contra dois sobre a cidadela, um local, oito rondas. Os melhores deles estão à espera: sê mais rápido."
+          }
+        }
+      }
+    },
+    "campaign.aboveTheCity.outro": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Their commanders fled to the harbour for one last stand."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os comandantes deles fugiram para o porto para uma última resistência."
+          }
+        }
+      }
+    },
+    "campaign.aboveTheCity.radio": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Short rounds, no room for mistakes. Trade every kill."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rondas curtas, sem margem para erros. Responde a cada abate."
+          }
+        }
+      }
+    },
+    "campaign.blackReactor": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Black Reactor"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reator Negro"
+          }
+        }
+      }
+    },
+    "campaign.blackReactor.briefing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Shadow Unit storms the reactor at Frostbyte Station in waves. Hold out for six waves with your squad and buy between them."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Unidade Sombra ataca o reator da Estação Frostbyte por ondas. Aguenta seis ondas com o teu esquadrão e compra entre elas."
+          }
+        }
+      }
+    },
+    "campaign.blackReactor.outro": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The reactor holds. Their leaders fall back to the citadel rooftops."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O reator aguentou. Os líderes deles recuam para os telhados da cidadela."
+          }
+        }
+      }
+    },
+    "campaign.blackReactor.radio": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every wave is stronger. Stay close and pick up the fallen at the break."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada onda é mais forte. Mantém-te perto e recupera os caídos no intervalo."
+          }
+        }
+      }
+    },
+    "campaign.command": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Command"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comando"
+          }
+        }
+      }
+    },
+    "campaign.desertStrike": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desert Strike"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ataque no Deserto"
+          }
+        }
+      }
+    },
+    "campaign.desertStrike.briefing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Shadow Unit wants the citadel's relay. Hold sites A and B for six rounds and stop every bomb they bring."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Unidade Sombra quer o repetidor da cidadela. Defende os locais A e B durante seis rondas e trava todas as bombas que trouxerem."
+          }
+        }
+      }
+    },
+    "campaign.desertStrike.outro": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The relay stands. Among their gear we found a map of a frozen station."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O repetidor resistiu. No equipamento deles encontrámos o mapa de uma estação gelada."
+          }
+        }
+      }
+    },
+    "campaign.desertStrike.radio": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They will come through the streets. Hold your angles and call what you see."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vão entrar pelas ruas. Segura os teus ângulos e avisa o que vês."
+          }
+        }
+      }
+    },
+    "campaign.finalSquare": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Final Square"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quadrado Final"
+          }
+        }
+      }
+    },
+    "campaign.finalSquare.briefing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything the Shadow Unit has left comes to Harbor 17. Five against five, expert bots, eight rounds. End it here."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tudo o que resta à Unidade Sombra vem para o Harbor 17. Cinco contra cinco, bots especialistas, oito rondas. Acaba com isto aqui."
+          }
+        }
+      }
+    },
+    "campaign.finalSquare.outro": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operation Broken Blocks is complete. Well fought, Sentinel."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Operação Blocos Partidos está concluída. Bem lutado, Sentinela."
+          }
+        }
+      }
+    },
+    "campaign.finalSquare.radio": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is it, Sentinel. Hold the sites, and we all go home."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "É agora, Sentinela. Segura os locais e voltamos todos para casa."
+          }
+        }
+      }
+    },
+    "campaign.firstContact": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First Contact"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primeiro Contacto"
+          }
+        }
+      }
+    },
+    "campaign.firstContact.briefing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shadow Unit scouts have been seen at the training arena. A small skirmish, three against three: learn how they move and push them out."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batedores da Unidade Sombra foram vistos na arena de treino. Uma escaramuça pequena, três contra três: aprende como se movem e expulsa-os."
+          }
+        }
+      }
+    },
+    "campaign.firstContact.outro": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Good work. The scouts were the first sign of something bigger."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bom trabalho. Os batedores eram o primeiro sinal de algo maior."
+          }
+        }
+      }
+    },
+    "campaign.firstContact.radio": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sentinel, this is Command. Keep moving, stop to shoot, and watch your teammates."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sentinela, fala o Comando. Mantém-te em movimento, para para disparar e protege a tua equipa."
+          }
+        }
+      }
+    },
+    "campaign.frozenEcho": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frozen Echo"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eco Gelado"
+          }
+        }
+      }
+    },
+    "campaign.frozenEcho.briefing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A data terminal at Frostbyte Station is sending a signal. Whoever holds the zone reads it: hold it longer than the Shadow Unit."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um terminal de dados na Estação Frostbyte está a emitir um sinal. Quem segurar a zona consegue lê-lo: segura-a mais tempo do que a Unidade Sombra."
+          }
+        }
+      }
+    },
+    "campaign.frozenEcho.outro": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The signal points to an office in the city, where they keep prisoners."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O sinal aponta para um escritório na cidade, onde guardam prisioneiros."
+          }
+        }
+      }
+    },
+    "campaign.frozenEcho.radio": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The zone moves every minute. Get there first and stay together."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A zona muda a cada minuto. Chega primeiro e mantém a equipa junta."
+          }
+        }
+      }
+    },
+    "campaign.goal.defuses": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Defuse %d bomb"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desarmar %d bomba"
+          }
+        }
+      }
+    },
+    "campaign.goal.headshots": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d headshots"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d tiros na cabeça"
+          }
+        }
+      }
+    },
+    "campaign.goal.hostages": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rescue %d hostages yourself"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resgatar tu próprio %d reféns"
+          }
+        }
+      }
+    },
+    "campaign.goal.kills": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take down %d enemies"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abater %d inimigos"
+          }
+        }
+      }
+    },
+    "campaign.goal.knifeKills": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d knife takedown"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d abate à faca"
+          }
+        }
+      }
+    },
+    "campaign.goal.maxDeaths": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fall no more than %d times"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cair no máximo %d vezes"
+          }
+        }
+      }
+    },
+    "campaign.goal.win": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Win the chapter"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganhar o capítulo"
+          }
+        }
+      }
+    },
+    "campaign.harborLockdown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harbor Lockdown"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqueio no Porto"
+          }
+        }
+      }
+    },
+    "campaign.harborLockdown.briefing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harbor 17 is our supply line. Five against five, six rounds: no bomb may go off on the quay."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Harbor 17 é a nossa linha de abastecimento. Cinco contra cinco, seis rondas: nenhuma bomba pode rebentar no cais."
+          }
+        }
+      }
+    },
+    "campaign.harborLockdown.outro": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The harbour is ours again. A courier slipped away towards the ruins."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O porto voltou a ser nosso. Um mensageiro fugiu em direção às ruínas."
+          }
+        }
+      }
+    },
+    "campaign.harborLockdown.radio": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Containers block the long lines. Smoke the gaps and wait for them."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os contentores tapam as linhas longas. Põe fumo nas aberturas e espera por eles."
+          }
+        }
+      }
+    },
+    "campaign.intro": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operation Broken Blocks: ten chapters of the Sentinel Force against the Shadow Unit. Win a chapter to open the next."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operação Blocos Partidos: dez capítulos da Força Sentinela contra a Unidade Sombra. Ganha um capítulo para abrires o seguinte."
+          }
+        }
+      }
+    },
+    "campaign.level": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bots"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bots"
+          }
+        }
+      }
+    },
+    "campaign.level.elite": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elite"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elite"
+          }
+        }
+      }
+    },
+    "campaign.level.recruit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recruit"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recruta"
+          }
+        }
+      }
+    },
+    "campaign.level.standard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal"
+          }
+        }
+      }
+    },
+    "campaign.locked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Win the chapter before to open this one."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganha o capítulo anterior para abrires este."
+          }
+        }
+      }
+    },
+    "campaign.lostTerritory": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lost Territory"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Território Perdido"
+          }
+        }
+      }
+    },
+    "campaign.lostTerritory.briefing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Shadow Unit took our equipment crate deep into the ruins. Bring their flag home three times while ours stays at base."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Unidade Sombra levou o nosso caixote de equipamento para o fundo das ruínas. Traz a bandeira deles para casa três vezes enquanto a nossa fica na base."
+          }
+        }
+      }
+    },
+    "campaign.lostTerritory.outro": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The crate held plans for an attack on the station's reactor."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O caixote tinha os planos de um ataque ao reator da estação."
+          }
+        }
+      }
+    },
+    "campaign.lostTerritory.radio": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some attack, some defend. Never leave the base empty."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uns atacam, outros defendem. Nunca deixes a base vazia."
+          }
+        }
+      }
+    },
+    "campaign.silentOffice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silent Office"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escritório Silencioso"
+          }
+        }
+      }
+    },
+    "campaign.silentOffice.briefing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two technicians are held in Blocktown Office. Find them, bring them to the rescue zone and keep them out of the crossfire."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dois técnicos estão presos no Blocktown Office. Encontra-os, leva-os até à zona de resgate e mantém-nos longe do fogo cruzado."
+          }
+        }
+      }
+    },
+    "campaign.silentOffice.outro": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The technicians are safe. They say the Shadow Unit is moving to the harbour."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os técnicos estão a salvo. Dizem que a Unidade Sombra vai para o porto."
+          }
+        }
+      }
+    },
+    "campaign.silentOffice.radio": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use them to make them follow you. Do not hit them."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa-os para que te sigam. Não os atinjas."
+          }
+        }
+      }
+    },
+    "campaign.start": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start chapter"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Começar capítulo"
+          }
+        }
+      }
+    },
+    "campaign.totalStars": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d of %d"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d de %d"
+          }
+        }
+      }
+    },
+    "campaign.undergroundSignal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Underground Signal"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinal Subterrâneo"
+          }
+        }
+      }
+    },
+    "campaign.undergroundSignal.briefing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Shadow Unit courier carries the stolen signal codes through the jungle ruins. Take the courier down before they hold a site."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um mensageiro da Unidade Sombra leva os códigos do sinal roubados pelas ruínas da selva. Abate-o antes que segure um local."
+          }
+        }
+      }
+    },
+    "campaign.undergroundSignal.outro": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The codes are back. They lead to a supply cache hidden in the ruins."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os códigos foram recuperados. Levam a um depósito escondido nas ruínas."
+          }
+        }
+      }
+    },
+    "campaign.undergroundSignal.radio": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The courier only has a pistol. The escort is the threat. Find the gold marker."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O mensageiro só tem uma pistola. A ameaça é a escolta. Procura o marcador dourado."
+          }
+        }
+      }
+    },
     "category.grenade": {
       "extractionState": "manual",
       "localizations": {
@@ -4400,6 +5352,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Arsenal"
+          }
+        }
+      }
+    },
+    "menu.campaign": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Campaign"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Campanha"
           }
         }
       }

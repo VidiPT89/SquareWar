@@ -8,7 +8,7 @@
 import SwiftUI
 
 enum MenuPanel: String, Identifiable {
-    case play, training, profile, arsenal, network, stats, settings, about
+    case play, campaign, training, profile, arsenal, network, stats, settings, about
     var id: String { rawValue }
 }
 
@@ -124,6 +124,7 @@ struct MainMenuView: View {
     private var entries: [Entry] {
         var list: [Entry] = [
             Entry(title: "menu.play", symbol: "play.fill", panel: .play) { toggle(.play) },
+            Entry(title: "menu.campaign", symbol: "flag.checkered", panel: .campaign) { toggle(.campaign) },
             Entry(title: "menu.training", symbol: "graduationcap.fill", panel: .training) { toggle(.training) },
             Entry(title: "menu.aimLab", symbol: "target", panel: nil) { router.start(GameConfig(mode: .aimLab, map: .aimRange)) },
             Entry(title: "menu.network", symbol: "wifi", panel: .network) { toggle(.network) },
@@ -164,6 +165,7 @@ struct MainMenuView: View {
             .padding(.bottom, 14)
             switch panel {
             case .play: PlayMenuView()
+            case .campaign: CampaignView()
             case .training: TrainingView()
             case .profile: ProfileView()
             case .arsenal: ArsenalView()
@@ -179,6 +181,7 @@ struct MainMenuView: View {
     private func panelTitle(_ panel: MenuPanel) -> LocalizedStringKey {
         switch panel {
         case .play: "menu.play"
+        case .campaign: "menu.campaign"
         case .training: "menu.training"
         case .profile: "menu.profile"
         case .arsenal: "menu.arsenal"

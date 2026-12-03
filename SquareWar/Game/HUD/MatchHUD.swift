@@ -552,6 +552,23 @@ struct MatchResultView: View {
                 Text(LocalizedStringKey(result.reasonKey))
                     .font(.callout)
                     .foregroundStyle(.white.opacity(0.7))
+                if let stars = result.campaignStars {
+                    VStack(spacing: 6) {
+                        StarRow(count: stars).font(.title2)
+                        ForEach(Array(result.campaignLines.enumerated()), id: \.offset) { _, line in
+                            Label(line.text, systemImage: line.met ? "checkmark.circle.fill" : "circle")
+                                .font(.callout)
+                                .foregroundStyle(line.met ? Palette.success : .white.opacity(0.6))
+                        }
+                        if let outro = result.outroKey {
+                            Text(LocalizedStringKey(outro))
+                                .font(.callout.italic())
+                                .foregroundStyle(.white.opacity(0.8))
+                                .multilineTextAlignment(.center)
+                                .frame(maxWidth: 460)
+                        }
+                    }
+                }
                 Label(String(format: L10n.string("round.mvp"), result.mvpName), systemImage: "star.fill")
                     .font(.system(.headline, design: .rounded, weight: .bold))
                     .foregroundStyle(Palette.gold)

@@ -217,7 +217,7 @@ extension GameSession {
     private func waveCleared() {
         match.wavesCleared = match.wave
         stats.update { $0.bestSurvivalWave = max($0.bestSurvivalWave, match.wavesCleared) }
-        if match.wave >= MatchRules.survivalWaves {
+        if match.wave >= survivalTarget {
             finishMatch(winner: playerTeam, reason: .wavesSurvived, playerWon: true)
             return
         }
@@ -290,7 +290,7 @@ extension GameSession {
 
     func updateSurvivalHUD() {
         let enemies = bots.filter { $0.alive && $0.team != playerTeam }.count
-        hud.set(\.survival, SurvivalStatus(wave: max(1, match.wave + (waveBreak > 0 ? 1 : 0)), waves: MatchRules.survivalWaves,
+        hud.set(\.survival, SurvivalStatus(wave: max(1, match.wave + (waveBreak > 0 ? 1 : 0)), waves: survivalTarget,
                                            enemies: enemies, nextIn: waveBreak > 0 ? Int(ceil(waveBreak)) : 0))
     }
 }

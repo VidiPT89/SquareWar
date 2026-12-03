@@ -23,6 +23,7 @@ extension GameSession {
         }()
         match.squadTeam = [playerTeam, playerTeam.opposite]
         playerLine = Scoreline()
+        campaignTally = CampaignTally()
         money = mode.usesEconomy ? MatchRules.startMoney : 16000
         armsRaceLevel = 0
         slots = [:]
@@ -56,6 +57,7 @@ extension GameSession {
             for i in bots.indices { respawnBot(i, keepGear: false) }
             spawn()
         }
+        announceChapter()
     }
 
     private func createBots() {
@@ -398,10 +400,13 @@ extension GameSession {
         var mvp: (String, Int) = (settings.playerName, playerLine.mvps * 3 + playerLine.kills)
         for b in bots where b.line.mvps * 3 + b.line.kills > mvp.1 { mvp = (b.name, b.line.mvps * 3 + b.line.kills) }
         let finalScore = resultScore
+        let chapter = finishChapter(won: playerWon)
         hud.set(\.matchResult, MatchResult(won: playerWon, draw: override == nil && winner == nil, scoreUs: finalScore.us, scoreThem: finalScore.them,
                                            mvpName: mvp.0, kills: playerLine.kills, deaths: playerLine.deaths, assists: playerLine.assists,
                                            mvps: playerLine.mvps, xp: matchXP, levelUp: Progression.shared.level > levelBefore,
-                                           level: Progression.shared.level, reasonKey: reason.titleKey))
+                                           level: Progression.shared.level, reasonKey: reason.titleKey,
+                                           campaignStars: chapter?.stars, campaignLines: chapter?.lines ?? [],
+                                           outroKey: playerWon ? config.campaign?.outroKey : nil))
         audio.play(playerWon ? .roundWin : .roundLose)
     }
 

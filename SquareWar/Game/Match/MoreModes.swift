@@ -13,7 +13,12 @@ extension GameSession {
     // MARK: Round lengths
 
     /// Wingman plays shorter halves: 12 rounds in a short match, 16 in a long one.
-    var maxRounds: Int { mode == .wingman ? (config.length == .short ? 12 : 16) : config.length.maxRounds }
+    var maxRounds: Int {
+        if let rounds = config.campaign?.rounds { return rounds }
+        return mode == .wingman ? (config.length == .short ? 12 : 16) : config.length.maxRounds
+    }
+    /// Waves a survival match lasts: fewer in the campaign.
+    var survivalTarget: Int { config.campaign?.waves ?? MatchRules.survivalWaves }
     var roundsToWin: Int { maxRounds / 2 + 1 }
     var halftime: Int { maxRounds / 2 }
     /// Rounds that end the current period: regulation, then six more for each overtime.
@@ -36,7 +41,7 @@ extension GameSession {
         case .captureTheFlag:
             return (match.flagCaptures[side] ?? 0, match.flagCaptures[side.opposite] ?? 0)
         case .survival:
-            return (match.wavesCleared, MatchRules.survivalWaves)
+            return (match.wavesCleared, survivalTarget)
         case .freeForAll:
             var kills: [Combatant: Int] = [.player: playerLine.kills]
             for (i, b) in bots.enumerated() { kills[.bot(i)] = b.line.kills }

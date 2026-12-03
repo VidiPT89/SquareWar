@@ -127,6 +127,10 @@ struct MatchResult: Equatable {
     var levelUp: Bool
     var level: Int
     var reasonKey: String
+    /// Campaign chapters: stars earned, each goal and whether it was met, and command's closing words.
+    var campaignStars: Int? = nil
+    var campaignLines: [CampaignGoalLine] = []
+    var outroKey: String? = nil
 }
 
 struct MissionStatus: Equatable {
