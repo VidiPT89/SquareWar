@@ -263,7 +263,7 @@ final class Renderer: NSObject, MTKViewDelegate {
         let bytesPerRow = width * 4
         var pixels = [UInt8](repeating: 0, count: bytesPerRow * height)
         resolve.getBytes(&pixels, bytesPerRow: bytesPerRow, from: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0)
-        let space = CGColorSpace(name: CGColorSpace.sRGB)!
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB) else { return (nil, 0) }
         let info = CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)
         let image = pixels.withUnsafeMutableBytes { raw -> CGImage? in
             CGContext(data: raw.baseAddress, width: width, height: height, bitsPerComponent: 8, bytesPerRow: bytesPerRow, space: space, bitmapInfo: info.rawValue)?.makeImage()
