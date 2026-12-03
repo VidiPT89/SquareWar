@@ -579,3 +579,65 @@ struct ObjectiveModeTests {
         session.shutdown()
     }
 }
+
+@MainActor
+struct MatchRuleTests {
+    @Test func drawGoesToOvertimeWithFullMoney() {
+        let config = GameConfig(mode: .bombDefusal, map: .sandstoneCitadel, team: .attackers, botsPerTeam: 2, difficulty: .normal, length: .short)
+        let session = GameSession(config: config, world: MapLibrary.make(.sandstoneCitadel))
+        session.worldDidLoad()
+        session.match.round = session.maxRounds
+        session.match.switchedSides = true
+        session.match.squadScore = [7, 8]
+        session.endRound(winner: session.match.squadTeam[0], reason: .eliminated)
+        #expect(session.match.phase == .ended, "8 to 8 is not the end")
+        #expect(session.match.overtime == 1)
+        #expect(session.winTarget == session.roundsToWin + MatchRules.overtimeHalf)
+        let teamBefore = session.playerTeam
+        session.match.phaseTimer = 0
+        session.tick(GameSession.tick)
+        #expect(session.match.round == session.maxRounds + 1)
+        #expect(session.playerTeam != teamBefore, "overtime starts with a side switch")
+        #expect(session.money >= MatchRules.overtimeMoney - 1)
+        session.match.squadScore = [11, 9]
+        session.endRound(winner: session.match.squadTeam[0], reason: .eliminated)
+        #expect(session.match.phase == .matchOver, "first to 12 wins the first overtime")
+        session.shutdown()
+    }
+
+    @Test func friendlyFireIsOptionalAndHalved() throws {
+        let settings = AppSettings.shared
+        let saved = settings.friendlyFire
+        defer { settings.friendlyFire = saved }
+        let config = GameConfig(mode: .teamDeathmatch, map: .pixelArena, team: .defenders, botsPerTeam: 2, difficulty: .normal)
+        let session = GameSession(config: config, world: MapLibrary.make(.pixelArena))
+        session.worldDidLoad()
+        let mate = try #require(session.bots.indices.first { !session.hostile(.player, .bot($0)) })
+        func shootMate() -> Float {
+            session.bots[mate].alive = true
+            session.bots[mate].health = 100
+            session.bots[mate].armor = 0
+            session.bots[mate].spawnProtection = 0
+            let eye = session.body.eyePosition
+            session.bots[mate].body.position = eye + Vec3(0, -1.5, -3)
+            session.fireBullet(origin: eye, direction: simd_normalize(Vec3(0, -0.4, -3)), spec: WeaponID.ak47.spec, tracer: false)
+            return 100 - session.bots[mate].health
+        }
+        settings.friendlyFire = false
+        #expect(shootMate() == 0, "teammates are safe by default")
+        settings.friendlyFire = true
+        let dealt = shootMate()
+        #expect(dealt > 0, "friendly fire hurts")
+        #expect(dealt <= WeaponID.ak47.spec.damage * 4 * MatchRules.friendlyFireScale + 0.5, "at half strength")
+        session.shutdown()
+    }
+
+    @Test func compassNamesTheSites() {
+        let config = GameConfig(mode: .bombDefusal, map: .sandstoneCitadel, team: .attackers, botsPerTeam: 1, difficulty: .normal)
+        let session = GameSession(config: config, world: MapLibrary.make(.sandstoneCitadel))
+        session.worldDidLoad()
+        let marks = session.compassMarks()
+        #expect(Set(marks.map(\.label)) == Set(session.world.sites.map(\.label)))
+        session.shutdown()
+    }
+}
