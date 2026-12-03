@@ -241,3 +241,33 @@ struct GraphicsPresetTests {
         #expect(GraphicsPreset.ultra.particles == .high)
     }
 }
+
+struct CosmeticsTests {
+    @Test func picturesAreEightByEight() {
+        for avatar in PlayerAvatar.allCases {
+            #expect(avatar.rows.count == 8 && avatar.rows.allSatisfy { $0.count == 8 }, "\(avatar)")
+        }
+    }
+
+    @Test func rareItemsNeedCampaignStars() {
+        #expect(KnifeFinish.sentinel.isOpen(level: 100, stars: 29) == false)
+        #expect(KnifeFinish.sentinel.isOpen(level: 1, stars: 30))
+        #expect(PlayerCard.broken.isOpen(level: 1, stars: 10))
+        #expect(PlayerAvatar.crown.isOpen(level: 59, stars: 30) == false)
+        #expect(WeaponSkin.desert.starsNeeded == 0)
+    }
+
+    @Test func knifeFinishPaintsOnlyTheKnife() {
+        let blade = KnifeFinish.ocean.color(base: Vec3(0.7, 0.7, 0.7), part: .blade, block: 0)
+        #expect(blade == KnifeFinish.ocean.colors?.blade[0])
+        let glove = Vec3(0.1, 0.1, 0.1)
+        #expect(KnifeFinish.ocean.color(base: glove, part: .glove, block: 0) == glove)
+        #expect(KnifeFinish.factory.color(base: glove, part: .blade, block: 3) == glove)
+    }
+
+    @Test func oldSavesKeepTheirCosmetics() throws {
+        let old = #"{"xp": 1200, "skin": "desert"}"#.data(using: .utf8)!
+        let data = try JSONDecoder().decode(ProgressData.self, from: old)
+        #expect(data.skin == .desert && data.knife == .factory && data.avatar == .recruit && data.card == .plain)
+    }
+}
