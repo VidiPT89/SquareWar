@@ -12,15 +12,21 @@ import UIKit
 import ObjectiveC
 
 /// Locks and hides the hardware pointer on iPad while playing, so the mouse turns the camera
-/// without leaving the screen. iPadOS asks the window's root view controller, which SwiftUI owns,
-/// so that controller gets a small runtime subclass that answers from `wanted`.
+/// without leaving the screen, and keeps the game in landscape (the iPad menus turn freely).
+/// iPadOS asks the window's root view controller, which SwiftUI owns, so that controller gets a
+/// small runtime subclass that answers from `wanted` and `landscapeOnly`.
 enum PointerLock {
     @MainActor static var wanted = false
+    @MainActor static var landscapeOnly = false
 
     @MainActor static func update(window: UIWindow?) {
         guard UIDevice.current.userInterfaceIdiom == .pad, let root = window?.rootViewController else { return }
         install(on: root)
         root.setNeedsUpdateOfPrefersPointerLocked()
+        root.setNeedsUpdateOfSupportedInterfaceOrientations()
+        if landscapeOnly, let scene = window?.windowScene, !scene.interfaceOrientation.isLandscape {
+            scene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscape)) { _ in }
+        }
     }
 
     @MainActor private static func install(on controller: UIViewController) {
@@ -35,6 +41,13 @@ enum PointerLock {
                 let block: @convention(block) (AnyObject) -> Bool = { _ in MainActor.assumeIsolated { PointerLock.wanted } }
                 class_addMethod(created, selector, imp_implementationWithBlock(block), method_getTypeEncoding(method))
             }
+            let orientations = #selector(getter: UIViewController.supportedInterfaceOrientations)
+            if let method = class_getInstanceMethod(base, orientations) {
+                let block: @convention(block) (AnyObject) -> UInt = { _ in
+                    MainActor.assumeIsolated { PointerLock.landscapeOnly ? UIInterfaceOrientationMask.landscape.rawValue : UIInterfaceOrientationMask.all.rawValue }
+                }
+                class_addMethod(created, orientations, imp_implementationWithBlock(block), method_getTypeEncoding(method))
+            }
             objc_registerClassPair(created)
             subclass = created
         }
@@ -46,15 +59,20 @@ enum PointerLock {
 struct PointerLockAnchor: UIViewRepresentable {
     let locked: Bool
 
-    func makeUIView(context: Context) -> AnchorView { AnchorView() }
+    func makeUIView(context: Context) -> AnchorView {
+        PointerLock.landscapeOnly = true
+        return AnchorView()
+    }
 
     func updateUIView(_ view: AnchorView, context: Context) {
+        PointerLock.landscapeOnly = true
         PointerLock.wanted = locked
         PointerLock.update(window: view.window)
     }
 
     static func dismantleUIView(_ view: AnchorView, coordinator: ()) {
         PointerLock.wanted = false
+        PointerLock.landscapeOnly = false
         PointerLock.update(window: view.window)
     }
 
