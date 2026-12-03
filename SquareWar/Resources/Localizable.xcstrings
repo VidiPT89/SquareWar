@@ -4693,6 +4693,23 @@
         }
       }
     },
+    "editor.previousBlock": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous block"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloco anterior"
+          }
+        }
+      }
+    },
     "editor.share": {
       "extractionState": "manual",
       "localizations": {

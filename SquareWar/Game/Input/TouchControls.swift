@@ -125,6 +125,20 @@ struct TouchControlsView: View {
                             .position(x: settings.touchPoint(control).x * proxy.size.width, y: settings.touchPoint(control).y * proxy.size.height)
                     }
                 }
+                if session.isEditing {
+                    // The weapon button moves forward through the blocks; this one goes back.
+                    let weapon = settings.touchPoint(.weapon)
+                    Button { session.input.tap(.previousWeapon) } label: {
+                        Image(systemName: "chevron.left.square.fill")
+                            .font(.system(size: 30 * scale, weight: .bold))
+                            .foregroundStyle(.white.opacity(opacity))
+                            .padding(6)
+                            .background(.black.opacity(0.35 * opacity), in: PixelCornerShape(step: 2))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("editor.previousBlock"))
+                    .position(x: weapon.x * proxy.size.width + (weapon.x > 0.5 ? -62 : 62) * scale, y: weapon.y * proxy.size.height)
+                }
                 if radioOpen {
                     RadioPicker { message in
                         session.sendRadio(message)
@@ -144,7 +158,7 @@ struct TouchControlsView: View {
         case .scoreboard: session.config.mode.hasBots
         case .radio: session.config.mode.hasTeams
         case .buy: session.config.mode != .aimLab && session.config.mode != .armsRace
-        case .use: session.config.mode.isRoundBased || session.mission != nil
+        case .use: session.config.mode.isRoundBased || session.mission != nil || session.isEditing
         default: true
         }
     }
