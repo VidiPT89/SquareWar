@@ -97,14 +97,14 @@ struct ProfileView: View {
                     }
                 }
                 SettingCard(title: "profile.skins") {
-                    unlockGrid(WeaponSkin.allCases, selected: progress.selectedSkin, level: progress.level,
-                               unlock: \.unlockLevel, title: \.titleKey) { skin in
+                    unlockGrid(WeaponSkin.allCases, selected: progress.selectedSkin,
+                               title: \.titleKey) { skin in
                         SkinSwatch(skin: skin).frame(width: 24, height: 24)
                     } select: { progress.select(skin: $0) }
                 }
                 SettingCard(title: "profile.styles") {
-                    unlockGrid(TeamStyle.allCases, selected: progress.selectedStyle, level: progress.level,
-                               unlock: \.unlockLevel, title: \.titleKey) { style in
+                    unlockGrid(TeamStyle.allCases, selected: progress.selectedStyle,
+                               title: \.titleKey) { style in
                         HStack(spacing: 2) {
                             ForEach([Team.terrorist, .counterTerrorist], id: \.self) { team in
                                 let c = style.colors(for: team)?.uniform ?? (team == .terrorist ? Vec3(0.55, 0.24, 0.18) : Vec3(0.22, 0.34, 0.55))
@@ -115,9 +115,24 @@ struct ProfileView: View {
                         .clipShape(PixelCornerShape(step: 2))
                     } select: { progress.select(style: $0) }
                 }
+                SettingCard(title: "profile.knives") {
+                    unlockGrid(KnifeFinish.allCases, selected: progress.selectedKnife, title: \.titleKey) { knife in
+                        KnifeSwatch(finish: knife).frame(width: 24, height: 24)
+                    } select: { progress.select(knife: $0) }
+                }
+                SettingCard(title: "profile.avatars") {
+                    unlockGrid(PlayerAvatar.allCases, selected: progress.selectedAvatar, title: \.titleKey) { avatar in
+                        AvatarView(avatar: avatar).frame(width: 24, height: 24)
+                    } select: { progress.select(avatar: $0) }
+                }
+                SettingCard(title: "profile.cards") {
+                    unlockGrid(PlayerCard.allCases, selected: progress.selectedCard, title: \.titleKey) { card in
+                        CardBackground(card: card).frame(width: 64, height: 24).clipShape(PixelCornerShape(step: 2))
+                    } select: { progress.select(card: $0) }
+                }
                 SettingCard(title: "profile.sprays") {
-                    unlockGrid(SprayPattern.allCases, selected: progress.selectedSpray ?? .square, level: progress.level,
-                               unlock: \.unlockLevel, title: \.titleKey) { spray in
+                    unlockGrid(SprayPattern.allCases, selected: progress.selectedSpray ?? .square,
+                               title: \.titleKey) { spray in
                         SprayPreview(pattern: spray).frame(width: 24, height: 24)
                     } select: { progress.select(spray: $0) }
                 }
@@ -164,32 +179,41 @@ struct ProfileView: View {
     private var levelCard: some View {
         let l = Progression.level(forXP: progress.data.xp)
         return HStack(spacing: 14) {
+            AvatarView(avatar: progress.selectedAvatar)
+                .frame(width: 48, height: 48)
+                .padding(8)
+                .background(.black.opacity(0.35), in: PixelCornerShape(step: 4))
             Text(verbatim: "\(l.level)")
                 .font(.system(size: 34, weight: .heavy, design: .rounded))
                 .foregroundStyle(Palette.ink)
                 .frame(width: 64, height: 64)
                 .background(Palette.accentGradient, in: PixelCornerShape(step: 5))
             VStack(alignment: .leading, spacing: 6) {
+                Text(verbatim: settings.playerName)
+                    .font(.system(.title3, design: .rounded, weight: .heavy))
+                    .foregroundStyle(.white)
                 Text(String(format: L10n.string("profile.level"), l.level, Progression.maxLevel))
                     .font(.system(.headline, design: .rounded, weight: .heavy))
                 ProgressView(value: progress.levelProgress).tint(Palette.amber)
                 Text(l.needed > 0 ? String(format: L10n.string("profile.xpToNext"), l.needed - l.into) : L10n.string("profile.maxLevel"))
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.white.opacity(0.75))
             }
+            .foregroundStyle(.white)
         }
         .padding(12)
-        .background(Color.primary.opacity(0.05), in: PixelCornerShape(step: 5))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(CardBackground(card: progress.selectedCard).clipShape(PixelCornerShape(step: 5)))
         .accessibilityElement(children: .combine)
     }
 
-    private func unlockGrid<Item: Identifiable & Equatable, Swatch: View>(
-        _ items: [Item], selected: Item, level: Int, unlock: KeyPath<Item, Int>, title: KeyPath<Item, String>,
+    private func unlockGrid<Item: Identifiable & Equatable & Unlockable, Swatch: View>(
+        _ items: [Item], selected: Item, title: KeyPath<Item, String>,
         @ViewBuilder swatch: @escaping (Item) -> Swatch, select: @escaping (Item) -> Void
     ) -> some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 8)], spacing: 8) {
             ForEach(items) { item in
-                let open = item[keyPath: unlock] <= level
+                let open = progress.isOpen(item)
                 Button {
                     guard open else { AudioEngine.shared.play(.deny); return }
                     AudioEngine.shared.play(.uiClick)
@@ -199,9 +223,15 @@ struct ProfileView: View {
                         swatch(item)
                         Text(LocalizedStringKey(item[keyPath: title])).font(.system(.caption, design: .rounded, weight: .bold)).lineLimit(1)
                         if !open {
-                            Label(String(format: L10n.string("profile.unlockAt"), item[keyPath: unlock]), systemImage: "lock.fill")
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
+                            Group {
+                                if item.starsNeeded > 0 {
+                                    Label(String(format: L10n.string("profile.unlockStars"), item.starsNeeded), systemImage: "star.fill")
+                                } else {
+                                    Label(String(format: L10n.string("profile.unlockAt"), item.unlockLevel), systemImage: "lock.fill")
+                                }
+                            }
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
                         }
                     }
                     .frame(maxWidth: .infinity)
@@ -211,6 +241,7 @@ struct ProfileView: View {
                     .opacity(open ? 1 : 0.5)
                 }
                 .buttonStyle(.plain)
+                .accessibilityValue(Text(open ? "profile.unlocked" : "profile.locked"))
             }
         }
     }
@@ -280,4 +311,71 @@ struct SkinSwatch: View {
         .clipShape(PixelCornerShape(step: 2))
         .accessibilityHidden(true)
     }
+}
+
+/// A knife finish shown as its blade stripes over the handle colour.
+struct KnifeSwatch: View {
+    let finish: KnifeFinish
+
+    var body: some View {
+        Canvas { context, size in
+            let blade = finish.colors?.blade ?? [Vec3(0.72, 0.74, 0.78), Vec3(0.6, 0.62, 0.66)]
+            let handle = finish.colors?.handle ?? Vec3(0.18, 0.16, 0.14)
+            let cell = size.width / 4
+            for i in 0..<3 {
+                context.fill(Path(CGRect(x: CGFloat(i) * cell, y: 0, width: cell + 0.5, height: size.height * 0.6)), with: .color(blade[i % blade.count].swiftUI))
+            }
+            context.fill(Path(CGRect(x: 0, y: size.height * 0.6, width: size.width, height: size.height * 0.4)), with: .color(handle.swiftUI))
+            context.fill(Path(CGRect(x: cell * 3, y: 0, width: cell, height: size.height * 0.6)), with: .color(handle.swiftUI))
+        }
+        .clipShape(PixelCornerShape(step: 2))
+        .accessibilityHidden(true)
+    }
+}
+
+/// The player's 8×8 pixel avatar.
+struct AvatarView: View {
+    let avatar: PlayerAvatar
+
+    var body: some View {
+        Canvas { context, size in
+            let cell = size.width / 8
+            let (a, b) = avatar.colors
+            for (y, row) in avatar.rows.enumerated() {
+                for (x, ch) in row.enumerated() where ch != "." {
+                    context.fill(Path(CGRect(x: CGFloat(x) * cell, y: CGFloat(y) * cell, width: cell + 0.3, height: cell + 0.3)),
+                                 with: .color((ch == "#" ? a : b).swiftUI))
+                }
+            }
+        }
+        .accessibilityLabel(Text(LocalizedStringKey(avatar.titleKey)))
+    }
+}
+
+/// A player card: a diagonal gradient with a few blocks scattered over it.
+struct CardBackground: View {
+    let card: PlayerCard
+
+    var body: some View {
+        let (top, bottom, blocks) = card.colors
+        ZStack {
+            LinearGradient(colors: [top.swiftUI, bottom.swiftUI], startPoint: .topLeading, endPoint: .bottomTrailing)
+            Canvas { context, size in
+                let cell = max(6, size.height / 6)
+                for i in 0..<24 {
+                    let x = CGFloat(Hash.unit(i, 1, seed: card.rawValue.count)) * size.width
+                    let y = CGFloat(Hash.unit(i, 2, seed: card.rawValue.count)) * size.height
+                    let opacity = 0.15 + Double(Hash.unit(i, 3, seed: 5)) * 0.35
+                    context.fill(Path(CGRect(x: floor(x / cell) * cell, y: floor(y / cell) * cell, width: cell, height: cell)),
+                                 with: .color(blocks.swiftUI.opacity(opacity)))
+                }
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+extension Vec3 {
+    /// The same colour for SwiftUI.
+    var swiftUI: Color { Color(red: Double(x), green: Double(y), blue: Double(z)) }
 }

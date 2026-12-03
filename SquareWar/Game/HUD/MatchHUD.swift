@@ -361,6 +361,7 @@ private struct ScoreRowView: View {
         HStack(spacing: 0) {
             HStack(spacing: 6) {
                 if row.bomb { Image(systemName: "burst.fill").foregroundStyle(Palette.danger).font(.caption) }
+                if row.isPlayer { AvatarView(avatar: Progression.shared.selectedAvatar).frame(width: 16, height: 16) }
                 Text(verbatim: row.name).lineLimit(1)
                 if !row.alive { Image(systemName: "xmark").font(.caption2).foregroundStyle(Palette.danger) }
             }
@@ -552,6 +553,7 @@ struct MatchResultView: View {
                 Text(LocalizedStringKey(result.reasonKey))
                     .font(.callout)
                     .foregroundStyle(.white.opacity(0.7))
+                PlayerBanner()
                 if let stars = result.campaignStars {
                     VStack(spacing: 6) {
                         StarRow(count: stars).font(.title2)
@@ -733,5 +735,27 @@ private struct EscortBadge: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
         .background(.black.opacity(0.55), in: PixelCornerShape(step: 2))
+    }
+}
+
+/// The player's avatar and name on their chosen card, with their level.
+struct PlayerBanner: View {
+    @Environment(AppSettings.self) private var settings
+
+    var body: some View {
+        let progress = Progression.shared
+        HStack(spacing: 10) {
+            AvatarView(avatar: progress.selectedAvatar).frame(width: 30, height: 30)
+            Text(verbatim: settings.playerName).font(.system(.headline, design: .rounded, weight: .heavy))
+            Spacer(minLength: 12)
+            Text(String(format: L10n.string("profile.level"), progress.level, Progression.maxLevel))
+                .font(.caption.weight(.bold))
+                .foregroundStyle(.white.opacity(0.8))
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 12).padding(.vertical, 8)
+        .frame(width: 320)
+        .background(CardBackground(card: progress.selectedCard).clipShape(PixelCornerShape(step: 4)))
+        .accessibilityElement(children: .combine)
     }
 }

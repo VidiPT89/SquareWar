@@ -198,7 +198,8 @@ struct WeaponTurntable: View {
             let m = view * b.transform
             let p = corners.map { c -> Vec3 in let v = m * SIMD4<Float>(c, 1); return Vec3(v.x, v.y, v.z) }
             var base = b.color
-            if b.part != .magazine { base = skin.color(base: base, block: index) }
+            if spec.category == .knife { base = Progression.shared.selectedKnife.color(base: base, part: b.part, block: index) }
+            else if b.part != .magazine { base = skin.color(base: base, block: index) }
             for q in quads {
                 let n = simd_normalize(simd_cross(p[q[1]] - p[q[0]], p[q[2]] - p[q[0]]))
                 guard n.z > 0.001 else { continue }

@@ -212,6 +212,9 @@ struct ProgressData: Codable, Equatable {
     var skin: WeaponSkin = .factory
     var spray: SprayPattern = .square
     var style: TeamStyle = .standard
+    var knife: KnifeFinish = .factory
+    var avatar: PlayerAvatar = .recruit
+    var card: PlayerCard = .plain
 
     init() {}
 
@@ -223,6 +226,7 @@ struct ProgressData: Codable, Equatable {
         mapStars = v(.mapStars, [:]); missionsDone = v(.missionsDone, [:]); skin = v(.skin, .factory); spray = v(.spray, .square)
         style = v(.style, .standard)
         campaignStars = v(.campaignStars, [:])
+        knife = v(.knife, .factory); avatar = v(.avatar, .recruit); card = v(.card, .plain)
     }
 }
 
@@ -503,5 +507,36 @@ final class Progression {
         default:
             break
         }
+    }
+}
+
+// MARK: - Knives, avatars and cards
+
+extension Progression {
+    /// Every campaign star earned so far.
+    var campaignStarTotal: Int { data.campaignStars.values.reduce(0, +) }
+
+    func isOpen(_ item: some Unlockable) -> Bool { item.isOpen(level: level, stars: campaignStarTotal) }
+
+    var selectedKnife: KnifeFinish { isOpen(data.knife) ? data.knife : .factory }
+    var selectedAvatar: PlayerAvatar { isOpen(data.avatar) ? data.avatar : .recruit }
+    var selectedCard: PlayerCard { isOpen(data.card) ? data.card : .plain }
+
+    func select(knife: KnifeFinish) {
+        guard isOpen(knife) else { return }
+        data.knife = knife
+        save()
+    }
+
+    func select(avatar: PlayerAvatar) {
+        guard isOpen(avatar) else { return }
+        data.avatar = avatar
+        save()
+    }
+
+    func select(card: PlayerCard) {
+        guard isOpen(card) else { return }
+        data.card = card
+        save()
     }
 }

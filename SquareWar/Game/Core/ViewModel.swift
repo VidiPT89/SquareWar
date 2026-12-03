@@ -116,7 +116,8 @@ extension GameSession {
             var transform = b.transform
             if b.part == .magazine && magazineOffset != .zero { transform = .translation(magazineOffset) * transform }
             var color = b.color
-            if b.part != .magazine { color = skin.color(base: color, block: index) }
+            if spec.category == .knife { color = Progression.shared.selectedKnife.color(base: color, part: b.part, block: index) }
+            else if b.part != .magazine { color = skin.color(base: color, block: index) }
             out.append(CubeInstance(model: base * transform, color: Vec4(ColorSpace.linear(color), 1), light: light, fog: false))
         }
         for b in WeaponModel.arms(for: id, sleeve: sleeve, glove: glove) {
