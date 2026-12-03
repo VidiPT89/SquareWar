@@ -27,6 +27,10 @@ All notable changes to Square War are listed here. The format follows [Keep a Ch
 - Incendiary grenade: burning ground for 7 seconds that hurts anyone standing in it; smoke puts it out, and bots step out of it.
 - Decoy grenade: fires short bursts that sound like the thrower's gun, draws enemy bots and shows on the enemy radar.
 - At most four grenades per soldier.
+- Escort: the attackers walk one of their own, armed only with a pistol (the main weapon is refunded), to either site and hold it for 4 seconds; the defenders win by taking that soldier down or by holding until time runs out. Bots escort, defend and play it over the local network.
+- Overtime: a draw after regulation goes to halves of three rounds with $10000 for each side, until one squad leads.
+- Settings: optional friendly fire (half strength, with a warning when you hit a teammate), a hit indicator switch, a compass under the scores naming the sites, the hill and the flags, and a crosshair that darkens over bright ground.
+- A clear message with a way back to the menu when the graphics cannot be set up, instead of a black screen.
 - iCloud sync of progress and statistics through iCloud key-value storage, with a setting to turn it off; a device adopts the iCloud copy only when it went further, and deleting local data deletes the iCloud copy too.
 - Documentation: architecture, game design, controls, maps, networking, build, testing, performance, third-party notices and roadmap in `docs/`.
 - `PRIVACY.md` and this changelog.
@@ -36,6 +40,7 @@ All notable changes to Square War are listed here. The format follows [Keep a Ch
 - New slogan on the splash screen and the main menu: "Small Blocks. Big Battles." / "Pequenos Blocos. Grandes Batalhas.".
 - Test runs no longer write to the player's saves.
 - 100 experience levels instead of 50.
+- Every weapon has an original name, such as AK-Square, M4 Sentinel, Titan Eagle and Longshot 01; the grenades are the Frag, Flash, Smoke, Fire and Decoy Grenade.
 - In a fight, bots near the enemy flag or carrying it keep running for it while shooting.
 - The end-of-match score sent to network players follows the mode (team kills, hill points or own kills against the best).
 - The network lobby picks mode and map from menus, shows each mode's rules and lists free-for-all players together.

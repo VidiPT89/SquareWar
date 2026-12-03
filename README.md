@@ -28,8 +28,9 @@
 
 ### Game modes
 
-- ✅ **Bomb defusal**: attackers plant at A or B, defenders stop them or defuse; rounds, buy time, half-time side switch, MVP and short (16 rounds) or long (30 rounds) matches
+- ✅ **Bomb defusal**: attackers plant at A or B, defenders stop them or defuse; rounds, buy time, half-time side switch, overtime after a draw, MVP and short (16 rounds) or long (30 rounds) matches
 - ✅ **Hostage rescue**: defenders lead the hostages to the rescue zone through a two-floor office
+- ✅ **Escort**: the attackers walk one of their own, armed only with a pistol, to a site and hold it for 4 seconds; the defenders win by taking that soldier down
 - ✅ **Wingman**: two against two on a single bomb site, 90-second rounds and a 12-round match
 - ✅ **Team deathmatch**: instant respawn with spawn protection, first team to the kill limit wins
 - ✅ **King of the hill**: a team scores while it holds the hill alone; the hill moves every minute and shows on the radar
@@ -68,7 +69,7 @@ Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins 
 - ✅ **Procedural pixel art**: every texture is generated at launch, with a blocky sky, clouds and a square sun
 - ✅ **Animated splash screen and living menu**: falling blocks build the logo; a camera orbits a map behind the menus
 - ✅ **Classic movement**: acceleration, friction, air strafing, crouch-jump, ladders and fall damage at a fixed 64 Hz tick
-- ✅ **24 weapons** with learnable spray patterns, wallbangs, a silencer, scopes and a full buy menu
+- ✅ **24 original weapons** (AK-Square, M4 Sentinel, Titan Eagle, Longshot 01 and more) with learnable spray patterns, wallbangs, a silencer, scopes and a full buy menu
 - ✅ **Tactical HUD**: rotating radar with spotted enemies and the bomb, kill feed, scoreboard with ping in network matches, round banners, radio menu, money popups
 - ✅ **Kill-cam**: after a death the camera turns to the killer and shows their weapon, the health they kept and the distance
 - ✅ **Arsenal**: every weapon in a turning 3D view with your finish, its numbers and its recoil pattern
@@ -81,7 +82,7 @@ Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins 
 - ✅ **iPhone and iPad**: floating joystick, buttons you can move, optional gyroscope aiming and fire-on-target; pointer lock with a keyboard and mouse on iPad
 - ✅ **Game controllers** on every device
 - ✅ **Bilingual**: Portuguese (Portugal) and English, switchable live; **themes**: System, Light and Dark
-- ✅ **Settings for everyone**: separate volumes for weapons, footsteps, ambience and the interface, HUD size and opacity, crosshair opacity, a left-handed touch layout, a battery saver and a button that deletes every local save
+- ✅ **Settings for everyone**: separate volumes for weapons, footsteps, ambience and the interface, HUD size and opacity, crosshair opacity, a left-handed touch layout, a battery saver, optional friendly fire, a hit indicator, a compass with the sites, a crosshair that darkens over bright ground and a button that deletes every local save
 - ✅ **Change team** from the pause menu in offline team matches
 
 ## 🛠️ Tech Stack
@@ -147,7 +148,7 @@ Keys and controller buttons can be changed in **Settings › Controls**, and tou
 xcodebuild test -project SquareWar.xcodeproj -scheme SquareWar -destination 'platform=macOS'
 ```
 
-Covers save versioning and recovery, iCloud copies, the Wingman, King of the hill, capture the flag, survival and free-for-all rules, fire and decoy grenades, changing team, voxel raycasting, chunk meshing, hit zones and armour, recoil and weapon data, the economy and round rules, bot navigation on every map, full 5 against 5 bot matches, progression, network sync between a host and a client, offscreen rendering of every map with frame timing, and that every string exists in both languages.
+Covers save versioning and recovery, iCloud copies, overtime, friendly fire, the compass, escort, the Wingman, King of the hill, capture the flag, survival and free-for-all rules, fire and decoy grenades, changing team, voxel raycasting, chunk meshing, hit zones and armour, recoil and weapon data, the economy and round rules, bot navigation on every map, full 5 against 5 bot matches, progression, network sync between a host and a client, offscreen rendering of every map with frame timing, and that every string exists in both languages.
 
 The screenshots above are rendered by these tests. On an Apple Silicon Mac a 1600×900 frame with 4× MSAA takes 0.3 to 3 ms on the GPU, and the simulation and scene of a 5 against 5 match take 1 to 4 ms on the CPU. Another test plays bot-only bomb rounds on four maps and checks that attackers plant the bomb in a fair share of them.
 
@@ -159,7 +160,7 @@ The screenshots above are rendered by these tests. On an Apple Silicon Mac a 160
 
 ### ✨ Funcionalidades
 
-- ✅ **Modos**: desarmar a bomba, resgate de reféns, Wingman (2 contra 2 num só local), combate por equipas, rei da colina, capturar a bandeira, todos contra todos, corrida às armas, sobrevivência (10 ondas de inimigos, sozinho ou em esquadrão), treino com dez lições, treino livre e treino de pontaria
+- ✅ **Modos**: desarmar a bomba, resgate de reféns, escolta (levar um dos teus, só com pistola, até um local), Wingman (2 contra 2 num só local), combate por equipas, rei da colina, capturar a bandeira, todos contra todos, corrida às armas, sobrevivência (10 ondas de inimigos, sozinho ou em esquadrão), treino com dez lições, treino livre e treino de pontaria
 - ✅ **Seis mapas**: Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins e Pixel Arena, com escadas, vidro e madeira que partem e zonas com nome no radar
 - ✅ **Bots que jogam em equipa**: cinco níveis, de Iniciante a Especialista, veem e ouvem como um jogador, compram conforme o dinheiro da equipa, atiram granadas, respondem às ordens de rádio e recuam para salvar a arma quando a ronda está perdida; abrem os locais em conjunto com um flash ou uma HE, para armar e para retomar a bomba
 - ✅ **Economia clássica**: recompensas por abate e por ronda, bónus de derrotas seguidas e bónus de objetivo
@@ -173,7 +174,7 @@ The screenshots above are rendered by these tests. On an Apple Silicon Mac a 160
 - ✅ **Som espacial** sintetizado em código, sem ficheiros de áudio
 - ✅ **Todas as plataformas**: teclado e rato no Mac com teclas configuráveis, joystick, botões móveis e giroscópio no iPhone e iPad, comandos de jogo
 - ✅ **Bilingue** (Português de Portugal e Inglês) e **temas** Sistema, Claro e Escuro
-- ✅ **Definições para todos**: volumes separados para armas, passos, ambiente e interface, tamanho e opacidade do HUD, opacidade da mira, disposição para canhotos, poupança de bateria e um botão para apagar os dados locais; **mudar de equipa** no menu de pausa
+- ✅ **Definições para todos**: volumes separados para armas, passos, ambiente e interface, tamanho e opacidade do HUD, opacidade da mira, disposição para canhotos, poupança de bateria, fogo amigo opcional, indicador de acerto, bússola com os locais, mira que escurece sobre fundo claro e um botão para apagar os dados locais; prolongamento depois de um empate; **mudar de equipa** no menu de pausa
 
 ### 🚀 Como começar
 
