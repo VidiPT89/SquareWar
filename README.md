@@ -46,6 +46,7 @@ Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins 
 - ✅ They see only what is in front of them and not behind smoke, hear footsteps and shots, and are blinded by flashbangs
 - ✅ They follow a plan each round: rush, split or hold a site, plant and defuse, guard or rescue hostages, rotate when the bomb is heard
 - ✅ They buy according to the team's money (eco, force buy, full buy), throw smoke and flashbangs on their route, answer radio commands (follow me, hold, regroup, go A or B) and fall back to save their weapons when a round is lost
+- ✅ They open a site together: one bot throws a flashbang or an HE in just before the team goes in, both to plant and to retake a planted bomb
 
 ### Economy and progression
 
@@ -60,7 +61,10 @@ Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins 
 - ✅ **Animated splash screen and living menu**: falling blocks build the logo; a camera orbits a map behind the menus
 - ✅ **Classic movement**: acceleration, friction, air strafing, crouch-jump, ladders and fall damage at a fixed 64 Hz tick
 - ✅ **24 weapons** with learnable spray patterns, wallbangs, a silencer, scopes and a full buy menu
-- ✅ **Tactical HUD**: rotating radar with spotted enemies and the bomb, kill feed, scoreboard, round banners, radio menu, money popups
+- ✅ **Tactical HUD**: rotating radar with spotted enemies and the bomb, kill feed, scoreboard with ping in network matches, round banners, radio menu, money popups
+- ✅ **Kill-cam**: after a death the camera turns to the killer and shows their weapon, the health they kept and the distance
+- ✅ **Arsenal**: every weapon in a turning 3D view with your finish, its numbers and its recoil pattern
+- ✅ **First-match tips** that show once each, when they become useful (buying, the bomb, grenades, the scoreboard, the radio)
 - ✅ **Spatial audio**: HRTF and reverb with AVAudioEngine; every sound is synthesised in code
 
 ### Every platform
@@ -147,9 +151,10 @@ The screenshots above are rendered by these tests. On an Apple Silicon Mac a 160
 
 - ✅ **Modos**: desarmar a bomba, resgate de reféns, combate por equipas, corrida às armas, treino com dez lições, treino livre e treino de pontaria
 - ✅ **Seis mapas**: Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins e Pixel Arena, com escadas, vidro e madeira que partem e zonas com nome no radar
-- ✅ **Bots que jogam em equipa**: quatro níveis, veem e ouvem como um jogador, compram conforme o dinheiro da equipa, atiram granadas, respondem às ordens de rádio e recuam para salvar a arma quando a ronda está perdida
+- ✅ **Bots que jogam em equipa**: quatro níveis, veem e ouvem como um jogador, compram conforme o dinheiro da equipa, atiram granadas, respondem às ordens de rádio e recuam para salvar a arma quando a ronda está perdida; abrem os locais em conjunto com um flash ou uma HE, para armar e para retomar a bomba
 - ✅ **Economia clássica**: recompensas por abate e por ronda, bónus de derrotas seguidas e bónus de objetivo
 - ✅ **Progressão**: 50 níveis com acabamentos de armas gerados (camuflado, gelo, lava, ouro…), fardas de equipa, cores da mira e sprays para desbloquear, 16 conquistas e 3 tabelas de classificação no Game Center, desafios diários e semanais, estrelas por mapa e estatísticas por modo e por mapa
+- ✅ **Kill-cam, Arsenal e dicas**: depois de morrer, a câmara mostra quem te abateu; o Arsenal mostra cada arma em 3D com os valores e o padrão de recuo; dicas curtas aparecem uma vez nas primeiras partidas
 - ✅ **Rede local**: cria ou entra numa partida na mesma rede Wi-Fi, até 10 jogadores, com bots nos lugares vazios
 - ✅ **Motor Metal próprio**: chunks de 16³ gerados em paralelo, oclusão ambiente, luz do céu e de candeeiros, MSAA 4x
 - ✅ **Som espacial** sintetizado em código, sem ficheiros de áudio
