@@ -11,7 +11,7 @@ Texts ready to paste into App Store Connect, in English and in Portuguese (Portu
 | Secondary category | Games › Strategy |
 | Price | Free, no in-app purchases, no ads |
 | Platforms | iPhone, iPad, Mac (one universal purchase) |
-| Privacy policy URL | the GitHub page of [PRIVACY.md](PRIVACY.md) |
+| Privacy policy URL | the GitHub page of [PRIVACY.md](../PRIVACY.md) |
 | Support URL | https://github.com/VidiPT89/SquareWar/issues |
 
 ## English
