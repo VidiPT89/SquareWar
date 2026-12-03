@@ -7,12 +7,14 @@
 
 import SwiftUI
 
+/// Brand colours: black #101010, dark grey #1B1B1B, orange #FF7A00, burnt yellow #E5A100, white and light grey #E8E8E8.
 enum Palette {
-    static let amber = Color(red: 0.976, green: 0.612, blue: 0)
-    static let gold = Color(red: 0.988, green: 0.733, blue: 0)
+    static let amber = Color(red: 1, green: 0.478, blue: 0)
+    static let gold = Color(red: 0.898, green: 0.631, blue: 0)
     static let ember = Color(red: 0.86, green: 0.36, blue: 0.08)
-    static let ink = Color(red: 0.04, green: 0.04, blue: 0.06)
-    static let night = Color(red: 0.07, green: 0.07, blue: 0.1)
+    static let ink = Color(red: 0.063, green: 0.063, blue: 0.063)
+    static let night = Color(red: 0.106, green: 0.106, blue: 0.106)
+    static let mist = Color(red: 0.91, green: 0.91, blue: 0.91)
     static let sand = Color(red: 0.95, green: 0.89, blue: 0.76)
     static let paper = Color(red: 0.97, green: 0.95, blue: 0.9)
     static let health = Color(red: 0.36, green: 0.92, blue: 0.45)
@@ -20,7 +22,8 @@ enum Palette {
     static let success = Color(red: 0.36, green: 0.92, blue: 0.45)
     static let armor = Color(red: 0.36, green: 0.7, blue: 1)
     static let counterTerrorist = Color(red: 0.3, green: 0.58, blue: 1)
-    static let terrorist = Color(red: 0.95, green: 0.5, blue: 0.18)
+    /// Shadow Unit: red and brown, kept apart from the orange accent.
+    static let terrorist = Color(red: 0.84, green: 0.33, blue: 0.24)
     static let accentGradient = LinearGradient(colors: [gold, amber], startPoint: .topLeading, endPoint: .bottomTrailing)
 }
 

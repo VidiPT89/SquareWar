@@ -58,7 +58,7 @@ extension SoldierShape {
 enum SoldierRenderer {
     static func instances(_ look: SoldierLook, light: Float, colorblind: Bool) -> [CubeInstance] {
         var out: [CubeInstance] = []
-        out.reserveCapacity(26)
+        out.reserveCapacity(44)
         let t = look.team == .terrorist
         var uniform: Vec3
         var accent: Vec3
@@ -104,12 +104,32 @@ enum SoldierRenderer {
             let leg = base * .translation(hip) * .rotationX(look.climbing ? phase * 0.6 : phase)
             box(Vec3(0, -0.45 * k, 0), Vec3(0.21, 0.9 * k, 0.24), trousers, leg)
             box(Vec3(0, -0.84 * k, -0.03), Vec3(0.23, 0.12, 0.3), Vec3(0.12, 0.1, 0.08), leg)
+            if !look.civilian {
+                // A camouflage patch on the thigh and a knee pad.
+                box(Vec3(side * 0.2, -0.25 * k, -0.123), Vec3(0.1, 0.16 * k, 0.01), trousers * (side < 0 ? 0.72 : 1.22), leg)
+                box(Vec3(0, -0.52 * k, -0.125), Vec3(0.17, 0.1, 0.02), Vec3(0.13, 0.12, 0.11), leg)
+            }
         }
         // Body
         box(Vec3(0, 0.99 * k, 0), Vec3(0.46, 0.2, 0.26), uniform * 0.9)
         box(Vec3(0, 0.93 * k, 0), Vec3(0.48, 0.06, 0.28), Vec3(0.18, 0.14, 0.1))
         box(Vec3(0, 1.26 * k, 0), Vec3(0.5, 0.34, 0.28), uniform)
-        if look.armor { box(Vec3(0, 1.25 * k, -0.01), Vec3(0.54, 0.3, 0.32), uniform * 0.6) }
+        if !look.civilian {
+            // Blocky camouflage: darker and lighter patches front and back.
+            for (offset, size, shade) in [(Vec3(-0.13, 1.33, 0), Vec3(0.12, 0.1, 0), Float(0.72)), (Vec3(0.12, 1.18, 0), Vec3(0.14, 0.08, 0), 1.25),
+                                          (Vec3(0.05, 1.38, 0), Vec3(0.08, 0.06, 0), 0.8)] {
+                for z: Float in [-0.145, 0.145] {
+                    box(Vec3(offset.x * (z > 0 ? -1 : 1), offset.y * k, z), Vec3(size.x, size.y, 0.01), uniform * shade)
+                }
+            }
+        }
+        if look.armor {
+            box(Vec3(0, 1.25 * k, -0.01), Vec3(0.54, 0.3, 0.32), uniform * 0.6)
+            // Pouches on the vest.
+            for x: Float in [-0.15, 0, 0.15] {
+                box(Vec3(x, 1.17 * k, -0.18), Vec3(0.11, 0.1, 0.05), uniform * 0.42)
+            }
+        }
         if t && !look.civilian { box(Vec3(0, 1.3 * k, -0.15), Vec3(0.16, 0.12, 0.02), accent) }
         if !t && !look.civilian { box(Vec3(0, 1.32 * k, -0.15), Vec3(0.12, 0.12, 0.02), Vec3(0.85, 0.85, 0.9)) }
 
@@ -122,6 +142,11 @@ enum SoldierRenderer {
             box(Vec3(0, 0.3, 0.01), Vec3(0.36, 0.08, 0.36), Vec3(0.35, 0.24, 0.14), neck)
         } else if look.helmet {
             box(Vec3(0, 0.28, 0.01), Vec3(0.38, 0.12, 0.38), t ? Vec3(0.36, 0.3, 0.22) : Vec3(0.2, 0.26, 0.34), neck)
+            // Goggles on the helmet's front edge.
+            box(Vec3(0, 0.25, -0.19), Vec3(0.3, 0.06, 0.02), Vec3(0.08, 0.08, 0.09), neck)
+            for x: Float in [-0.07, 0.07] {
+                box(Vec3(x, 0.25, -0.2), Vec3(0.08, 0.04, 0.01), t ? Vec3(0.85, 0.55, 0.2) : Vec3(0.45, 0.85, 1), neck)
+            }
         } else if t {
             box(Vec3(0, 0.2, 0.01), Vec3(0.36, 0.2, 0.36), accent * 0.8, neck)
             box(Vec3(0, 0.05, -0.02), Vec3(0.35, 0.12, 0.33), accent * 0.8, neck)
