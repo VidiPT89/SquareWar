@@ -33,8 +33,10 @@
 - ✅ **Wingman**: two against two on a single bomb site, 90-second rounds and a 12-round match
 - ✅ **Team deathmatch**: instant respawn with spawn protection, first team to the kill limit wins
 - ✅ **King of the hill**: a team scores while it holds the hill alone; the hill moves every minute and shows on the radar
+- ✅ **Capture the flag**: bring the enemy flag home while yours is there; first to 3 captures, with both flags on the radar
 - ✅ **Free for all**: no teams, everyone against everyone, first to 25 kills
 - ✅ **Arms race**: every kill swaps your weapon, through 16 weapons, ending with the knife
+- ✅ **Survival**: alone or with a squad (bots or friends on the local network), hold out against 10 waves of stronger enemies, buying between waves
 - ✅ **Training**: ten guided lessons, from walking to winning a round, each scored with up to three stars
 - ✅ **Free training and aim training**: unlimited money, moving dummies, a grenade path preview and a 60-second target course with saved records
 - ✅ **Local network play**: host or join on the same Wi-Fi with MultipeerConnectivity, up to 10 players, empty places filled with bots, in every match mode
@@ -54,9 +56,11 @@ Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins 
 ### Economy and progression
 
 - ✅ Classic economy: kill rewards per weapon class, round win rewards, a growing loss bonus and objective bonuses
-- ✅ 50 levels of experience with unlocks: 8 generated weapon finishes (desert and forest camo, ice, lava, cobalt, neon, gold), 6 team uniforms, crosshair colours and 8 sprays
+- ✅ 100 levels of experience with unlocks: 8 generated weapon finishes (desert and forest camo, ice, lava, cobalt, neon, gold), 6 team uniforms, crosshair colours and 8 sprays
 - ✅ 16 achievements and 3 leaderboards in **Game Center** (see [docs/GameCenter.md](docs/GameCenter.md)), daily and weekly challenges, stars per map, and statistics by mode and map (K/D, accuracy, headshots, best kill streak, time played, favourite weapon, map and mode, win rate)
 - ✅ **Safe saves**: progress and statistics are versioned, keep a backup of the previous save and recover from a damaged file
+- ✅ **iCloud sync**: progress and statistics follow you to your other iPhone, iPad or Mac signed in to the same iCloud (can be turned off)
+- ✅ **Five grenades**: HE, flashbang, smoke, incendiary (burning ground that smoke puts out) and decoy (fake shots that draw enemies and show on their radar)
 
 ### Engine and presentation
 
@@ -143,7 +147,7 @@ Keys and controller buttons can be changed in **Settings › Controls**, and tou
 xcodebuild test -project SquareWar.xcodeproj -scheme SquareWar -destination 'platform=macOS'
 ```
 
-Covers save versioning and recovery, the Wingman, King of the hill and free-for-all rules, changing team, voxel raycasting, chunk meshing, hit zones and armour, recoil and weapon data, the economy and round rules, bot navigation on every map, full 5 against 5 bot matches, progression, network sync between a host and a client, offscreen rendering of every map with frame timing, and that every string exists in both languages.
+Covers save versioning and recovery, iCloud copies, the Wingman, King of the hill, capture the flag, survival and free-for-all rules, fire and decoy grenades, changing team, voxel raycasting, chunk meshing, hit zones and armour, recoil and weapon data, the economy and round rules, bot navigation on every map, full 5 against 5 bot matches, progression, network sync between a host and a client, offscreen rendering of every map with frame timing, and that every string exists in both languages.
 
 The screenshots above are rendered by these tests. On an Apple Silicon Mac a 1600×900 frame with 4× MSAA takes 0.3 to 3 ms on the GPU, and the simulation and scene of a 5 against 5 match take 1 to 4 ms on the CPU. Another test plays bot-only bomb rounds on four maps and checks that attackers plant the bomb in a fair share of them.
 
@@ -155,12 +159,14 @@ The screenshots above are rendered by these tests. On an Apple Silicon Mac a 160
 
 ### ✨ Funcionalidades
 
-- ✅ **Modos**: desarmar a bomba, resgate de reféns, Wingman (2 contra 2 num só local), combate por equipas, rei da colina, todos contra todos, corrida às armas, treino com dez lições, treino livre e treino de pontaria
+- ✅ **Modos**: desarmar a bomba, resgate de reféns, Wingman (2 contra 2 num só local), combate por equipas, rei da colina, capturar a bandeira, todos contra todos, corrida às armas, sobrevivência (10 ondas de inimigos, sozinho ou em esquadrão), treino com dez lições, treino livre e treino de pontaria
 - ✅ **Seis mapas**: Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins e Pixel Arena, com escadas, vidro e madeira que partem e zonas com nome no radar
 - ✅ **Bots que jogam em equipa**: cinco níveis, de Iniciante a Especialista, veem e ouvem como um jogador, compram conforme o dinheiro da equipa, atiram granadas, respondem às ordens de rádio e recuam para salvar a arma quando a ronda está perdida; abrem os locais em conjunto com um flash ou uma HE, para armar e para retomar a bomba
 - ✅ **Economia clássica**: recompensas por abate e por ronda, bónus de derrotas seguidas e bónus de objetivo
-- ✅ **Progressão**: 50 níveis com acabamentos de armas gerados (camuflado, gelo, lava, ouro…), fardas de equipa, cores da mira e sprays para desbloquear, 16 conquistas e 3 tabelas de classificação no Game Center, desafios diários e semanais, estrelas por mapa e estatísticas por modo e por mapa, com melhor série de abates, tempo de jogo e mapa e modo favoritos
+- ✅ **Progressão**: 100 níveis com acabamentos de armas gerados (camuflado, gelo, lava, ouro…), fardas de equipa, cores da mira e sprays para desbloquear, 16 conquistas e 3 tabelas de classificação no Game Center, desafios diários e semanais, estrelas por mapa e estatísticas por modo e por mapa, com melhor série de abates, tempo de jogo e mapa e modo favoritos
 - ✅ **Gravação segura**: o progresso e as estatísticas têm versão, guardam uma cópia da gravação anterior e recuperam de um ficheiro estragado
+- ✅ **Sincronização com a iCloud**: o progresso e as estatísticas acompanham-te nos teus outros iPhone, iPad ou Mac com a mesma iCloud (pode ser desligada)
+- ✅ **Cinco granadas**: HE, flash, fumo, incendiária (chão a arder que o fumo apaga) e de distração (tiros falsos que atraem os inimigos e aparecem no radar deles)
 - ✅ **Kill-cam, Arsenal e dicas**: depois de morrer, a câmara mostra quem te abateu; o Arsenal mostra cada arma em 3D com os valores e o padrão de recuo; dicas curtas aparecem uma vez nas primeiras partidas
 - ✅ **Rede local**: cria ou entra numa partida na mesma rede Wi-Fi, até 10 jogadores, com bots nos lugares vazios, em todos os modos de partida
 - ✅ **Motor Metal próprio**: chunks de 16³ gerados em paralelo, oclusão ambiente, luz do céu e de candeeiros, MSAA 4x
@@ -191,6 +197,12 @@ xcodebuild test -project SquareWar.xcodeproj -scheme SquareWar -destination 'pla
 ```
 
 Os testes cobrem o motor, as armas, a economia e as rondas, a navegação dos bots em todos os mapas, partidas completas de 5 contra 5, a sincronização em rede, o desenho de cada mapa fora do ecrã e as traduções.
+
+---
+
+## 📚 Documentation
+
+[Architecture](docs/ARCHITECTURE.md) · [Game design](docs/GAME_DESIGN.md) · [Controls](docs/CONTROLS.md) · [Maps](docs/MAP_DESIGN.md) · [Networking](docs/NETWORKING.md) · [Build](docs/BUILD.md) · [Testing](docs/TESTING.md) · [Performance](docs/PERFORMANCE.md) · [Game Center](docs/GameCenter.md) · [Privacy](PRIVACY.md) · [Third-party notices](docs/THIRD_PARTY_NOTICES.md) · [Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md)
 
 ---
 

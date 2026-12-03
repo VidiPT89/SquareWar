@@ -22,12 +22,21 @@ All notable changes to Square War are listed here. The format follows [Keep a Ch
 - Versioned saves with a backup of the previous save; a damaged file is set aside and the backup is loaded.
 - Wingman, King of the hill and free for all in local network matches; the host sends the hill and its points to every player.
 - The hill on the radar, coloured by who holds it, with a marker on the rim when it is out of range.
+- Capture the flag: bring the enemy flag home while yours is there; first to 3 captures. Flags on the map, on the carrier's back and on the radar; bots attack, defend, chase carriers and return dropped flags.
+- Survival: 10 waves of enemies with better guns, armour and skill each wave, buying between waves, the fallen back for the break; alone, with bot teammates or with friends on the local network. Best wave in the statistics.
+- Incendiary grenade: burning ground for 7 seconds that hurts anyone standing in it; smoke puts it out, and bots step out of it.
+- Decoy grenade: fires short bursts that sound like the thrower's gun, draws enemy bots and shows on the enemy radar.
+- At most four grenades per soldier.
+- iCloud sync of progress and statistics through iCloud key-value storage, with a setting to turn it off; a device adopts the iCloud copy only when it went further, and deleting local data deletes the iCloud copy too.
+- Documentation: architecture, game design, controls, maps, networking, build, testing, performance, third-party notices and roadmap in `docs/`.
 - `PRIVACY.md` and this changelog.
 
 ### Changed
 
 - New slogan on the splash screen and the main menu: "Small Blocks. Big Battles." / "Pequenos Blocos. Grandes Batalhas.".
 - Test runs no longer write to the player's saves.
+- 100 experience levels instead of 50.
+- In a fight, bots near the enemy flag or carrying it keep running for it while shooting.
 - The end-of-match score sent to network players follows the mode (team kills, hill points or own kills against the best).
 - The network lobby picks mode and map from menus, shows each mode's rules and lists free-for-all players together.
 
