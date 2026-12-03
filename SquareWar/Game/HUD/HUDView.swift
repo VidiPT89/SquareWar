@@ -82,7 +82,7 @@ struct HUDView: View {
                 .frame(width: canvas.width, height: canvas.height)
                 .scaleEffect(scale)
                 .frame(width: proxy.size.width, height: proxy.size.height)
-                .opacity(settings.hudOpacity)
+                .opacity(settings.highContrastHUD ? 1 : settings.hudOpacity)
                 if hud.spectating == nil { DeathOverlay(hud: hud) }
                 if hud.showScoreboard && session.config.mode.hasBots { ScoreboardView(hud: hud) }
                 PointerHint(hud: hud)
@@ -212,7 +212,7 @@ private struct FPSLabel: View {
             .font(.system(.caption, design: .monospaced, weight: .bold))
             .foregroundStyle(hud.fps >= 55 ? Palette.health : Palette.gold)
             .padding(.horizontal, 6).padding(.vertical, 2)
-            .background(.black.opacity(0.4), in: PixelCornerShape(step: 2))
+            .background(.black.opacity(HUDPlate.alpha(0.4)), in: PixelCornerShape(step: 2))
     }
 }
 
@@ -267,7 +267,7 @@ private struct KillFeedView: View {
                 }
                 .font(.system(.caption, design: .rounded, weight: .bold))
                 .padding(.horizontal, 8).padding(.vertical, 4)
-                .background(.black.opacity(0.5), in: PixelCornerShape(step: 2))
+                .background(.black.opacity(HUDPlate.alpha(0.5)), in: PixelCornerShape(step: 2))
                 .overlay(PixelCornerShape(step: 2).strokeBorder(entry.playerKill ? Palette.danger.opacity(0.8) : .clear, lineWidth: 1))
                 .transition(.move(edge: .trailing).combined(with: .opacity))
             }
@@ -301,7 +301,7 @@ private struct HintLabel: View {
                 .font(.system(.callout, design: .rounded, weight: .bold))
                 .foregroundStyle(.white)
                 .padding(.horizontal, 12).padding(.vertical, 6)
-                .background(.black.opacity(0.5), in: PixelCornerShape(step: 3))
+                .background(.black.opacity(HUDPlate.alpha(0.5)), in: PixelCornerShape(step: 3))
         }
     }
 }

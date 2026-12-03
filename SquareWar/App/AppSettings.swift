@@ -213,6 +213,10 @@ final class AppSettings {
     var showKillFeed: Bool { didSet { save(showKillFeed, "showKillFeed") } }
     var showRadar: Bool { didSet { save(showRadar, "showRadar") } }
     var reduceFlashes: Bool { didSet { save(reduceFlashes, "reduceFlashes") } }
+    /// Darker plates behind the HUD and no see-through panels.
+    var highContrastHUD: Bool { didSet { save(highContrastHUD, "highContrastHUD") } }
+    /// Controllers and touch: the aim slows down over an enemy and follows it a little.
+    var aimAssist: Bool { didSet { save(aimAssist, "aimAssist") } }
     var colorblindTeams: Bool { didSet { save(colorblindTeams, "colorblindTeams") } }
     var hudScale: Double { didSet { save(hudScale, "hudScale") } }
     var hudOpacity: Double { didSet { save(hudOpacity, "hudOpacity") } }
@@ -271,6 +275,8 @@ final class AppSettings {
         showKillFeed = d.object(forKey: "showKillFeed") as? Bool ?? true
         showRadar = d.object(forKey: "showRadar") as? Bool ?? true
         reduceFlashes = d.bool(forKey: "reduceFlashes")
+        highContrastHUD = d.bool(forKey: "highContrastHUD")
+        aimAssist = d.object(forKey: "aimAssist") as? Bool ?? true
         colorblindTeams = d.bool(forKey: "colorblindTeams")
         hudScale = d.object(forKey: "hudScale") as? Double ?? 1
         hudOpacity = d.object(forKey: "hudOpacity") as? Double ?? 1

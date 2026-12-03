@@ -105,7 +105,7 @@ private struct FreeForAllBar: View {
             }
             .foregroundStyle(.white)
             .frame(minWidth: 76, minHeight: 44)
-            .background(.black.opacity(0.5))
+            .background(.black.opacity(HUDPlate.alpha(0.5)))
         }
         .clipShape(PixelCornerShape(step: 3))
         .accessibilityElement(children: .combine)
@@ -234,7 +234,7 @@ private struct TeamScore: View {
         .padding(.horizontal, 10).padding(.vertical, 5)
         .frame(minWidth: 76, minHeight: 44)
         .background(team.color.opacity(mine ? 0.28 : 0.14))
-        .background(.black.opacity(0.5))
+        .background(.black.opacity(HUDPlate.alpha(0.5)))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(LocalizedStringKey(team.titleKey)) + Text(verbatim: " \(score)"))
     }
@@ -525,7 +525,7 @@ struct MissionPanel: View {
         }
         .foregroundStyle(.white)
         .padding(10)
-        .background(.black.opacity(0.5), in: PixelCornerShape(step: 3))
+        .background(.black.opacity(HUDPlate.alpha(0.5)), in: PixelCornerShape(step: 3))
         .animation(.spring, value: status.progress)
         .accessibilityElement(children: .combine)
     }
@@ -702,7 +702,7 @@ struct CompassStrip: View {
             context.fill(Path(CGRect(x: mid - 1, y: size.height - 9, width: 2, height: 9)), with: .color(Palette.amber))
         }
         .frame(width: 240, height: 26)
-        .background(.black.opacity(0.3), in: PixelCornerShape(step: 2))
+        .background(.black.opacity(HUDPlate.alpha(0.3)), in: PixelCornerShape(step: 2))
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }

@@ -46,6 +46,7 @@
 		653E05A472CA20C83A6FDE9A /* MoreModes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEF4B8BD56FED7646C582096 /* MoreModes.swift */; };
 		655C94E0F8081EDBBA05B992 /* Radar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 374E2DCB51D11E96D868716E /* Radar.swift */; };
 		6F0EE6F1B26134973663CCA7 /* Combat.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9F07E6959F09FD41D04BC5D /* Combat.swift */; };
+		702754BC7E97BDEADC75F18B /* HUDPlate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F3A91BFE71DDD8E16071839 /* HUDPlate.swift */; };
 		716069D1BC63B3C7E51F02B9 /* CloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E526B0ED13E3EF562EDADD0 /* CloudSync.swift */; };
 		71E0EDAF43B56155B4CFCA93 /* SoundSynth.swift in Sources */ = {isa = PBXBuildFile; fileRef = B45E79732B6AA21009081A8B /* SoundSynth.swift */; };
 		7542B6311AD5653780916D6B /* VoxelLogo.swift in Sources */ = {isa = PBXBuildFile; fileRef = F593822FE856542672E60821 /* VoxelLogo.swift */; };
@@ -80,6 +81,7 @@
 		C4E668AE0D094FBF82C77842 /* GyroAim.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C31C8E0412C9CD332FAB205 /* GyroAim.swift */; };
 		C660C17CD67BE8E9C2CCB351 /* CampaignView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA63319B046C71058836E560 /* CampaignView.swift */; };
 		C9896BB9C39C656799B12F62 /* InputManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02ED465E17B311DDAFEA5747 /* InputManager.swift */; };
+		CE0C2F5C3246E9C3FC8CC837 /* AimAssist.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EC2B55DB4F14E3A93274590 /* AimAssist.swift */; };
 		D084CC2D825D388768968D7C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3592092B58B645FED05EC360 /* Assets.xcassets */; };
 		D331C61098E3AE8B60012D26 /* KeyBindings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2783B69EB033656280A905D9 /* KeyBindings.swift */; };
 		D38CFFE1F564B8177B9CB7AC /* NavGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09E5FC7B6F3520D335A8E27A /* NavGrid.swift */; };
@@ -91,6 +93,7 @@
 		DF648A35CB1B1D8CB2D9E5BD /* ProgressViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB385FB7C3A8325DE60651B5 /* ProgressViews.swift */; };
 		E28F60F10B24E2BAEB425095 /* ViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD2786018033756631E3E1B3 /* ViewModel.swift */; };
 		E39592A1CFF588F23E5E5DF3 /* GameCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CD6770F62A10FAB0473E184 /* GameCenter.swift */; };
+		E45A6A9D04BD5E65F1BD4E30 /* Backup.swift in Sources */ = {isa = PBXBuildFile; fileRef = B38FA7D31F3BE804E60C69A2 /* Backup.swift */; };
 		EB33C6569998CEA9836C7442 /* NewMaps.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A8F0D39C8E0341091E9F876 /* NewMaps.swift */; };
 		ED1641A2D1D15DFA29B19582 /* RenderTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = DADF5215FADFE46BBABD5212 /* RenderTypes.swift */; };
 		F07BA0B05FE25B16D5CB60CB /* TextureAtlas.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7752BFE16B1B427F366B5E3 /* TextureAtlas.swift */; };
@@ -133,6 +136,7 @@
 		28F0953D417C3EC4DA3F1A93 /* Campaign.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Campaign.swift; sourceTree = "<group>"; };
 		2AE3CE8079E355A0A190AFE6 /* Missions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Missions.swift; sourceTree = "<group>"; };
 		2C4E4F824159B887FC1808E1 /* MainMenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainMenuView.swift; sourceTree = "<group>"; };
+		2EC2B55DB4F14E3A93274590 /* AimAssist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AimAssist.swift; sourceTree = "<group>"; };
 		2EEDCF542D9231861E6E4CA5 /* Stats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Stats.swift; sourceTree = "<group>"; };
 		334C7B53BF0A28ACE3F9A4E2 /* Bot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Bot.swift; sourceTree = "<group>"; };
 		3592092B58B645FED05EC360 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -144,6 +148,7 @@
 		4043374E269B3A8BAADADD55 /* ArsenalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArsenalView.swift; sourceTree = "<group>"; };
 		45D42FEE99201A3AF3289CB4 /* Soldier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Soldier.swift; sourceTree = "<group>"; };
 		48CC8DD6D54CBDB4441C0183 /* AudioCompat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioCompat.swift; sourceTree = "<group>"; };
+		4F3A91BFE71DDD8E16071839 /* HUDPlate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HUDPlate.swift; sourceTree = "<group>"; };
 		4FBCC31A7E0F361A5190DC1E /* SaveFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveFile.swift; sourceTree = "<group>"; };
 		4FD9BAC96F570940382ECC1B /* MetalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalView.swift; sourceTree = "<group>"; };
 		52C16A5460CF3C05113F9E0D /* WeaponModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeaponModel.swift; sourceTree = "<group>"; };
@@ -175,6 +180,7 @@
 		A60AA78890C155E2DEB60B5B /* EscortMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EscortMode.swift; sourceTree = "<group>"; };
 		A67CCAB2179403924298F3BD /* PlayMenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayMenuView.swift; sourceTree = "<group>"; };
 		A7DE4E35508C993E45211248 /* GameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameView.swift; sourceTree = "<group>"; };
+		B38FA7D31F3BE804E60C69A2 /* Backup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Backup.swift; sourceTree = "<group>"; };
 		B3D10AB02772E554E8654DC9 /* AimLab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AimLab.swift; sourceTree = "<group>"; };
 		B45E79732B6AA21009081A8B /* SoundSynth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundSynth.swift; sourceTree = "<group>"; };
 		B7752BFE16B1B427F366B5E3 /* TextureAtlas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextureAtlas.swift; sourceTree = "<group>"; };
@@ -243,6 +249,7 @@
 		111575E07F6AFCEED1160404 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				B38FA7D31F3BE804E60C69A2 /* Backup.swift */,
 				3E526B0ED13E3EF562EDADD0 /* CloudSync.swift */,
 				0CD6770F62A10FAB0473E184 /* GameCenter.swift */,
 				0648034C11932CD8D26FD6E8 /* L10n.swift */,
@@ -279,6 +286,7 @@
 				0301285D2BE162548E582098 /* CrosshairView.swift */,
 				A2350DE898C89A3E4E5BB0FB /* Guides.swift */,
 				84CF0B4DE5508C9F9CFBECC9 /* HUDModel.swift */,
+				4F3A91BFE71DDD8E16071839 /* HUDPlate.swift */,
 				BB11701E1701388CA5BD14C5 /* HUDView.swift */,
 				1CAEE8A3D0F00D00C8A86148 /* MatchHUD.swift */,
 				3C62AFCC322E381A415D1CE3 /* PauseMenuView.swift */,
@@ -364,6 +372,7 @@
 		89EDC7EE2CD2A9DC86A0EAC3 /* Core */ = {
 			isa = PBXGroup;
 			children = (
+				2EC2B55DB4F14E3A93274590 /* AimAssist.swift */,
 				B3D10AB02772E554E8654DC9 /* AimLab.swift */,
 				E9F07E6959F09FD41D04BC5D /* Combat.swift */,
 				91740F5D056773930B58C084 /* GameSession.swift */,
@@ -563,12 +572,14 @@
 			buildActionMask = 2147483647;
 			files = (
 				7A6926B156448D640D142148 /* AboutView.swift in Sources */,
+				CE0C2F5C3246E9C3FC8CC837 /* AimAssist.swift in Sources */,
 				574B26EC30B709C47C1F29B3 /* AimLab.swift in Sources */,
 				A41F0C9B9B2EE2EFF0DC39FD /* Ambience.swift in Sources */,
 				3EA44DFEEEF16C0FFDA34A49 /* AppSettings.swift in Sources */,
 				4B3A8C29AABE594DE0D176B9 /* ArsenalView.swift in Sources */,
 				91A483924C9A6879F1680070 /* AudioCompat.swift in Sources */,
 				1C2ADE41D804FBC389753992 /* AudioEngine.swift in Sources */,
+				E45A6A9D04BD5E65F1BD4E30 /* Backup.swift in Sources */,
 				440C549005E0622A889F2587 /* BindingsView.swift in Sources */,
 				86159A73A144352BFD0C1B09 /* Block.swift in Sources */,
 				9D07B52E69CC39D4713D3E0A /* Bot.swift in Sources */,
@@ -591,6 +602,7 @@
 				86926C04089CBA6E32EA7E26 /* Guides.swift in Sources */,
 				C4E668AE0D094FBF82C77842 /* GyroAim.swift in Sources */,
 				5EEA0FDDF167717F3171638A /* HUDModel.swift in Sources */,
+				702754BC7E97BDEADC75F18B /* HUDPlate.swift in Sources */,
 				B25D80B2B221F8CA19AA79F3 /* HUDView.swift in Sources */,
 				C9896BB9C39C656799B12F62 /* InputManager.swift in Sources */,
 				D331C61098E3AE8B60012D26 /* KeyBindings.swift in Sources */,

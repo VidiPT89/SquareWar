@@ -499,6 +499,7 @@ final class GameSession: FrameDriver {
         if frameInput.wasPressed(.buy) { toggleBuy() }
         if !active { frameInput = InputFrame() }
         if active && !dead {
+            applyAimAssist(to: &frameInput.look, dt: dt)
             yaw += frameInput.look.x
             pitch = MathX.clamp(pitch + frameInput.look.y, -1.54, 1.54)
             lastLook = frameInput.look

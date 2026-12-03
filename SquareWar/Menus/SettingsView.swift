@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import UniformTypeIdentifiers
 
 enum SettingsTab: String, CaseIterable, Identifiable {
     case general, controls, graphics, audio, game, about
@@ -33,6 +34,11 @@ struct SettingsView: View {
     @State private var tipsReset = false
     @State private var confirmErase = false
     @State private var erased = false
+    @State private var exporting = false
+    @State private var exportDocument: BackupDocument?
+    @State private var importing = false
+    @State private var pendingRestore: Backup?
+    @State private var backupMessage: LocalizedStringKey?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -97,6 +103,25 @@ struct SettingsView: View {
             SettingCard(title: "settings.data") {
                 Text("settings.data.local").font(.callout).foregroundStyle(.secondary)
                 ToggleRow(title: "settings.iCloudSync", isOn: Bindable(settings).iCloudSync)
+                HStack(spacing: 8) {
+                    Button {
+                        AudioEngine.shared.play(.uiClick)
+                        exportDocument = BackupDocument(data: (try? Backup.encode(.current)) ?? Data())
+                        exporting = true
+                    } label: {
+                        Label("settings.data.export", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
+                    }
+                    Button {
+                        AudioEngine.shared.play(.uiClick)
+                        importing = true
+                    } label: {
+                        Label("settings.data.import", systemImage: "square.and.arrow.down").frame(maxWidth: .infinity)
+                    }
+                }
+                .buttonStyle(VoxelButtonStyle(kind: .secondary, compact: true))
+                if let backupMessage {
+                    Text(backupMessage).font(.caption).foregroundStyle(.secondary)
+                }
                 Button(role: .destructive) {
                     AudioEngine.shared.play(.uiClick)
                     confirmErase = true
@@ -116,6 +141,34 @@ struct SettingsView: View {
                 } message: {
                     Text("settings.data.erase.detail")
                 }
+                .fileExporter(isPresented: $exporting, document: exportDocument, contentType: .json,
+                              defaultFilename: "Square War Backup") { result in
+                    if case .success = result { backupMessage = "settings.data.exported" }
+                }
+                .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
+                    guard case .success(let url) = result else { return }
+                    let scoped = url.startAccessingSecurityScopedResource()
+                    defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+                    if let data = try? Data(contentsOf: url), let backup = try? Backup.decode(data) {
+                        pendingRestore = backup
+                    } else {
+                        backupMessage = "settings.data.importFailed"
+                    }
+                }
+                .confirmationDialog("settings.data.import.confirm", isPresented: Binding(get: { pendingRestore != nil }, set: { if !$0 { pendingRestore = nil } }),
+                                    titleVisibility: .visible) {
+                    Button("settings.data.import") {
+                        pendingRestore?.restore()
+                        pendingRestore = nil
+                        backupMessage = "settings.data.imported"
+                    }
+                } message: {
+                    if let backup = pendingRestore {
+                        Text(String(format: L10n.string("settings.data.import.detail"),
+                                    Progression.level(forXP: backup.progress.xp).level,
+                                    backup.exportedAt.formatted(date: .abbreviated, time: .shortened)))
+                    }
+                }
             }
         }
     }
@@ -129,6 +182,8 @@ struct SettingsView: View {
         }
         SettingCard(title: "settings.controls.controller") {
             SliderRow(title: "settings.stickSensitivity", value: $s.stickSensitivity, range: 0.4...2.5, step: 0.05) { String(format: "%.2f", $0) }
+            ToggleRow(title: "settings.aimAssist", isOn: $s.aimAssist)
+            Text("settings.aimAssist.detail").font(.caption).foregroundStyle(.secondary)
             SliderRow(title: "settings.stickDeadZone", value: $s.stickDeadZone, range: 0.02...0.4, step: 0.01) { "\(Int(($0 * 100).rounded()))%" }
         }
         #if os(iOS)
@@ -284,6 +339,7 @@ struct SettingsView: View {
         SettingCard(title: "settings.game.accessibility") {
             ToggleRow(title: "settings.reduceFlashes", isOn: $s.reduceFlashes)
             ToggleRow(title: "settings.colorblind", isOn: $s.colorblindTeams)
+            ToggleRow(title: "settings.highContrast", isOn: $s.highContrastHUD)
         }
     }
 
