@@ -32,12 +32,12 @@
 - ✅ **Hostage rescue**: defenders lead the hostages to the rescue zone through a two-floor office
 - ✅ **Wingman**: two against two on a single bomb site, 90-second rounds and a 12-round match
 - ✅ **Team deathmatch**: instant respawn with spawn protection, first team to the kill limit wins
-- ✅ **King of the hill**: a team scores while it holds the hill alone; the hill moves every minute
+- ✅ **King of the hill**: a team scores while it holds the hill alone; the hill moves every minute and shows on the radar
 - ✅ **Free for all**: no teams, everyone against everyone, first to 25 kills
 - ✅ **Arms race**: every kill swaps your weapon, through 16 weapons, ending with the knife
 - ✅ **Training**: ten guided lessons, from walking to winning a round, each scored with up to three stars
 - ✅ **Free training and aim training**: unlimited money, moving dummies, a grenade path preview and a 60-second target course with saved records
-- ✅ **Local network play**: host or join on the same Wi-Fi with MultipeerConnectivity, up to 10 players, empty places filled with bots
+- ✅ **Local network play**: host or join on the same Wi-Fi with MultipeerConnectivity, up to 10 players, empty places filled with bots, in every match mode
 
 ### Six maps
 
@@ -162,7 +162,7 @@ The screenshots above are rendered by these tests. On an Apple Silicon Mac a 160
 - ✅ **Progressão**: 50 níveis com acabamentos de armas gerados (camuflado, gelo, lava, ouro…), fardas de equipa, cores da mira e sprays para desbloquear, 16 conquistas e 3 tabelas de classificação no Game Center, desafios diários e semanais, estrelas por mapa e estatísticas por modo e por mapa, com melhor série de abates, tempo de jogo e mapa e modo favoritos
 - ✅ **Gravação segura**: o progresso e as estatísticas têm versão, guardam uma cópia da gravação anterior e recuperam de um ficheiro estragado
 - ✅ **Kill-cam, Arsenal e dicas**: depois de morrer, a câmara mostra quem te abateu; o Arsenal mostra cada arma em 3D com os valores e o padrão de recuo; dicas curtas aparecem uma vez nas primeiras partidas
-- ✅ **Rede local**: cria ou entra numa partida na mesma rede Wi-Fi, até 10 jogadores, com bots nos lugares vazios
+- ✅ **Rede local**: cria ou entra numa partida na mesma rede Wi-Fi, até 10 jogadores, com bots nos lugares vazios, em todos os modos de partida
 - ✅ **Motor Metal próprio**: chunks de 16³ gerados em paralelo, oclusão ambiente, luz do céu e de candeeiros, MSAA 4x
 - ✅ **Som espacial** sintetizado em código, sem ficheiros de áudio
 - ✅ **Todas as plataformas**: teclado e rato no Mac com teclas configuráveis, joystick, botões móveis e giroscópio no iPhone e iPad, comandos de jogo

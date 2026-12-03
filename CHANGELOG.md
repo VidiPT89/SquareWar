@@ -20,12 +20,16 @@ All notable changes to Square War are listed here. The format follows [Keep a Ch
   - a battery saver (30 FPS, lower resolution on iPhone and iPad, shorter view distance, no shadows, fewer particles);
   - Delete local data.
 - Versioned saves with a backup of the previous save; a damaged file is set aside and the backup is loaded.
+- Wingman, King of the hill and free for all in local network matches; the host sends the hill and its points to every player.
+- The hill on the radar, coloured by who holds it, with a marker on the rim when it is out of range.
 - `PRIVACY.md` and this changelog.
 
 ### Changed
 
 - New slogan on the splash screen and the main menu: "Small Blocks. Big Battles." / "Pequenos Blocos. Grandes Batalhas.".
 - Test runs no longer write to the player's saves.
+- The end-of-match score sent to network players follows the mode (team kills, hill points or own kills against the best).
+- The network lobby picks mode and map from menus, shows each mode's rules and lists free-for-all players together.
 
 ## [1.0.0] - not yet released
 
