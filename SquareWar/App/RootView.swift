@@ -79,6 +79,9 @@ struct GameConfig: Hashable {
     var campaign: CampaignChapter? = nil
     /// Watching a network match that was already running, without a soldier.
     var spectator = false
+    /// A map made in the editor: played on, or edited when `editing` is set.
+    var customMap: UUID? = nil
+    var editing = false
 }
 
 enum AppScreen: Equatable {

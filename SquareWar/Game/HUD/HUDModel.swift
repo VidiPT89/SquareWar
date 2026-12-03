@@ -238,6 +238,7 @@ final class HUDModel {
     var chat: [ChatEntry] = []
     var moneyPopups: [MoneyPopup] = []
     var missionStatus: MissionStatus?
+    var editor: EditorStatus?
     // Aim training
     var aimScore = 0
     var aimTimeLeft = 60

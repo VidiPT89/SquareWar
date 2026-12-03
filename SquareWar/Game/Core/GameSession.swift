@@ -62,6 +62,8 @@ final class GameSession: FrameDriver {
     var vip: Combatant?
     /// Seconds the escorted soldier has spent on a site without leaving it.
     var vipExtract: Float = 0
+    /// The map editor's working state.
+    var editor = EditorState()
     /// Campaign: what the player did this match, for the chapter goals.
     var campaignTally = CampaignTally()
     var deathTime: Double = 0
@@ -360,6 +362,7 @@ final class GameSession: FrameDriver {
     }
 
     func shutdown() {
+        if isEditing && editor.dirty { saveEditedMap() }
         input.stop()
         audio.stopEffects()
         audio.stopAmbience()
@@ -377,6 +380,7 @@ final class GameSession: FrameDriver {
         #else
         hud.set(\.captured, true)
         #endif
+        if isEditing { startEditor() }
     }
 
     func capturePointer() {
@@ -582,6 +586,10 @@ final class GameSession: FrameDriver {
         spawnProtection = max(0, spawnProtection - dt)
         if dead {
             updateDeath(dt)
+            return
+        }
+        if isEditing {
+            updateEditor(dt)
             return
         }
         let spec = activeSpec
@@ -945,6 +953,7 @@ final class GameSession: FrameDriver {
         appendBomb(to: &frame)
         if mode == .captureTheFlag { appendFlags(to: &frame, time: time) }
         if mode == .escort { appendVIPMarker(to: &frame, time: time) }
+        if isEditing { appendEditorMarkers(to: &frame, time: time) }
         if settings.weatherEffects && !settings.batterySaver { appendWeather(to: &frame, time: time) }
         for p in projectiles { frame.opaque.append(contentsOf: p.instances(light: world.brightness(at: p.position))) }
         for p in pickups { frame.opaque.append(contentsOf: p.instances(light: world.brightness(at: p.position + Vec3(0, 0.3, 0)), time: time)) }
@@ -987,7 +996,7 @@ final class GameSession: FrameDriver {
         mission?.appendMarkers(to: &frame, time: time)
         effects.instances(world: world, time: time, opaque: &frame.opaque, translucent: &frame.translucent)
         if !dead {
-            frame.viewModel = viewModelInstances()
+            frame.viewModel = isEditing ? [] : viewModelInstances()
         }
         return frame
     }

@@ -8,7 +8,7 @@
 import SwiftUI
 
 enum MenuPanel: String, Identifiable {
-    case play, campaign, training, profile, arsenal, network, stats, settings, about
+    case play, campaign, training, editor, profile, arsenal, network, stats, settings, about
     var id: String { rawValue }
 }
 
@@ -126,6 +126,7 @@ struct MainMenuView: View {
             Entry(title: "menu.play", symbol: "play.fill", panel: .play) { toggle(.play) },
             Entry(title: "menu.campaign", symbol: "flag.checkered", panel: .campaign) { toggle(.campaign) },
             Entry(title: "menu.training", symbol: "graduationcap.fill", panel: .training) { toggle(.training) },
+            Entry(title: "menu.editor", symbol: "hammer.fill", panel: .editor) { toggle(.editor) },
             Entry(title: "menu.aimLab", symbol: "target", panel: nil) { router.start(GameConfig(mode: .aimLab, map: .aimRange)) },
             Entry(title: "menu.network", symbol: "wifi", panel: .network) { toggle(.network) },
             Entry(title: "menu.profile", symbol: "person.crop.square.fill", panel: .profile) { toggle(.profile) },
@@ -166,6 +167,7 @@ struct MainMenuView: View {
             switch panel {
             case .play: PlayMenuView()
             case .campaign: CampaignView()
+            case .editor: MapEditorView()
             case .training: TrainingView()
             case .profile: ProfileView()
             case .arsenal: ArsenalView()
@@ -182,6 +184,7 @@ struct MainMenuView: View {
         switch panel {
         case .play: "menu.play"
         case .campaign: "menu.campaign"
+        case .editor: "menu.editor"
         case .training: "menu.training"
         case .profile: "menu.profile"
         case .arsenal: "menu.arsenal"

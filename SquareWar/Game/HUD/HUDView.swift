@@ -36,7 +36,13 @@ struct HUDView: View {
                             }
                         }
                         Spacer()
-                        if session.config.mode.hasBots { MatchTopBar(session: session) } else { TopCenter(session: session) }
+                        if session.isEditing {
+                            Label(session.editor.map?.name ?? "", systemImage: "hammer.fill")
+                                .font(.system(.headline, design: .rounded, weight: .heavy))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 12).padding(.vertical, 6)
+                                .background(.black.opacity(HUDPlate.alpha(0.5)), in: PixelCornerShape(step: 3))
+                        } else if session.config.mode.hasBots { MatchTopBar(session: session) } else { TopCenter(session: session) }
                         Spacer()
                         VStack(alignment: .trailing, spacing: 6) {
                             if settings.showFPS { FPSLabel(hud: hud) }
@@ -68,13 +74,17 @@ struct HUDView: View {
                         Spacer()
                     }
                     .padding(.bottom, 6)
-                    HStack(alignment: .bottom) {
-                        VitalsView(hud: hud, compact: compact)
-                        Spacer()
-                        SlotBar(hud: hud)
-                            .padding(.bottom, 2)
-                        Spacer()
-                        AmmoView(hud: hud, compact: compact)
+                    if let editor = hud.editor {
+                        EditorPanel(status: editor)
+                    } else {
+                        HStack(alignment: .bottom) {
+                            VitalsView(hud: hud, compact: compact)
+                            Spacer()
+                            SlotBar(hud: hud)
+                                .padding(.bottom, 2)
+                            Spacer()
+                            AmmoView(hud: hud, compact: compact)
+                        }
                     }
                 }
                 .padding(.horizontal, compact ? 64 : 24)
@@ -474,5 +484,37 @@ private struct AimLabOverlay: View {
                 .contentTransition(.numericText(countsDown: true))
                 .animation(.spring, value: hud.aimCountdown)
         }
+    }
+}
+
+/// The map editor's tool, what is placed so far and the controls.
+private struct EditorPanel: View {
+    let status: EditorStatus
+
+    var body: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 10) {
+                Rectangle()
+                    .fill(Color(red: Double(status.color.x), green: Double(status.color.y), blue: Double(status.color.z)))
+                    .frame(width: 26, height: 26)
+                    .overlay(Rectangle().strokeBorder(.white.opacity(0.7), lineWidth: 2))
+                Text(LocalizedStringKey(status.toolKey)).font(.system(.headline, design: .rounded, weight: .heavy))
+                Text(verbatim: "\(status.index)/\(status.count)").font(.caption.monospacedDigit()).foregroundStyle(.white.opacity(0.6))
+                Divider().frame(height: 20)
+                Label("\(status.spawnsT)", systemImage: "flame.fill").foregroundStyle(Palette.terrorist)
+                Label("\(status.spawnsCT)", systemImage: "shield.fill").foregroundStyle(Palette.counterTerrorist)
+                Label("\(status.sites)/2", systemImage: "scope").foregroundStyle(Palette.gold)
+                Image(systemName: status.saved ? "checkmark.icloud" : "pencil.circle")
+                    .foregroundStyle(status.saved ? Palette.success : .white.opacity(0.7))
+            }
+            Text("editor.controls")
+                .font(.caption)
+                .foregroundStyle(.white.opacity(0.75))
+                .multilineTextAlignment(.center)
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 14).padding(.vertical, 10)
+        .background(.black.opacity(HUDPlate.alpha(0.55)), in: PixelCornerShape(step: 3))
+        .accessibilityElement(children: .combine)
     }
 }

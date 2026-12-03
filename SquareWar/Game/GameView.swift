@@ -75,7 +75,12 @@ struct GameView: View {
         .animation(.easeInOut(duration: 0.5), value: session?.hud.loading)
         .animation(.spring(response: 0.4), value: Progression.shared.toast)
         .task {
-            let world = await MapStore.shared.fresh(config.map)
+            let world: World
+            if let id = config.customMap, let custom = CustomMapStore.shared.map(id) {
+                world = await Task.detached(priority: .userInitiated) { custom.makeWorld() }.value
+            } else {
+                world = await MapStore.shared.fresh(config.map)
+            }
             let s = GameSession(config: config, world: world)
             s.start()
             session = s
@@ -112,7 +117,7 @@ private struct LoadingView: View {
                     .frame(width: 280, height: 150)
                     .clipShape(PixelCornerShape(step: 6))
                     .overlay(PixelCornerShape(step: 6).strokeBorder(Palette.amber.opacity(0.6), lineWidth: 2))
-                Text(LocalizedStringKey(config.map.titleKey))
+                Text(config.customMap.flatMap { CustomMapStore.shared.map($0)?.name }.map { LocalizedStringKey(stringLiteral: $0) } ?? LocalizedStringKey(config.map.titleKey))
                     .font(.system(size: 30, weight: .heavy, design: .rounded))
                     .textCase(.uppercase)
                     .tracking(2)
