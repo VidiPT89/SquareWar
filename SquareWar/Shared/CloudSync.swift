@@ -13,9 +13,12 @@ protocol KeyValueStore: AnyObject {
     func set(_ value: Any?, forKey key: String)
     func removeObject(forKey key: String)
     @discardableResult func synchronize() -> Bool
+    var storedKeys: [String] { get }
 }
 
-extension NSUbiquitousKeyValueStore: KeyValueStore {}
+extension NSUbiquitousKeyValueStore: KeyValueStore {
+    var storedKeys: [String] { Array(dictionaryRepresentation.keys) }
+}
 
 /// Keeps progress and statistics the same on every device signed in to the same iCloud account.
 ///
@@ -79,6 +82,59 @@ final class CloudSync {
         if let remote: PlayerStats = newer(key: "stats", than: Self.progress(of: StatsStore.shared.stats)) {
             StatsStore.shared.adopt(remote)
         }
+        mergeMaps(into: CustomMapStore.shared)
+    }
+
+    // MARK: Maps made in the editor
+
+    /// Key-value storage holds 1 MB in all: maps share most of it, newest first, and a very large map stays on its device.
+    static let mapLimit = 128 * 1024
+    static let mapsBudget = 768 * 1024
+
+    func pushMap(_ map: CustomMap) {
+        guard enabled else { return }
+        writeMap(map)
+        store.synchronize()
+    }
+
+    func deleteMap(_ id: UUID) {
+        guard enabled else { return }
+        forgetMap(id)
+        store.synchronize()
+    }
+
+    func writeMap(_ map: CustomMap) {
+        guard let data = try? JSONEncoder().encode(map), data.count <= Self.mapLimit else { return }
+        let others = store.storedKeys.filter { $0.hasPrefix("map.") && $0 != "map.\(map.id.uuidString)" }
+            .reduce(0) { $0 + (store.data(forKey: $1)?.count ?? 0) }
+        guard others + data.count <= Self.mapsBudget else { return }
+        store.set(data, forKey: "map.\(map.id.uuidString)")
+    }
+
+    func forgetMap(_ id: UUID) {
+        store.removeObject(forKey: "map.\(id.uuidString)")
+        var deleted = deletedMaps
+        deleted.insert(id.uuidString)
+        store.set(try? JSONEncoder().encode(Array(deleted).sorted().suffix(200)), forKey: "maps.deleted")
+    }
+
+    private var deletedMaps: Set<String> {
+        guard let data = store.data(forKey: "maps.deleted"), let list = try? JSONDecoder().decode([String].self, from: data) else { return [] }
+        return Set(list)
+    }
+
+    /// Brings in maps made or changed on another device, removes the ones deleted there and sends up the ones only here.
+    func mergeMaps(into maps: CustomMapStore) {
+        let deleted = deletedMaps
+        for map in maps.maps where deleted.contains(map.id.uuidString) { maps.removeLocal(map.id) }
+        for key in store.storedKeys where key.hasPrefix("map.") {
+            guard let data = store.data(forKey: key), let remote = try? JSONDecoder().decode(CustomMap.self, from: data),
+                  !deleted.contains(remote.id.uuidString) else { continue }
+            if let local = maps.map(remote.id), local.edited >= remote.edited { continue }
+            maps.saveLocal(remote)
+        }
+        let inCloud = Set(store.storedKeys)
+        for map in maps.maps where !inCloud.contains("map.\(map.id.uuidString)") { writeMap(map) }
     }
 
     /// Forgets the copies in iCloud too, so deleted data does not come back from another device.
@@ -116,4 +172,5 @@ final class MemoryKeyValueStore: KeyValueStore {
     func set(_ value: Any?, forKey key: String) { values[key] = value }
     func removeObject(forKey key: String) { values[key] = nil }
     func synchronize() -> Bool { true }
+    var storedKeys: [String] { Array(values.keys) }
 }

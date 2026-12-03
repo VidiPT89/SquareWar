@@ -203,6 +203,12 @@ final class CustomMapStore {
     func map(_ id: UUID) -> CustomMap? { maps.first { $0.id == id } }
 
     func save(_ map: CustomMap) {
+        saveLocal(map)
+        CloudSync.shared.pushMap(map)
+    }
+
+    /// Saves on this device only (a map that came from iCloud).
+    func saveLocal(_ map: CustomMap) {
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         if let data = try? JSONEncoder().encode(map) { try? data.write(to: url(map.id), options: .atomic) }
         if let i = maps.firstIndex(where: { $0.id == map.id }) { maps[i] = map } else { maps.insert(map, at: 0) }
@@ -225,8 +231,13 @@ final class CustomMapStore {
     }
 
     func delete(_ map: CustomMap) {
-        try? FileManager.default.removeItem(at: url(map.id))
-        maps.removeAll { $0.id == map.id }
+        removeLocal(map.id)
+        CloudSync.shared.deleteMap(map.id)
+    }
+
+    func removeLocal(_ id: UUID) {
+        try? FileManager.default.removeItem(at: url(id))
+        maps.removeAll { $0.id == id }
     }
 
     /// A name for a new map that is not taken yet.

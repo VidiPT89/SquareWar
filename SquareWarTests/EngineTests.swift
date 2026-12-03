@@ -326,3 +326,36 @@ struct AimAssistTests {
         #expect(rms > 0.03)
     }
 }
+
+@MainActor @Suite(.serialized) struct CustomMapCloudTests {
+    @Test func mapsTravelBetweenDevicesAndDeletionsFollow() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("cloudmaps-\(UUID().uuidString)")
+        let maps = CustomMapStore.shared
+        maps.folderOverride = folder
+        maps.reload()
+        defer { maps.folderOverride = nil; maps.reload(); try? FileManager.default.removeItem(at: folder) }
+        let cloud = MemoryKeyValueStore()
+        let sync = CloudSync(store: cloud)
+        // A map made on another device arrives.
+        var remote = CustomMap.blank(name: "From the iPad")
+        sync.writeMap(remote)
+        sync.mergeMaps(into: maps)
+        #expect(maps.map(remote.id)?.name == "From the iPad")
+        // A newer edit there replaces ours; an older one does not.
+        remote.name = "Renamed"
+        remote.edited = Date().addingTimeInterval(60)
+        sync.writeMap(remote)
+        sync.mergeMaps(into: maps)
+        #expect(maps.map(remote.id)?.name == "Renamed")
+        // A map made here goes up.
+        let local = CustomMap.blank(name: "From the Mac")
+        maps.saveLocal(local)
+        sync.mergeMaps(into: maps)
+        #expect(cloud.data(forKey: "map.\(local.id.uuidString)") != nil)
+        // Deleted on the other device: it goes here too and does not come back.
+        sync.forgetMap(remote.id)
+        sync.mergeMaps(into: maps)
+        #expect(maps.map(remote.id) == nil)
+        #expect(cloud.data(forKey: "map.\(remote.id.uuidString)") == nil)
+    }
+}
