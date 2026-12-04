@@ -12,6 +12,7 @@ import ImageIO
 import UniformTypeIdentifiers
 import simd
 import SwiftUI
+import AppKit
 @testable import SquareWar
 
 /// Renders each map offscreen during a bot match, checks the image is not blank and times the frames.
@@ -90,5 +91,31 @@ struct ScreenshotTests {
         print("[frame] CPU \(String(format: "%.2f", ms)) ms per 60 Hz frame (simulation and scene)")
         #expect(ms < 8, "CPU frame cost \(ms) ms")
         session.shutdown()
+    }
+}
+
+
+@MainActor
+struct TacticalMenuRenderTests {
+    @Test(arguments: ["en", "pt-PT"])
+    func buyMenuOnCompactScreen(_ language: String) throws {
+        let session = GameSession(config: GameConfig(mode: .freeTraining, map: .pixelArena), world: MapLibrary.make(.pixelArena))
+        defer { session.shutdown() }
+        session.buyOpen = true
+        session.updateHUD(dt: 0.11)
+        let content = BuyMenuView(session: session)
+            .padding(12)
+            .frame(width: 720, height: 330)
+            .environment(\.locale, Locale(identifier: language))
+        let view = NSHostingView(rootView: content)
+        view.frame = NSRect(x: 0, y: 0, width: 720, height: 330)
+        view.layoutSubtreeIfNeeded()
+        let bitmap = try #require(view.bitmapImageRepForCachingDisplay(in: view.bounds))
+        view.cacheDisplay(in: view.bounds, to: bitmap)
+        let image = try #require(bitmap.cgImage)
+        #expect(image.width >= 720 && image.height >= 330)
+        let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("squarewar-buy-\(language).png")
+        try bitmap.representation(using: .png, properties: [:])?.write(to: url)
+        print("[buy-menu] \(url.path)")
     }
 }

@@ -416,6 +416,7 @@ final class GameSession: FrameDriver {
     }
 
     var canBuyNow: Bool {
+        guard !dead, !matchOver, !config.spectator else { return false }
         switch mode {
         case .freeTraining, .teamDeathmatch, .kingOfTheHill, .captureTheFlag, .freeForAll: return true
         case .survival: return waveBreak > 0
@@ -434,6 +435,7 @@ final class GameSession: FrameDriver {
             return
         }
         buyOpen.toggle()
+        updateHUD(dt: 0)
         audio.play(buyOpen ? .uiClick : .uiBack)
         if buyOpen { releasePointer() } else { capturePointer() }
     }
@@ -519,7 +521,7 @@ final class GameSession: FrameDriver {
             lastLook = .zero
         }
         heldActions = frameInput.held
-        if settings.autoFire, aimAssistTarget() { heldActions.insert(.fire) }
+        if active && settings.autoFire, aimAssistTarget() { heldActions.insert(.fire) }
         pendingPressed.formUnion(frameInput.pressed)
         if isNetClient { clientPressed.formUnion(frameInput.pressed) }
         moveInput = frameInput.move
@@ -615,12 +617,12 @@ final class GameSession: FrameDriver {
                 damagePlayer((events.landingSpeed - 13) * 9, from: nil)
             }
             if events.landingSpeed > 5 {
-                audio.play(.land, volume: min(1, events.landingSpeed / 14))
+                movementSound(.land, at: body.position, volume: min(1, events.landingSpeed / 14), from: .player)
                 viewKick = max(viewKick, min(0.6, events.landingSpeed / 25))
             }
         }
         if events.jumped {
-            audio.play(.jump, volume: 0.5)
+            movementSound(.jump, at: body.position, volume: 0.65, from: .player)
             emit(.jumped)
         }
         if !wasOnGround && body.crouched && body.position.y > previousEye.y - body.eyeHeight + 0.9 { emit(.crouchJumped) }
@@ -632,7 +634,6 @@ final class GameSession: FrameDriver {
             if stepDistance > 2.2 {
                 stepDistance = 0
                 playFootstep()
-                noise(at: body.position, radius: 18, from: .player)
             }
         }
         bobPhase += speed * dt * 1.55
@@ -645,7 +646,6 @@ final class GameSession: FrameDriver {
         }
         updateTimers(dt)
         collectPickups()
-        audio.updateListener(position: body.eyePosition, forward: MathX.forward(yaw: yaw, pitch: pitch))
     }
 
     private func updateDeath(_ dt: Float) {
@@ -676,7 +676,27 @@ final class GameSession: FrameDriver {
 
     private func playFootstep() {
         let below = world.block(Int(floor(body.position.x)), Int(floor(body.position.y - 0.1)), Int(floor(body.position.z)))
-        audio.play(footstepSound(for: below), volume: 0.7)
+        movementSound(footstepSound(for: below), at: body.position, volume: 0.85, from: .player)
+    }
+
+    var listeningPosition: Vec3 {
+        if dead, let index = spectating, bots.indices.contains(index) { return bots[index].eye }
+        return body.eyePosition
+    }
+
+    func movementSound(_ sound: SoundID, at position: Vec3, volume: Float, from source: Combatant) {
+        let radius: Float = sound == .land ? 22 : (sound == .jump ? 14 : 18)
+        if source == .player || simd_distance(position, listeningPosition) < radius {
+            audio.play(sound, at: source == .player ? nil : position, volume: volume)
+        }
+        noise(at: position, radius: radius, from: source, kind: .step)
+        let soldier: Int
+        switch source {
+        case .player: soldier = -1
+        case .bot(let index): soldier = index
+        }
+        netEvent(.movement(sound: sound.rawValue, soldier: soldier, team: team(of: source),
+                           x: position.x, y: position.y, z: position.z, volume: volume, radius: radius))
     }
 
     func footstepSound(for block: Block) -> SoundID {
@@ -945,6 +965,7 @@ final class GameSession: FrameDriver {
         camera.fovY = baseFov * zoomFactor * killZoom
         viewFovY = camera.fovY
         frame.camera = camera
+        audio.updateListener(position: camera.position, forward: MathX.forward(yaw: camera.yaw, pitch: camera.pitch))
         if !worldReady { return frame }
 
         let colorblind = settings.colorblindTeams
@@ -1135,7 +1156,13 @@ final class GameSession: FrameDriver {
         return bright
     }
 
-    private func updateHUD(dt: Float) {
+    func updateHUD(dt: Float) {
+        if buyOpen {
+            var issues: [String: String] = [:]
+            for id in WeaponID.allCases { issues[id.rawValue] = purchaseIssue(id) }
+            for item in Equipment.allCases { issues[item.rawValue] = purchaseIssue(item) }
+            hud.set(\.purchaseIssues, issues)
+        }
         aimCheckTimer -= dt
         if aimCheckTimer <= 0 {
             aimCheckTimer = 0.1
@@ -1173,8 +1200,9 @@ final class GameSession: FrameDriver {
         hud.set(\.guideKey, guide?.key)
         hud.set(\.killCam, dead && spectating == nil && killCamTarget != nil ? killCam : nil)
         hud.set(\.respawnIn, mode.respawns ? Int(ceil(respawnTimer)) : -1)
-        let viewPosition = dead && spectating != nil ? bots[spectating ?? 0].body.position : body.position
-        let viewYaw = dead && spectating != nil ? bots[spectating ?? 0].yaw : yaw
+        let watched = dead ? spectating.flatMap { bots.indices.contains($0) ? bots[$0] : nil } : nil
+        let viewPosition = watched?.body.position ?? body.position
+        let viewYaw = watched?.yaw ?? yaw
         hud.set(\.zoneKey, world.zone(at: viewPosition)?.key ?? "")
         hud.set(\.playerX, (viewPosition.x * 4).rounded() / 4)
         hud.set(\.playerZ, (viewPosition.z * 4).rounded() / 4)
@@ -1189,7 +1217,7 @@ final class GameSession: FrameDriver {
         if hasBomb { slotList.append(WeaponSlotInfo(slot: 5, index: 0, weapon: .c4, selected: currentSlot == 5, count: 0)) }
         hud.set(\.slots, slotList)
         hud.set(\.hint, interactionHint())
-        hud.set(\.spectating, dead && spectating != nil ? bots[spectating ?? 0].name : nil)
+        hud.set(\.spectating, watched?.name)
         hud.set(\.radioMenu, radioMenu)
         hud.set(\.actionProgress, plantProgress > 0 ? Double(plantProgress / MatchRules.plantTime) : (defuseProgress > 0 ? Double(defuseProgress / (defuseKit ? MatchRules.defuseKitTime : MatchRules.defuseTime)) : 0))
         hud.set(\.actionIsDefuse, defuseProgress > 0)
@@ -1217,25 +1245,25 @@ final class GameSession: FrameDriver {
         } else {
             hud.set(\.timerText, Self.format(seconds: Int(time)))
         }
-        var blips: [RadarBlip] = dummies.filter(\.alive).map { RadarBlip(x: $0.position.x, z: $0.position.z, terrorist: $0.isTerrorist, enemy: true, bomb: false) }
+        var blips: [RadarBlip] = dummies.filter(\.alive).map { RadarBlip(x: $0.position.x, z: $0.position.z, terrorist: $0.isTerrorist, bomb: false) }
         for (i, b) in bots.enumerated() where b.alive {
             let friendly = !hostile(.player, .bot(i))
             if friendly || now - (spotted[i] ?? -100) < 2 {
-                blips.append(RadarBlip(x: b.body.position.x, z: b.body.position.z, terrorist: b.team == .terrorist, enemy: !friendly, bomb: b.hasBomb && friendly))
+                blips.append(RadarBlip(x: b.body.position.x, z: b.body.position.z, terrorist: b.team == .terrorist, bomb: b.hasBomb && friendly, teammate: friendly, height: b.body.position.y - viewPosition.y))
             }
         }
         if mode == .captureTheFlag {
             for team in [Team.terrorist, .counterTerrorist] {
                 let p = flagPosition(team)
-                blips.append(RadarBlip(x: p.x, z: p.z, terrorist: team == .terrorist, enemy: false, bomb: false, flag: true))
+                blips.append(RadarBlip(x: p.x, z: p.z, terrorist: team == .terrorist, bomb: false, flag: true))
             }
         }
         for d in decoys where hostile(d.owner, .player) && d.age - d.lastShot < 1.2 {
-            blips.append(RadarBlip(x: d.position.x, z: d.position.z, terrorist: team(of: d.owner) == .terrorist, enemy: true, bomb: false))
+            blips.append(RadarBlip(x: d.position.x, z: d.position.z, terrorist: team(of: d.owner) == .terrorist, bomb: false))
         }
         if playerTeam == .terrorist || bomb.isPlanted {
             switch bomb {
-            case .dropped(let p), .planted(_, let p): blips.append(RadarBlip(x: p.x, z: p.z, terrorist: true, enemy: false, bomb: true))
+            case .dropped(let p), .planted(_, let p): blips.append(RadarBlip(x: p.x, z: p.z, terrorist: true, bomb: true))
             default: break
             }
         }

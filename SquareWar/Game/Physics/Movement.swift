@@ -24,7 +24,6 @@ struct MoveEvents {
     var landed = false
     var landingSpeed: Float = 0
     var stepDistance: Float = 0
-    var climbing = false
 }
 
 /// Player body and classic FPS movement: ground friction, air strafing, limited bunny hopping,
@@ -78,7 +77,6 @@ struct PlayerBody {
         climbing = medium.ladder && !(intent.jump && !jumpHeld)
         if climbing {
             // On a ladder: forward climbs, back goes down, sideways moves along it.
-            events.climbing = true
             velocity.y = intent.forward * 3.4
             if intent.forward == 0 { velocity.y = 0 }
             let side = right * intent.strafe * 2.2 + forward * max(0, intent.forward) * 0.8

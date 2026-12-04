@@ -8,8 +8,6 @@
 import SwiftUI
 import Observation
 
-/// Who killed the player, shown while the camera turns to them.
-/// The hill in King of the Hill, as the HUD shows it.
 /// Escort: who is being escorted, whether it is the player, and how far the nearest site is.
 struct EscortStatus: Equatable {
     var vipName: String
@@ -22,6 +20,7 @@ struct EscortStatus: Equatable {
     var extract: Double = 0
 }
 
+/// The hill in King of the Hill, as the HUD shows it.
 struct HillStatus: Equatable {
     enum Holder: Equatable { case nobody, us, them, contested }
     var label: String
@@ -33,6 +32,7 @@ struct HillStatus: Equatable {
     var radius: Float
 }
 
+/// Who killed the player, shown while the camera turns to them.
 struct KillCamInfo: Equatable {
     var name: String
     var weapon: WeaponID
@@ -83,9 +83,10 @@ struct RadarBlip: Equatable {
     var x: Float
     var z: Float
     var terrorist: Bool
-    var enemy = true
     var bomb = false
     var flag = false
+    var teammate = false
+    var height: Float = 0
 }
 
 struct ChatEntry: Identifiable, Equatable {
@@ -212,6 +213,7 @@ final class HUDModel {
     var playerYaw: Float = 0
     var paused = false
     var buyOpen = false
+    var purchaseIssues: [String: String] = [:]
     var captured = false
     var loading = true
     // Match

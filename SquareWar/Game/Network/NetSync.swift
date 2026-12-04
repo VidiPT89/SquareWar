@@ -128,10 +128,22 @@ extension GameSession {
             if b.stepDistance > 2.2 {
                 b.stepDistance = 0
                 bots[i] = b
-                noise(at: b.body.position, radius: 18, from: .bot(i))
+                let below = world.block(Int(floor(b.body.position.x)), Int(floor(b.body.position.y - 0.1)), Int(floor(b.body.position.z)))
+                movementSound(footstepSound(for: below), at: b.body.position, volume: 0.85, from: .bot(i))
                 b = bots[i]
             }
         }
+        bots[i] = b
+        if events.jumped { movementSound(.jump, at: b.body.position, volume: 0.65, from: .bot(i)) }
+        if events.landed && events.landingSpeed > 5 {
+            movementSound(.land, at: b.body.position, volume: min(1, events.landingSpeed / 14), from: .bot(i))
+        }
+        if events.landed && events.landingSpeed > 13 {
+            damageBot(i, zone: .legs, amount: (events.landingSpeed - 13) * 9 / HitZone.legs.multiplier,
+                      weapon: .knife, attacker: nil, direction: Vec3(0, -1, 0), point: b.body.position, wallbang: false, explosive: true)
+        }
+        b = bots[i]
+        guard b.alive else { return }
         // Plant and defuse.
         let use = held.contains(.use)
         if isRoundBased && match.phase == .live && use && b.hasBomb && siteIndex(at: b.body.position) != nil && b.body.onGround {
@@ -219,33 +231,57 @@ extension GameSession {
         noise(at: eye, radius: 45, from: .bot(i))
     }
 
+    private func remoteCanBuy(_ b: Bot) -> Bool {
+        guard b.alive, !matchOver else { return false }
+        switch mode {
+        case .freeTraining, .teamDeathmatch, .kingOfTheHill, .captureTheFlag, .freeForAll: return true
+        case .survival: return waveBreak > 0
+        case .aimLab, .armsRace: return false
+        case .bombDefusal, .hostageRescue, .escort, .wingman:
+            guard match.buyTimeLeft > 0, match.phase == .freeze || match.phase == .live else { return false }
+            let spawns = b.team == .terrorist ? world.spawnsT : world.spawnsCT
+            return spawns.contains { simd_distance(Vec2($0.position.x, $0.position.z), Vec2(b.body.position.x, b.body.position.z)) < 11 }
+        }
+    }
+
     private func remoteBuy(_ i: Int, weapon: WeaponID) {
         var b = bots[i]
         let spec = weapon.spec
-        guard b.alive, mode.givesLoadout || (match.buyTimeLeft > 0 && isRoundBased), b.money >= spec.price || !mode.usesEconomy else { return }
+        guard remoteCanBuy(b), b.money >= spec.price || !mode.usesEconomy else { return }
         guard spec.team == .both || (spec.team == .terrorist) == (b.team == .terrorist) else { return }
         guard vipMayBuy(weapon, by: .bot(i)) else { return }
-        if mode.usesEconomy { b.money -= spec.price }
         switch spec.category {
-        case .grenade: b.grenades[weapon] = 1
+        case .grenade:
+            guard (b.grenades[weapon] ?? 0) < weapon.grenadeCap,
+                  b.grenades.values.reduce(0, +) < MatchRules.maxGrenades else { return }
+            b.grenades[weapon, default: 0] += 1
         case .pistol: b.pistol = InventoryItem(weapon); b.slot = 2
-        case .knife, .objective: break
+        case .knife, .objective: return
         default: b.primary = InventoryItem(weapon); b.slot = 1
         }
+        if mode.usesEconomy { b.money -= spec.price }
         b.drawTimer = 0.6
         bots[i] = b
     }
 
     private func remoteBuy(_ i: Int, equipment: Equipment) {
         var b = bots[i]
-        guard b.alive, mode.givesLoadout || (match.buyTimeLeft > 0 && isRoundBased), b.money >= equipment.price || !mode.usesEconomy else { return }
-        if mode.usesEconomy { b.money -= equipment.price }
+        guard remoteCanBuy(b), b.money >= equipment.price || !mode.usesEconomy else { return }
         switch equipment {
-        case .kevlar: b.armor = 100
-        case .kevlarHelmet: b.armor = 100; b.helmet = true
-        case .defuseKit: b.defuseKit = b.team == .counterTerrorist
-        case .nightVision: break
+        case .kevlar:
+            guard b.armor < 100 else { return }
+            b.armor = 100
+        case .kevlarHelmet:
+            guard b.armor < 100 || !b.helmet else { return }
+            b.armor = 100; b.helmet = true
+        case .defuseKit:
+            guard b.team == .counterTerrorist, !b.defuseKit else { return }
+            b.defuseKit = true
+        case .nightVision:
+            guard !b.hasNightVision else { return }
+            b.hasNightVision = true
         }
+        if mode.usesEconomy { b.money -= equipment.price }
         bots[i] = b
     }
 
@@ -320,7 +356,7 @@ extension GameSession {
                                    pistol: b.pistol?.weapon.rawValue, pistolClip: b.pistol?.clip ?? 0, pistolReserve: b.pistol?.reserve ?? 0,
                                    grenades: Dictionary(uniqueKeysWithValues: b.grenades.map { ($0.key.rawValue, $0.value) }),
                                    slot: b.slot, defuseKit: b.defuseKit, hasBomb: b.hasBomb, actionProgress: b.actionProgress,
-                                   actionIsDefuse: b.team == .counterTerrorist)
+                                   actionIsDefuse: b.team == .counterTerrorist, nightVision: b.hasNightVision)
             NetworkService.shared.send(.snapshot(snapshot), to: peer, reliable: false)
         }
         for peer in NetworkService.shared.spectators {
@@ -483,6 +519,7 @@ extension GameSession {
             helmet = you.helmet
             money = you.money
             defuseKit = you.defuseKit
+            hasNightVision = you.nightVision ?? false
             hasBomb = you.hasBomb
             func item(_ raw: String?, _ clip: Int, _ reserve: Int) -> InventoryItem? {
                 guard let raw, let w = WeaponID(rawValue: raw) else { return nil }
@@ -606,6 +643,18 @@ extension GameSession {
         case .chat(let sender, let text, let team):
             chat.append(ChatEntry(sender: sender, text: text, team: team, time: clock))
             if chat.count > 6 { chat.removeFirst() }
+        case .movement(let id, let soldier, let sourceTeam, let x, let y, let z, let volume, let radius):
+            guard soldier != mySoldier, let sound = SoundID(rawValue: id) else { return }
+            let position = Vec3(x, y, z)
+            guard simd_distance(position, listeningPosition) < radius else { return }
+            audio.play(sound, at: position, volume: volume)
+            if settings.visualSounds && !dead && (!mode.hasTeams || sourceTeam != playerTeam) {
+                // Keep host IDs in this client-only cue list; no puppet index lookup is needed.
+                let source = Combatant.bot(soldier)
+                heardSounds.removeAll { $0.source == source || clock - $0.time > SoundCueRules.lifetime }
+                heardSounds.append((source, position, .step, clock))
+                if heardSounds.count > SoundCueRules.limit { heardSounds.removeFirst() }
+            }
         case .sound(let id, let x, let y, let z, let volume):
             if let sound = SoundID(rawValue: id) { audio.play(sound, at: Vec3(x, y, z), volume: volume) }
         case .explosion(let x, let y, let z):

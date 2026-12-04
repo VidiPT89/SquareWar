@@ -6,6 +6,10 @@ All notable changes to Square War are listed here. The format follows [Keep a Ch
 
 ### Added
 
+- Clearer movement audio: footsteps are louder, bots and network players emit positional jump and landing sounds, and nearby enemy movement also reaches visual sound cues on clients.
+- Allies stay on the radar rim when far away, use outlined circles distinct from enemy squares, and show floor arrows and a bomb carrier label.
+- Quick armour and defuse-kit purchase buttons, scrollable categories and explicit reasons for unavailable items.
+
 - Visual sound cues (Settings › Game › Accessibility): enemy footsteps, shots and explosions appear around the crosshair, pointing where they came from.
 - Music for matches (tense and quiet, so footsteps stay clear) and a march for the campaign, with a setting to turn match music off.
 - Maps built in the editor sync through iCloud, deletions included.
@@ -51,12 +55,17 @@ All notable changes to Square War are listed here. The format follows [Keep a Ch
 
 ### Fixed
 
+- Buying equipment no longer traps number-key navigation; 0 returns to categories.
+- The host validates buy zones, round phase, grenade limits and already-owned equipment before charging remote players. Night vision purchases now reach the client.
+- Remote players take fall damage; movement audio follows the spectator camera and ignores the owning client's predicted sound echo.
+- Touch auto-fire cannot fire while a menu is open.
 - Shots land where the crosshair says: the dynamic crosshair opens to the real spread of the shot (worked out from the field of view and the screen size), the camera shows the whole recoil kick and bullets leave from where it points, and the crosshair sits at the true centre of the screen on iPhones with a home indicator.
 - Each weapon keeps its own feel: first-shot accuracy and the penalty for moving differ by weapon (pinpoint rifles and the heavy pistol standing still, steadier SMGs on the move, a loose machine gun), shotgun pellets no longer tighten when standing still, and the heavier sniper rifle is wilder without its scope.
 - The kill-cam panel (who took you down, their weapon, the health they kept and the distance) now shows; it was worked out but never drawn.
 
 ### Removed
 
+- Removed unused `MathX.smoothstep` and `MoveEvents.climbing`, plus the write-only `RadarBlip.enemy` field.
 - Unused code: an old key help table, helpers and properties nothing called, an unused colour and 16 strings no screen showed.
 - The duplicate privacy policy in docs; PRIVACY.md at the root is the one.
 

@@ -73,11 +73,11 @@ Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins,
 - ✅ **Animated splash screen and living menu**: falling blocks build the logo; a camera orbits a map behind the menus
 - ✅ **Classic movement**: acceleration, friction, air strafing, crouch-jump, ladders and fall damage at a fixed 64 Hz tick
 - ✅ **24 original weapons** (AK-Square, M4 Sentinel, Titan Eagle, Longshot 01 and more) with learnable spray patterns, wallbangs, a silencer, scopes and a full buy menu
-- ✅ **Tactical HUD**: rotating radar with spotted enemies and the bomb, kill feed, scoreboard with ping in network matches, round banners, radio menu, money popups
+- ✅ **Tactical HUD**: rotating radar with spotted enemies and the bomb, allies on the rim when far away and arrows for other floors, kill feed, scoreboard with ping in network matches, round banners, radio menu, money popups
 - ✅ **Kill-cam**: after a death the camera turns to the killer and shows their weapon, the health they kept and the distance
 - ✅ **Arsenal**: every weapon in a turning 3D view with your finish, its numbers and its recoil pattern
 - ✅ **First-match tips** that show once each, when they become useful (buying, the bomb, grenades, the scoreboard, the radio)
-- ✅ **Spatial audio**: HRTF and reverb with AVAudioEngine; every sound is synthesised in code, including the music: a loop for the menus, a tense one for matches and a march for the campaign
+- ✅ **Spatial audio**: clearer footsteps and positional jumps and landings for bots and network players, HRTF and reverb with AVAudioEngine; every sound is synthesised in code, including the music: a loop for the menus, a tense one for matches and a march for the campaign
 
 ### Every platform
 
@@ -144,7 +144,7 @@ Pick the **SquareWar** scheme, choose **My Mac** or an iPhone/iPad and press **�
 | Buy menu | B | Cart button |
 | Pause | Esc | Pause button |
 
-Keys and controller buttons can be changed in **Settings › Controls**, and touch buttons can be moved in **Settings › Touch**.
+Keys and controller buttons can be changed in **Settings › Controls**, and touch buttons can be moved in **Settings › Touch**. The buy menu has direct armour and defuse-kit buttons, explains unavailable purchases and supports number-key selection (0 returns to categories).
 
 ## 🧪 Testing
 

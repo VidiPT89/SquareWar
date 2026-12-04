@@ -816,16 +816,18 @@ extension GameSession {
             b.stepDistance += events.stepDistance
             if b.stepDistance > 2.2 {
                 b.stepDistance = 0
-                let d = simd_distance(b.body.position, body.position)
-                if d < 26 {
-                    let below = world.block(Int(floor(b.body.position.x)), Int(floor(b.body.position.y - 0.1)), Int(floor(b.body.position.z)))
-                    audio.play(footstepSound(for: below), at: b.body.position, volume: 0.55)
-                }
+                let below = world.block(Int(floor(b.body.position.x)), Int(floor(b.body.position.y - 0.1)), Int(floor(b.body.position.z)))
                 bots[i] = b
-                noise(at: b.body.position, radius: 18, from: .bot(i))
+                movementSound(footstepSound(for: below), at: b.body.position, volume: 0.85, from: .bot(i))
                 b = bots[i]
             }
         }
+        bots[i] = b
+        if events.jumped { movementSound(.jump, at: b.body.position, volume: 0.65, from: .bot(i)) }
+        if events.landed && events.landingSpeed > 5 {
+            movementSound(.land, at: b.body.position, volume: min(1, events.landingSpeed / 14), from: .bot(i))
+        }
+        b = bots[i]
         if events.landed && events.landingSpeed > 13 {
             bots[i] = b
             damageBot(i, zone: .legs, amount: (events.landingSpeed - 13) * 9 / HitZone.legs.multiplier, weapon: .knife, attacker: nil,

@@ -66,6 +66,7 @@ struct Bot {
     var armor: Float = 0
     var helmet = false
     var defuseKit = false
+    var hasNightVision = false
     var alive = true
     var deathTimer: Float = 0
     var hitFlash: Float = 0
@@ -189,6 +190,7 @@ struct Bot {
             armor = 0
             helmet = false
             defuseKit = false
+            hasNightVision = false
         } else {
             if var p = primary { p.reserve = p.weapon.spec.reserve; p.clip = p.weapon.spec.magazine; primary = p }
             if var p = pistol { p.reserve = p.weapon.spec.reserve; p.clip = p.weapon.spec.magazine; pistol = p }

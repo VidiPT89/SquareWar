@@ -567,7 +567,7 @@ struct ObjectiveModeTests {
     }
 
     @Test func botsPlayForTheFlag() {
-        let config = GameConfig(mode: .captureTheFlag, map: .pixelArena, team: .defenders, botsPerTeam: 4, difficulty: .normal)
+        let config = GameConfig(mode: .captureTheFlag, map: .pixelArena, team: .defenders, botsPerTeam: 4, difficulty: .normal, seed: 17)
         let session = GameSession(config: config, world: MapLibrary.make(.pixelArena))
         session.worldDidLoad()
         var taken = false
@@ -888,5 +888,91 @@ struct MapEditorTests {
         #expect(imported.id != original.id && imported.name == "Sent")
         #expect(store.maps.count == 2)
         #expect(store.importMap(from: Data("not a map".utf8)) == nil)
+    }
+}
+
+@MainActor
+@Suite(.serialized)
+struct TacticalFeedbackTests {
+    @Test func purchaseRulesRejectDeadPlayersAndOwnedEquipment() {
+        let session = GameSession(config: GameConfig(mode: .freeTraining, map: .pixelArena), world: MapLibrary.make(.pixelArena))
+        defer { session.shutdown() }
+        session.armor = 0
+        session.buyOpen = true
+        #expect(session.buy(Equipment.kevlarHelmet))
+        #expect(session.hud.armor == 100 && session.hud.helmet)
+        #expect(session.hud.purchaseIssues[Equipment.kevlarHelmet.rawValue] == "buy.owned")
+        #expect(session.purchaseIssue(Equipment.kevlarHelmet) == "buy.owned")
+        #expect(!session.buy(Equipment.kevlarHelmet))
+        session.dead = true
+        #expect(!session.canBuyNow)
+        #expect(!session.buy(WeaponID.ak47))
+    }
+
+    @Test func hostEnforcesGrenadeCapsAndEquipmentOwnership() throws {
+        let session = GameSession(config: GameConfig(mode: .bombDefusal, map: .sandstoneCitadel, team: .attackers,
+                                                     botsPerTeam: 2, network: .host), world: MapLibrary.make(.sandstoneCitadel))
+        defer { session.shutdown() }
+        let i = try #require(session.bots.indices.first { session.bots[$0].team == .counterTerrorist })
+        session.bots[i].remotePeer = "test-buyer"
+        session.bots[i].money = 16000
+        session.bots[i].grenades = [:]
+        session.bots[i].armor = 0
+        session.bots[i].helmet = false
+        session.receive(.buyEquipment(Equipment.kevlarHelmet.rawValue), from: "test-buyer")
+        let afterArmor = session.bots[i].money
+        #expect(afterArmor == 15000)
+        session.receive(.buyEquipment(Equipment.kevlarHelmet.rawValue), from: "test-buyer")
+        #expect(session.bots[i].money == afterArmor)
+        for _ in 0..<3 { session.receive(.buyWeapon(WeaponID.flashbang.rawValue), from: "test-buyer") }
+        #expect(session.bots[i].grenades[.flashbang] == WeaponID.flashbang.grenadeCap)
+        #expect(session.bots[i].money == afterArmor - WeaponID.flashbang.spec.price * WeaponID.flashbang.grenadeCap)
+        session.receive(.buyEquipment(Equipment.nightVision.rawValue), from: "test-buyer")
+        #expect(session.bots[i].hasNightVision)
+        let paid = session.bots[i].money
+        session.bots[i].body.position = Vec3(-100, 2, -100)
+        session.receive(.buyWeapon(WeaponID.m4a1.rawValue), from: "test-buyer")
+        #expect(session.bots[i].money == paid)
+    }
+
+    @Test func networkMovementCuesIgnoreOwnPredictionAndRespectRange() {
+        let settings = AppSettings.shared
+        let before = settings.visualSounds
+        settings.visualSounds = true
+        defer { settings.visualSounds = before }
+        let session = GameSession(config: GameConfig(mode: .teamDeathmatch, map: .pixelArena, team: .defenders,
+                                                     botsPerTeam: 2, network: .client), world: MapLibrary.make(.pixelArena))
+        defer { session.shutdown() }
+        session.mySoldier = 3
+        let p = session.body.eyePosition + Vec3(4, 0, 0)
+        func event(_ soldier: Int, _ x: Float) -> NetMessage {
+            .event(.movement(sound: SoundID.land.rawValue, soldier: soldier, team: .terrorist,
+                             x: x, y: p.y, z: p.z, volume: 1, radius: 22))
+        }
+        session.receive(event(3, p.x), from: "host")
+        #expect(session.currentSoundCues().isEmpty)
+        session.receive(event(2, p.x + 100), from: "host")
+        #expect(session.currentSoundCues().isEmpty)
+        session.receive(event(2, p.x), from: "host")
+        #expect(session.currentSoundCues().count == 1)
+        #expect(session.currentSoundCues().first?.kind == .step)
+    }
+
+    @Test func movementSoundsAlertEnemiesAndRadarKeepsAllies() throws {
+        let session = GameSession(config: GameConfig(mode: .teamDeathmatch, map: .pixelArena, team: .defenders,
+                                                     botsPerTeam: 2), world: MapLibrary.make(.pixelArena))
+        defer { session.shutdown() }
+        let enemy = try #require(session.bots.indices.first { session.hostile(.player, .bot($0)) })
+        let ally = try #require(session.bots.indices.first { !session.hostile(.player, .bot($0)) })
+        session.bots[enemy].body.position = session.body.position + Vec3(4, 0, 0)
+        session.movementSound(.jump, at: session.body.position, volume: 1, from: .player)
+        #expect(session.bots[enemy].heardPosition == session.body.position)
+        session.bots[ally].body.position = session.body.position + Vec3(40, 4, 0)
+        session.updateHUD(dt: 0.11)
+        #expect(session.hud.radarBlips.contains { $0.teammate && $0.height == 4 })
+        session.dead = true
+        session.spectating = session.bots.count + 10
+        session.updateHUD(dt: 0.11)
+        #expect(session.hud.spectating == nil)
     }
 }

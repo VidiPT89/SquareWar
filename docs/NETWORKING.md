@@ -18,3 +18,9 @@ The host picks a mode, a map and the team size; guests join a team (or the squad
 
 - Local network only; play over the internet would need a server, which the game does not have.
 - The host's device does all the simulation, so it should be the fastest one.
+
+## Movement and purchases
+
+The host sends movement sounds with the originating soldier ID and team. Clients skip their own predicted jump, landing and step echoes, apply the hearing range, and show nearby enemy movement when visual sound cues are enabled. All devices should run the same game build.
+
+Purchase requests validate the soldier's life state, buy phase, spawn zone, funds, faction, escort restrictions and grenade capacity before charging. Equipment cannot be bought again when already complete. Night vision ownership is included in the receiving player's snapshot.

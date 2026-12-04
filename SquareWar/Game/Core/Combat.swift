@@ -436,11 +436,34 @@ extension GameSession {
 
     // MARK: Buying, dropping and picking up
 
+    func purchaseIssue(_ id: WeaponID) -> String? {
+        let spec = id.spec
+        if !canBuyNow { return "buy.unavailable" }
+        if spec.team != .both && mode != .freeTraining && (spec.team == .terrorist) != (playerTeam == .terrorist) { return "buy.teamOnly" }
+        if !vipMayBuy(id, by: .player) { return "buy.unavailable" }
+        if spec.category == .grenade && ((grenades[id] ?? 0) >= id.grenadeCap || grenades.values.reduce(0, +) >= MatchRules.maxGrenades) { return "buy.full" }
+        if !hud.infiniteMoney && money < spec.price { return "buy.notEnough" }
+        return nil
+    }
+
+    func purchaseIssue(_ item: Equipment) -> String? {
+        if !canBuyNow { return "buy.unavailable" }
+        if item == .defuseKit && playerTeam == .terrorist && mode != .freeTraining { return "buy.teamOnly" }
+        switch item {
+        case .kevlar: if armor >= 100 { return "buy.owned" }
+        case .kevlarHelmet: if armor >= 100 && helmet { return "buy.owned" }
+        case .defuseKit: if defuseKit { return "buy.owned" }
+        case .nightVision: if hasNightVision { return "buy.owned" }
+        }
+        if !hud.infiniteMoney && money < item.price { return "buy.notEnough" }
+        return nil
+    }
+
     @discardableResult
     func buy(_ id: WeaponID) -> Bool {
         let spec = id.spec
         let free = hud.infiniteMoney
-        guard canBuyNow, free || money >= spec.price else { audio.play(.deny); return false }
+        guard purchaseIssue(id) == nil else { audio.play(.deny); return false }
         if isNetClient {
             NetworkService.shared.send(.buyWeapon(id.rawValue), reliable: true)
             audio.play(.buy)
@@ -468,6 +491,7 @@ extension GameSession {
         }
         if !free { money -= spec.price }
         audio.play(.buy)
+        updateHUD(dt: 0)
         emit(.bought(id))
         return true
     }
@@ -475,7 +499,7 @@ extension GameSession {
     @discardableResult
     func buy(_ item: Equipment) -> Bool {
         let free = hud.infiniteMoney
-        guard canBuyNow, free || money >= item.price else { audio.play(.deny); return false }
+        guard purchaseIssue(item) == nil else { audio.play(.deny); return false }
         if isNetClient {
             NetworkService.shared.send(.buyEquipment(item.rawValue), reliable: true)
             audio.play(.buy)
@@ -499,6 +523,7 @@ extension GameSession {
         }
         if !free { money -= item.price }
         audio.play(.buy)
+        updateHUD(dt: 0)
         emit(.boughtEquipment(item))
         return true
     }

@@ -96,6 +96,7 @@ struct NetSelf: Codable, Equatable {
     var hasBomb: Bool
     var actionProgress: Float
     var actionIsDefuse: Bool
+    var nightVision: Bool? = nil
 }
 
 /// The whole match as the host sees it, sent about 20 times a second.
@@ -137,6 +138,7 @@ enum NetEvent: Codable, Equatable {
     case kill(killer: String, victim: String, weapon: String, headshot: Bool, wallbang: Bool)
     case chat(sender: String?, text: String, team: Team)
     case sound(id: String, x: Float, y: Float, z: Float, volume: Float)
+    case movement(sound: String, soldier: Int, team: Team, x: Float, y: Float, z: Float, volume: Float, radius: Float)
     case explosion(x: Float, y: Float, z: Float)
     case hit(headshot: Bool, damage: Int)
     case hurt(fromX: Float, fromZ: Float, amount: Float)

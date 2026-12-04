@@ -96,9 +96,28 @@ struct RadarView: View {
                 rotated.fill(flag, with: .color(color))
                 rotated.stroke(flag, with: .color(.white), lineWidth: 0.35)
             }
-            for blip in hud.radarBlips where !blip.flag {
+            for blip in hud.radarBlips where !blip.flag && !blip.teammate {
                 let rect = CGRect(x: CGFloat(blip.x) - 0.9, y: CGFloat(blip.z) - 0.9, width: 1.8, height: 1.8)
                 rotated.fill(Path(rect), with: .color(blip.terrorist ? Palette.terrorist : Palette.counterTerrorist))
+            }
+            // Allies remain visible at the rim, with a different shape from enemies.
+            for blip in hud.radarBlips where blip.teammate {
+                let dx = CGFloat(blip.x - hud.playerX) * zoom, dz = CGFloat(blip.z - hud.playerZ) * zoom
+                let angle = -CGFloat(hud.playerYaw)
+                let sx = dx * cos(angle) - dz * sin(angle), sz = dx * sin(angle) + dz * cos(angle)
+                let length = sqrt(sx * sx + sz * sz)
+                let scale = min(1, (canvasSize.width / 2 - 9) / max(1, length))
+                let p = CGPoint(x: c.x + sx * scale, y: c.y + sz * scale)
+                let marker = Path(ellipseIn: CGRect(x: p.x - 4, y: p.y - 4, width: 8, height: 8))
+                context.fill(marker, with: .color(blip.terrorist ? Palette.terrorist : Palette.counterTerrorist))
+                context.stroke(marker, with: .color(.white), lineWidth: 1.5)
+                if abs(blip.height) > 2 {
+                    context.draw(Text(blip.height > 0 ? "↑" : "↓").font(.system(size: 11, weight: .heavy)).foregroundStyle(.white),
+                                 at: CGPoint(x: p.x, y: p.y < 18 ? p.y + 11 : p.y - 10))
+                }
+                if blip.bomb {
+                    context.draw(Text("B").font(.system(size: 8, weight: .heavy)).foregroundStyle(.black), at: p)
+                }
             }
             // A hill out of the radar's reach shows as a marker on the rim, in its direction.
             if let hill = hud.hill {

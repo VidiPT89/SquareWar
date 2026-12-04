@@ -46,3 +46,9 @@ DualSense, DualShock 4, Xbox and MFi controllers are recognised by the system's 
 - Left side: joystick to move; right side: drag to look, with fire, jump, crouch, reload, aim, use, weapon and grenade buttons.
 - Buttons can be moved, resized and made more transparent; a left-handed option swaps the sides.
 - Optional gyroscope aiming, auto-fire and haptics.
+
+## Buying and finding teammates
+
+Open the buy menu with the bound buy key (B by default). Click an item directly, or press a category number followed by an item number. After an item selection, number keys choose categories again; 0 returns to categories without buying. Armour with helmet and a defuse kit have direct buttons. Unavailable items explain whether you lack money, already own the equipment, reached the grenade limit, or belong to the other team. The contents scroll on smaller displays.
+
+Allies use outlined circles on the radar, including at the rim when outside its range. Up/down arrows indicate another floor; B marks an allied bomb carrier. Enemy markers remain squares and still require spotting. Walking and crouching suppress running footsteps, but jumping and landing make audible movement sounds.

@@ -88,11 +88,6 @@ nonisolated enum MathX {
     static func right(yaw: Float) -> Vec3 {
         Vec3(cos(yaw), 0, sin(yaw))
     }
-
-    static func smoothstep(_ e0: Float, _ e1: Float, _ x: Float) -> Float {
-        let t = clamp((x - e0) / (e1 - e0), 0, 1)
-        return t * t * (3 - 2 * t)
-    }
 }
 
 /// Small deterministic pseudo random generator (xorshift), so textures and maps are identical on every run.
