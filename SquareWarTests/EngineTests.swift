@@ -359,3 +359,48 @@ struct AimAssistTests {
         #expect(cloud.data(forKey: "map.\(remote.id.uuidString)") == nil)
     }
 }
+
+@MainActor
+struct AccuracyTests {
+    private func spread(_ weapon: WeaponID, speed: Float = 0, in session: GameSession) -> Float {
+        session.slots[1] = InventoryItem(weapon)
+        session.currentSlot = 1
+        session.recoilShots = 0
+        session.zoomLevel = 0
+        session.body.onGround = true
+        session.body.crouched = false
+        session.body.velocity = Vec3(speed, 0, 0)
+        return session.currentInaccuracy()
+    }
+
+    @Test func weaponsKeepTheirOwnCharacter() {
+        let session = GameSession(config: GameConfig(mode: .freeTraining, map: .pixelArena), world: MapLibrary.make(.pixelArena))
+        // Standing still, the first shot of a rifle is tighter than an SMG's, and an SMG's tighter than the machine gun's.
+        #expect(spread(.ak47, in: session) < spread(.p90, in: session))
+        #expect(spread(.p90, in: session) < spread(.m249, in: session))
+        // Shotgun pellets spread the same whether you stand still or not.
+        #expect(spread(.m3, in: session) == WeaponID.m3.spec.spreadBase)
+        // The heavy pistol is the most precise standing still and the worst on the move.
+        #expect(spread(.deagle, in: session) < spread(.glock, in: session))
+        #expect(spread(.deagle, speed: 6, in: session) > spread(.glock, speed: 6, in: session))
+        // Running ruins a rifle much more than an SMG.
+        #expect(spread(.ak47, speed: 5.5, in: session) > spread(.p90, speed: 5.5, in: session) * 2)
+        // A scoped rifle fired without the scope is a guess, the heavier one more so.
+        #expect(spread(.awp, in: session) > spread(.scout, in: session))
+        #expect(spread(.scout, in: session) >= 0.07)
+        session.shutdown()
+    }
+
+    @Test func bulletsFollowTheCameraKick() {
+        let session = GameSession(config: GameConfig(mode: .freeTraining, map: .pixelArena), world: MapLibrary.make(.pixelArena))
+        session.worldDidLoad()
+        session.slots[1] = InventoryItem(.ak47)
+        session.currentSlot = 1
+        session.recoilShots = 8
+        // After a few frames the camera shows the whole kick of the spray, not half of it.
+        for _ in 0..<30 { _ = session.frame(dt: 1 / 60, aspect: 1.6) }
+        let kick = WeaponID.ak47.spec.recoil(after: session.recoilShots)
+        #expect(abs(session.punch.y - kick.y) < 0.01)
+        session.shutdown()
+    }
+}

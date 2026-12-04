@@ -7,21 +7,29 @@
 
 import SwiftUI
 
-/// The aiming cross. `spread` (0...1) opens it while moving and firing when it is dynamic.
+/// The aiming cross. When it is dynamic it opens to the real spread of the shot:
+/// `spread` is the spread cone as a share of half the screen height, `halfHeight` that half height in points.
 struct CrosshairView: View {
     var spread: Double = 0
+    var halfHeight: CGFloat = 0
     var hitMarker: Double = 0
     var headshotMarker = false
     /// Draw it dark with a light outline, over bright ground.
     var dark = false
     @Environment(AppSettings.self) private var settings
 
+    /// Big enough for the widest dynamic gap.
+    private var canvasSize: CGFloat {
+        let open = settings.crosshairDynamic ? min(spread * halfHeight, halfHeight * 0.6) : 0
+        return max(140, 2 * (settings.crosshairGap + open + settings.crosshairSize) + 20)
+    }
+
     var body: some View {
         Canvas { context, size in
             let c = CGPoint(x: size.width / 2, y: size.height / 2)
             let thickness = settings.crosshairThickness
             let length = settings.crosshairSize
-            let gap = settings.crosshairGap + (settings.crosshairDynamic ? spread * 26 : 0)
+            let gap = settings.crosshairGap + (settings.crosshairDynamic ? min(spread * halfHeight, halfHeight * 0.6) : 0)
             let opacity = settings.crosshairOpacity
             let color = (dark ? Color(white: 0.06) : settings.crosshairColor.color).opacity(opacity)
             let outline: Color = dark ? .white.opacity(0.6 * opacity) : .black.opacity(0.55 * opacity)
@@ -47,7 +55,7 @@ struct CrosshairView: View {
                 context.stroke(p, with: .color(markerColor.opacity(hitMarker)), lineWidth: 2.5)
             }
         }
-        .frame(width: 140, height: 140)
+        .frame(width: canvasSize, height: canvasSize)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }

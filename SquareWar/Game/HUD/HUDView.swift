@@ -212,7 +212,13 @@ private struct CrosshairLayer: View {
     let hud: HUDModel
 
     var body: some View {
-        CrosshairView(spread: hud.spread, hitMarker: hud.hitMarker, headshotMarker: hud.headshotMarker, dark: hud.aimOnBright)
+        // Centred on the whole screen, safe areas included: that is where the camera points.
+        GeometryReader { proxy in
+            CrosshairView(spread: hud.spread, halfHeight: proxy.size.height / 2, hitMarker: hud.hitMarker,
+                          headshotMarker: hud.headshotMarker, dark: hud.aimOnBright)
+                .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
+        }
+        .ignoresSafeArea()
     }
 }
 

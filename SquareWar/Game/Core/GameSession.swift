@@ -109,6 +109,8 @@ final class GameSession: FrameDriver {
 
     // Feel
     var punch = Vec2.zero
+    /// Vertical field of view of the last frame, to draw the spread on screen at its true size.
+    var viewFovY: Float = 1.2
     var shake: Float = 0
     var flashBlind: Float = 0
     var damageFlash: Float = 0
@@ -875,8 +877,8 @@ final class GameSession: FrameDriver {
         muzzleFlash = max(0, muzzleFlash - dt * 22)
         viewKick = MathX.damp(viewKick, 0, rate: 12, dt: dt)
         hitMarkerTimer = max(0, hitMarkerTimer - dt * 3.5)
-        let target = activeSpec.recoil(after: recoilShots) * 0.5
-        punch = Vec2(MathX.damp(punch.x, target.x, rate: 18, dt: dt), MathX.damp(punch.y, target.y, rate: 18, dt: dt))
+        let target = activeSpec.recoil(after: recoilShots)
+        punch = Vec2(MathX.damp(punch.x, target.x, rate: 24, dt: dt), MathX.damp(punch.y, target.y, rate: 24, dt: dt))
         sway = Vec2(MathX.damp(sway.x, -lastLook.x * 1.5, rate: 8, dt: dt), MathX.damp(sway.y, -lastLook.y * 1.5, rate: 8, dt: dt))
         for i in bots.indices {
             bots[i].muzzleFlash = max(0, bots[i].muzzleFlash - dt * 20)
@@ -941,6 +943,7 @@ final class GameSession: FrameDriver {
         let killZoom: Float = dead && killCamTarget != nil ? killCamZoom : 1
         let baseFov: Float = 2 * atan(tan(horizontal / 2) * 0.75)
         camera.fovY = baseFov * zoomFactor * killZoom
+        viewFovY = camera.fovY
         frame.camera = camera
         if !worldReady { return frame }
 
@@ -1155,7 +1158,8 @@ final class GameSession: FrameDriver {
         }
         hud.set(\.reloading, reloadTimer > 0)
         hud.set(\.reloadProgress, reloadTimer > 0 ? (Double(1 - reloadTimer / activeSpec.reloadTime) * 20).rounded() / 20 : 0)
-        hud.set(\.spread, (Double(min(1, currentInaccuracy() / 0.11)) * 40).rounded() / 40)
+        // The spread cone as a share of half the screen height.
+        hud.set(\.spread, (Double(tan(currentInaccuracy()) / tan(viewFovY / 2)) * 400).rounded() / 400)
         hud.set(\.hitMarker, settings.showHitMarker ? (Double(hitMarkerTimer) * 10).rounded() / 10 : 0)
         hud.set(\.headshotMarker, headshotMarker)
         hud.set(\.scoped, zoomLevel > 0 && activeSpec.category == .sniper)

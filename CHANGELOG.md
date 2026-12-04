@@ -51,6 +51,8 @@ All notable changes to Square War are listed here. The format follows [Keep a Ch
 
 ### Fixed
 
+- Shots land where the crosshair says: the dynamic crosshair opens to the real spread of the shot (worked out from the field of view and the screen size), the camera shows the whole recoil kick and bullets leave from where it points, and the crosshair sits at the true centre of the screen on iPhones with a home indicator.
+- Each weapon keeps its own feel: first-shot accuracy and the penalty for moving differ by weapon (pinpoint rifles and the heavy pistol standing still, steadier SMGs on the move, a loose machine gun), shotgun pellets no longer tighten when standing still, and the heavier sniper rifle is wilder without its scope.
 - The kill-cam panel (who took you down, their weapon, the health they kept and the distance) now shows; it was worked out but never drawn.
 
 ### Removed

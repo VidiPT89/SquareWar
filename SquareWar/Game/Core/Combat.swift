@@ -168,10 +168,12 @@ extension GameSession {
         if !body.onGround { a += spec.spreadAir }
         a += spec.spreadFire * min(recoilShots, 10)
         if body.crouched && body.onGround { a *= spec.crouchFactor }
-        if spec.category == .sniper && zoomLevel == 0 { a = max(a, 0.09) }
+        if spec.category == .sniper && zoomLevel == 0 { a = max(a, spec.noScopeSpread) }
         if zoomLevel > 0 && spec.category == .rifle { a *= 0.7 }
         let still = speedFraction < 0.15 && body.onGround
-        if recoilShots < 0.5 && still && (spec.category != .sniper || zoomLevel > 0) { a = spec.spreadBase * 0.3 }
+        if recoilShots < 0.5 && still && (spec.category != .sniper || zoomLevel > 0) {
+            a = spec.spreadBase * spec.firstShotFactor * (body.crouched ? spec.crouchFactor : 1)
+        }
         return a
     }
 
@@ -184,7 +186,8 @@ extension GameSession {
         timeSinceShot = 0
         inspectTimer = 0
         let inaccuracy = currentInaccuracy()
-        let recoil = spec.recoil(after: recoilShots)
+        // Bullets leave from where the camera points, kick included, so the crosshair tells the truth.
+        let recoil = punch
         recoilShots += 1
         let eye = body.eyePosition
         var hitSomething = false
