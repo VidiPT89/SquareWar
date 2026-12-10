@@ -194,15 +194,16 @@ struct AppIconBadge: View {
     var glow = true
 
     var body: some View {
-        let step = max(2, (size / 16).rounded())
+        // Same shape as the icon on the Home Screen and in the App Store:
+        // Apple's continuous rounded square, with the artwork untouched.
+        let shape = RoundedRectangle(cornerRadius: size * 0.2237, style: .continuous)
         Image("AppLogo")
             .resizable()
             .interpolation(.high)
             .aspectRatio(contentMode: .fill)
             .frame(width: size, height: size)
-            .clipShape(PixelCornerShape(step: step))
-            .overlay(PixelCornerShape(step: step).strokeBorder(Palette.amber.opacity(0.55), lineWidth: max(1, size / 48)))
-            .shadow(color: glow ? Palette.amber.opacity(0.45) : .clear, radius: size * 0.22)
+            .clipShape(shape)
+            .shadow(color: glow ? Palette.amber.opacity(0.35) : .clear, radius: size * 0.2)
             .shadow(color: .black.opacity(0.35), radius: size * 0.06, y: size * 0.04)
             .accessibilityLabel(Text(verbatim: "Square War"))
     }

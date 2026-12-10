@@ -89,6 +89,7 @@ All notable changes to Square War are listed here. The format follows [Keep a Ch
 
 ### Changed
 
+- The icon inside the game now looks exactly like the app icon: the same rounded square as on the Home Screen, without the pixel corners and amber border.
 - Skyline Rooftops has solid parapets with windows instead of glass railings, so the bots reach the sites instead of trading shots across the roofs.
 - The bomb tactics test runs on all eight bomb maps with a fixed seed.
 - New slogan on the splash screen and the main menu: "Small Blocks. Big Battles." / "Pequenos Blocos. Grandes Batalhas.".
