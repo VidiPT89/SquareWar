@@ -13,6 +13,7 @@ All notable changes to Square War are listed here. The format follows [Keep a Ch
 - A kill marker on the crosshair: a larger red X that grows as it fades, apart from the hit marker.
 - The pause menu shows your kills, deaths and assists so far, and the score in team modes.
 - Multi-kill call-outs also show for players who joined a network match.
+- A privacy manifest (PrivacyInfo.xcprivacy): no tracking, no data collected, and the reasons for the UserDefaults and system boot time APIs.
 - ⌘R plays the last quick match again from the main menu.
 - Match results: the numbers count up, and a level bar fills to where the match left it; the panel scrolls on short screens.
 - Graphics: soft sky light that tints faces turned up with the sky's colour and faces turned down with a warm bounce, fog that glows towards the sun, a gentle highlight roll-off instead of hard clipping, a touch more colour, and a light vignette in matches.

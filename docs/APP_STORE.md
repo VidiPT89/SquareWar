@@ -57,7 +57,7 @@ No ads, no purchases, no account and no data collected.
 
 ## Português (Portugal)
 
-**Subtítulo (30):** Blocos pequenos. Grandes guerras.
+**Subtítulo (30):** Pequenos blocos, grandes lutas
 
 **Texto promocional (170):** Arma a bomba, segura a colina ou constrói o teu mapa. Um shooter tático de blocos com bots que jogam em equipa, campanha de dez capítulos e rede local até 10.
 

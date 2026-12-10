@@ -104,6 +104,7 @@
 		F07BA0B05FE25B16D5CB60CB /* TextureAtlas.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7752BFE16B1B427F366B5E3 /* TextureAtlas.swift */; };
 		F4B6D299FF9BB09BBF3767EA /* EngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A3C69474AA2F5B8B6E75F25 /* EngineTests.swift */; };
 		F51BA6C740232FF649C3E84F /* GameEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC2F6BD6AC00ABA4987B492B /* GameEvent.swift */; };
+		F71422CC0F0228E6BF9A7BD9 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = E26FF5AEA9C83C8C1255C8C7 /* PrivacyInfo.xcprivacy */; };
 		F7A2FFDEFBE3F87619B07822 /* GameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7DE4E35508C993E45211248 /* GameView.swift */; };
 		FE2517BF0DD4BF5D0774F939 /* Dummy.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8EB353B8678252BCE7187A2 /* Dummy.swift */; };
 		FE49547FEAF3E38D82960836 /* MapEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF58DC0ABB8ED57954DC7B44 /* MapEditor.swift */; };
@@ -213,6 +214,7 @@
 		DADF5215FADFE46BBABD5212 /* RenderTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderTypes.swift; sourceTree = "<group>"; };
 		DD2786018033756631E3E1B3 /* ViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewModel.swift; sourceTree = "<group>"; };
 		E0F843D551202C8AA5CFAE89 /* Raycast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Raycast.swift; sourceTree = "<group>"; };
+		E26FF5AEA9C83C8C1255C8C7 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		E2AA534E419E686B210CE701 /* VoxelFont.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoxelFont.swift; sourceTree = "<group>"; };
 		E560D3AECF84FB2F5E1F2851 /* MapDefinitions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapDefinitions.swift; sourceTree = "<group>"; };
 		E6CA9BACAB8A88F01074D41D /* NetworkLobbyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkLobbyView.swift; sourceTree = "<group>"; };
@@ -489,6 +491,7 @@
 			children = (
 				3592092B58B645FED05EC360 /* Assets.xcassets */,
 				716C8EE99855326629292D2D /* Localizable.xcstrings */,
+				E26FF5AEA9C83C8C1255C8C7 /* PrivacyInfo.xcprivacy */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -579,6 +582,7 @@
 			files = (
 				D084CC2D825D388768968D7C /* Assets.xcassets in Resources */,
 				205C16E7F87536CC4CE4FA0A /* Localizable.xcstrings in Resources */,
+				F71422CC0F0228E6BF9A7BD9 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
