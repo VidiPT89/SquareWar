@@ -11,7 +11,7 @@ import UniformTypeIdentifiers
 enum SettingsTab: String, CaseIterable, Identifiable {
     case general, controls, graphics, audio, game, about
     var id: String { rawValue }
-    var titleKey: LocalizedStringKey { LocalizedStringKey("settings.tab.\(rawValue)") }
+    var titleKey: LocalizedStringKey { LocalizedStringKey("settings.tab." + rawValue) }
     var symbol: String {
         switch self {
         case .general: "globe"
@@ -137,6 +137,7 @@ struct SettingsView: View {
                         StatsStore.shared.erase()
                         Progression.shared.erase()
                         GuideStore.reset()
+                        LastMatch.forget()
                         erased = true
                     }
                 } message: {
@@ -318,6 +319,8 @@ struct SettingsView: View {
             SliderRow(title: "settings.hudOpacity", value: $s.hudOpacity, range: 0.4...1, step: 0.05) { "\(Int(($0 * 100).rounded()))%" }
             ToggleRow(title: "settings.showDamage", isOn: $s.showDamage)
             ToggleRow(title: "settings.hitMarker", isOn: $s.showHitMarker)
+            ToggleRow(title: "settings.streaks", isOn: $s.showStreaks)
+            ToggleRow(title: "settings.lowHealth", isOn: $s.lowHealthWarning)
             ToggleRow(title: "settings.compass", isOn: $s.showCompass)
             ToggleRow(title: "settings.killFeed", isOn: $s.showKillFeed)
             ToggleRow(title: "settings.radar", isOn: $s.showRadar)

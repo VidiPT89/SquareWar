@@ -128,13 +128,26 @@ private struct LoadingView: View {
                     .tracking(3)
                     .foregroundStyle(Palette.amber)
                 BlockLoader()
-                Text(LocalizedStringKey("tip.\(tip)"))
+                Text(LocalizedStringKey("tip." + String(tip)))
                     .font(.callout)
                     .foregroundStyle(.white.opacity(0.7))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 420)
             }
             .padding()
+            VStack {
+                Spacer()
+                HStack(spacing: 10) {
+                    AppIconBadge(size: 34, glow: false)
+                    Text(verbatim: "SQUARE WAR")
+                        .font(.system(.caption, design: .rounded, weight: .heavy))
+                        .tracking(3)
+                        .foregroundStyle(.white.opacity(0.6))
+                    Spacer()
+                }
+                .padding(20)
+            }
+            .ignoresSafeArea(edges: .bottom)
         }
         .environment(\.colorScheme, .dark)
     }

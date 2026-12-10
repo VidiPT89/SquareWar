@@ -6,6 +6,23 @@ All notable changes to Square War are listed here. The format follows [Keep a Ch
 
 ### Added
 
+- The app icon inside the game: it drops in on the splash screen and appears next to the logo in the main menu, on the About screen, in the pause menu and on the loading screen.
+- Multi-kill call-outs over the crosshair (double, triple, quad, unstoppable, and ace when the player alone takes down the whole enemy team in a round), with a short fanfare and a little extra experience. Can be turned off in Settings › HUD.
+- Low health warning: under 25 health the screen edges pulse red and a heartbeat plays, faster as health drops; steady red edges when flashes are reduced. Can be turned off.
+- Main menu: a "Play again" button for the last quick match (mode, map, team, bots, difficulty and length), and a player card in the corner with avatar, name, level and experience bar that opens the profile.
+- A kill marker on the crosshair: a larger red X that grows as it fades, apart from the hit marker.
+- The pause menu shows your kills, deaths and assists so far, and the score in team modes.
+- Multi-kill call-outs also show for players who joined a network match.
+- ⌘R plays the last quick match again from the main menu.
+- Match results: the numbers count up, and a level bar fills to where the match left it; the panel scrolls on short screens.
+- Graphics: soft sky light that tints faces turned up with the sky's colour and faces turned down with a warm bounce, fog that glows towards the sun, a gentle highlight roll-off instead of hard clipping, a touch more colour, and a light vignette in matches.
+- More detailed weapons: sights, a hammer, slide serrations, ejection ports, charging handles, triggers and handguard vents.
+
+### Fixed
+
+- Mode names, mode descriptions, settings tabs, graphics presets, crosshair colours, loading tips and radio menu titles showed their raw keys (for example "mode.bombDefusal"): their keys were built by string interpolation, which looks up a different key.
+- The splash screen no longer runs off the bottom on short screens such as an iPhone in landscape.
+
 - Clearer movement audio: footsteps are louder, bots and network players emit positional jump and landing sounds, and nearby enemy movement also reaches visual sound cues on clients.
 - Allies stay on the radar rim when far away, use outlined circles distinct from enemy squares, and show floor arrows and a bomb carrier label.
 - Quick armour and defuse-kit purchase buttons, scrollable categories and explicit reasons for unavailable items.

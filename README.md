@@ -68,13 +68,15 @@ Sandstone Citadel, Frostbyte Station, Harbor 17, Blocktown Office, Jungle Ruins,
 
 ### Engine and presentation
 
-- ✅ **Custom Metal voxel engine**: 16³ chunks meshed in parallel, hidden-face culling, per-vertex ambient occlusion, sky and lamp light, MSAA 4x
+- ✅ **Custom Metal voxel engine**: 16³ chunks meshed in parallel, hidden-face culling, per-vertex ambient occlusion, sky and lamp light, tinted sky light, sun-lit fog, highlight roll-off, MSAA 4x
 - ✅ **Procedural pixel art**: every texture is generated at launch, with a blocky sky, clouds and a square sun
 - ✅ **Animated splash screen and living menu**: falling blocks build the logo; a camera orbits a map behind the menus
 - ✅ **Classic movement**: acceleration, friction, air strafing, crouch-jump, ladders and fall damage at a fixed 64 Hz tick
 - ✅ **24 original weapons** (AK-Square, M4 Sentinel, Titan Eagle, Longshot 01 and more) with learnable spray patterns, wallbangs, a silencer, scopes and a full buy menu
 - ✅ **Tactical HUD**: rotating radar with spotted enemies and the bomb, allies on the rim when far away and arrows for other floors, kill feed, scoreboard with ping in network matches, round banners, radio menu, money popups
 - ✅ **Kill-cam**: after a death the camera turns to the killer and shows their weapon, the health they kept and the distance
+- ✅ **Match feedback**: multi-kill call-outs (double, triple, quad, ace), red pulsing edges and a heartbeat at low health, a light vignette, and results that count up with a filling level bar
+- ✅ **The app icon in the game**: on the splash screen, next to the menu logo, on the About screen, in the pause menu and while a map loads; the main menu also has a player card and a one-click "Play again"
 - ✅ **Arsenal**: every weapon in a turning 3D view with your finish, its numbers and its recoil pattern
 - ✅ **First-match tips** that show once each, when they become useful (buying, the bomb, grenades, the scoreboard, the radio)
 - ✅ **Spatial audio**: clearer footsteps and positional jumps and landings for bots and network players, HRTF and reverb with AVAudioEngine; every sound is synthesised in code, including the music: a loop for the menus, a tense one for matches and a march for the campaign
@@ -178,6 +180,8 @@ The screenshots above are rendered by these tests. On an Apple Silicon Mac a 160
 - ✅ **Cópias de segurança**: exportar e importar o progresso e as estatísticas num ficheiro
 - ✅ **Sincronização com a iCloud**: o progresso, as estatísticas e os mapas que constróis acompanham-te nos teus outros iPhone, iPad ou Mac com a mesma iCloud (pode ser desligada)
 - ✅ **Cinco granadas**: HE, flash, fumo, incendiária (chão a arder que o fumo apaga) e de distração (tiros falsos que atraem os inimigos e aparecem no radar deles)
+- ✅ **Reação na partida**: anúncios de mortes seguidas (dupla, tripla, quádrupla, ace), margens vermelhas e batimento cardíaco com pouca vida, vinheta suave e resultados que contam com barra de nível
+- ✅ **O ícone dentro do jogo**: na apresentação, ao lado do logótipo do menu, no Acerca, na pausa e no carregamento; o menu principal tem ainda o cartão do jogador e um botão "Jogar outra vez"
 - ✅ **Kill-cam, Arsenal e dicas**: depois de morrer, a câmara mostra quem te abateu; o Arsenal mostra cada arma em 3D com os valores e o padrão de recuo; dicas curtas aparecem uma vez nas primeiras partidas
 - ✅ **Rede local**: cria ou entra numa partida na mesma rede Wi-Fi, até 10 jogadores, com bots nos lugares vazios, em todos os modos de partida
 - ✅ **Motor Metal próprio**: chunks de 16³ gerados em paralelo, oclusão ambiente, luz do céu e de candeeiros, MSAA 4x

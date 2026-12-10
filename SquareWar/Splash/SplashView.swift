@@ -22,13 +22,20 @@ struct SplashView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let logoWidth = min(proxy.size.width * 0.72, 640)
+            // Fit the icon, the logo, the tagline and the credits on short screens too (iPhone in landscape).
+            let compact = proxy.size.height < 520
+            let spacing: CGFloat = compact ? 12 : 26
+            let iconSize = min(132, max(52, proxy.size.height * 0.15))
+            let logoRatio = (VoxelLogoLayout(width: 1000).size.height + VoxelLogoLayout(width: 1000).blockSize * 0.4) / 1000
+            let room = proxy.size.height - iconSize - spacing * 2 - 30 - (compact ? 70 : 110)
+            let logoWidth = max(160, min(proxy.size.width * 0.72, 640, room / logoRatio))
             let layout = VoxelLogoLayout(width: logoWidth)
             ZStack {
                 background
                 TimelineView(.animation) { timeline in
                     let t = timeline.date.timeIntervalSince(start)
-                    VStack(spacing: 26) {
+                    VStack(spacing: spacing) {
+                        icon(size: iconSize, t: t)
                         logo(layout: layout, t: t)
                         Text("splash.tagline")
                             .font(.system(size: max(15, logoWidth * 0.035), weight: .heavy, design: .rounded))
@@ -39,12 +46,13 @@ struct SplashView: View {
                             .offset(y: (1 - appear(t, at: 1.45)) * 12)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .padding(.bottom, compact ? 50 : 70)
                     .onChange(of: Int(t * 20)) { tick(t, layout: layout) }
                 }
                 VStack {
                     Spacer()
-                    CreditsView()
-                        .padding(.bottom, 28)
+                    CreditsView(compact: compact)
+                        .padding(.bottom, compact ? 12 : 28)
                 }
             }
             .contentShape(Rectangle())
@@ -80,6 +88,16 @@ struct SplashView: View {
     private func appear(_ t: Double, at moment: Double) -> Double {
         if reduceMotion { return min(1, max(0, t / 0.6)) }
         return min(1, max(0, (t - moment) / 0.45))
+    }
+
+    /// The app icon drops in first and settles with a small bounce, then glows softly.
+    private func icon(size: CGFloat, t: Double) -> some View {
+        let p = reduceMotion ? min(1, t / 0.6) : min(1, max(0, t / 0.55))
+        let scale = reduceMotion ? 1 : (p < 1 ? 0.4 + 0.6 * bounce(p) : 1 + 0.02 * sin((t - 0.55) * 3))
+        return AppIconBadge(size: size, glow: true)
+            .scaleEffect(scale)
+            .rotationEffect(.degrees(reduceMotion ? 0 : (1 - p) * -12))
+            .opacity(min(1, p * 1.6))
     }
 
     @ViewBuilder

@@ -34,6 +34,7 @@ struct WorldOut {
     float sky;
     float lamp;
     float shade;
+    float3 normal;
     uint layer [[flat]];
     uint flags [[flat]];
 };
@@ -43,10 +44,38 @@ constant float3 faceNormals[6] = {
 };
 constant float aoCurve[4] = { 0.38, 0.6, 0.8, 1.0 };
 
+static float luma(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }
+
+/// Fog takes the sky's colour, warmer and brighter when looking towards the sun, like the sky behind it.
 static float3 applyFog(float3 color, float3 worldPos, constant Uniforms& u) {
-    float dist = distance(worldPos, u.camPos.xyz);
+    float3 toPoint = worldPos - u.camPos.xyz;
+    float dist = length(toPoint);
     float fog = smoothstep(u.horizon.w, u.zenith.w, dist);
-    return mix(color, u.horizon.rgb, fog);
+    float sunward = pow(saturate(dot(toPoint / max(dist, 0.001), normalize(u.sunDir.xyz))), 6.0);
+    float3 fogColor = u.horizon.rgb + u.sunColor.rgb * sunward * 0.12;
+    return mix(color, fogColor, fog);
+}
+
+/// Soft light from the whole sky: faces turned up take the zenith's tint, faces turned down a warm bounce
+/// from the ground. Both are normalised so only the colour changes, not the brightness.
+static float3 hemisphere(float3 n, constant Uniforms& u) {
+    float3 skyTint = u.zenith.rgb / max(luma(u.zenith.rgb), 0.04);
+    float3 groundTint = u.horizon.rgb * float3(1.08, 0.98, 0.86);
+    groundTint /= max(luma(groundTint), 0.04);
+    float3 tint = mix(groundTint, skyTint, saturate(n.y * 0.5 + 0.5));
+    return mix(float3(1.0), min(tint, float3(2.0)), 0.35);
+}
+
+/// Gentle highlight roll-off: values under the knee are untouched, brighter ones bend towards white
+/// instead of clipping, so lamps, the sun and muzzle flashes keep their colour.
+static float3 toneMap(float3 c) {
+    const float knee = 0.78;
+    float3 over = max(c - knee, 0.0);
+    float3 rolled = knee + over / (1.0 + over / (1.0 - knee));
+    float3 mapped = select(c, rolled, c > knee);
+    // A touch more saturation, the pixel-art palette reads better with it.
+    float l = luma(mapped);
+    return max(mix(float3(l), mapped, 1.06), 0.0);
 }
 
 static float3 nightVision(float3 color, constant Uniforms& u) {
@@ -76,7 +105,8 @@ vertex WorldOut world_vertex(uint vid [[vertex_id]],
     out.flags = v.a.w;
     out.sky = float(v.b.x) / 255.0;
     out.lamp = float(v.b.y) / 255.0;
-    out.shade = faceLight(faceNormals[min(uint(v.a.y), 5u)], u);
+    out.normal = faceNormals[min(uint(v.a.y), 5u)];
+    out.shade = faceLight(out.normal, u);
     return out;
 }
 
@@ -92,7 +122,7 @@ fragment float4 world_fragment(WorldOut in [[stage_in]],
     } else {
         float ao = mix(1.0, in.ao, u.sunDir.w);
         float sky = pow(in.sky, 1.5);
-        float3 sunLight = u.sunColor.rgb * sky * in.shade + u.sunColor.w * 0.18 * sky;
+        float3 sunLight = u.sunColor.rgb * sky * in.shade + u.sunColor.w * 0.18 * sky * hemisphere(in.normal, u);
         float3 lampLight = float3(1.0, 0.78, 0.5) * pow(in.lamp, 1.7) * 1.35;
         float3 light = max(sunLight, lampLight) + float3(0.035, 0.035, 0.05);
         color = tex.rgb * light * ao;
@@ -100,7 +130,7 @@ fragment float4 world_fragment(WorldOut in [[stage_in]],
     color *= u.params.y;
     color = nightVision(color, u);
     color = applyFog(color, in.worldPos, u);
-    return float4(color, tex.a);
+    return float4(toneMap(color), tex.a);
 }
 
 // MARK: - Sky
@@ -168,7 +198,7 @@ fragment float4 sky_fragment(SkyOut in [[stage_in]], constant Uniforms& u [[buff
     }
     color *= u.params.y;
     color = nightVision(color, u);
-    return float4(color, 1.0);
+    return float4(toneMap(color), 1.0);
 }
 
 // MARK: - Instanced cubes (entities, particles, decals, weapon in hand)
@@ -234,10 +264,10 @@ fragment float4 cube_fragment(CubeOut in [[stage_in]],
     } else {
         float diffuse = max(dot(in.normal, normalize(u.sunDir.xyz)), 0.0);
         float shade = 0.58 + 0.2 * in.normal.y + diffuse * 0.4;
-        color = base.rgb * shade * in.params.x;
+        color = base.rgb * shade * in.params.x * mix(float3(1.0), hemisphere(in.normal, u), 0.6);
     }
     color *= u.params.y;
     color = nightVision(color, u);
     if (in.params.w > 0.5) { color = applyFog(color, in.worldPos, u); }
-    return float4(color, base.a);
+    return float4(toneMap(color), base.a);
 }

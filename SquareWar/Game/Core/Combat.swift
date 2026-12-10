@@ -376,6 +376,7 @@ extension GameSession {
             d.health = 0
             d.deathTimer = 0
             addKill(killer: L10n.string("hud.you"), victim: L10n.format("hud.dummy", d.index + 1), weapon: spec.id, headshot: headshot, wallbang: wallbang, playerKill: true)
+            notePlayerKill(headshot: headshot)
             audio.play(.killConfirm, volume: 0.6)
             stats.update {
                 $0.kills += 1

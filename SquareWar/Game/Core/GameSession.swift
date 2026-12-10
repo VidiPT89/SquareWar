@@ -119,6 +119,14 @@ final class GameSession: FrameDriver {
     var sway = Vec2.zero
     var lastLook = Vec2.zero
     var hitMarkerTimer: Float = 0
+    /// Quick kills in a row and when the last one happened, for the multi-kill call-outs.
+    var streakCount = 0
+    var lastPlayerKill: Double = -10
+    var streakSerial = 0
+    var streakBanner: StreakBanner?
+    var heartbeatTimer: Float = 0
+    /// The kill marker on the crosshair, from 1 down to 0.
+    var killMarkerTimer: Float = 0
     /// When the player was last told they hit a teammate.
     var friendlyWarningAt: Double = -10
     private var aimCheckTimer: Float = 0
@@ -756,6 +764,7 @@ final class GameSession: FrameDriver {
         flashBlind = max(0, flashBlind - dt)
         damageFlash = max(0, damageFlash - dt * 1.6)
         shake = max(0, shake - dt * 2.5)
+        updateHeartbeat(dt)
         let now = clock
         chat.removeAll { now - $0.time > 8 }
         moneyPopups.removeAll { now - $0.time > 2.2 }
@@ -897,6 +906,7 @@ final class GameSession: FrameDriver {
         muzzleFlash = max(0, muzzleFlash - dt * 22)
         viewKick = MathX.damp(viewKick, 0, rate: 12, dt: dt)
         hitMarkerTimer = max(0, hitMarkerTimer - dt * 3.5)
+        killMarkerTimer = max(0, killMarkerTimer - dt * 2.2)
         let target = activeSpec.recoil(after: recoilShots)
         punch = Vec2(MathX.damp(punch.x, target.x, rate: 24, dt: dt), MathX.damp(punch.y, target.y, rate: 24, dt: dt))
         sway = Vec2(MathX.damp(sway.x, -lastLook.x * 1.5, rate: 8, dt: dt), MathX.damp(sway.y, -lastLook.y * 1.5, rate: 8, dt: dt))
@@ -1189,6 +1199,7 @@ final class GameSession: FrameDriver {
         hud.set(\.spread, (Double(tan(currentInaccuracy()) / tan(viewFovY / 2)) * 400).rounded() / 400)
         hud.set(\.hitMarker, settings.showHitMarker ? (Double(hitMarkerTimer) * 10).rounded() / 10 : 0)
         hud.set(\.headshotMarker, headshotMarker)
+        hud.set(\.killMarker, settings.showHitMarker ? (Double(killMarkerTimer) * 10).rounded() / 10 : 0)
         hud.set(\.scoped, zoomLevel > 0 && activeSpec.category == .sniper)
         let blind = settings.reduceFlashes ? min(0.7, flashBlind / 2) : min(1, flashBlind / 1.6)
         hud.set(\.flash, (Double(blind) * 30).rounded() / 30)
@@ -1199,6 +1210,8 @@ final class GameSession: FrameDriver {
         hud.set(\.dead, dead)
         hud.set(\.guideKey, guide?.key)
         hud.set(\.killCam, dead && spectating == nil && killCamTarget != nil ? killCam : nil)
+        hud.set(\.streak, settings.showStreaks ? streakBanner.flatMap { clock - $0.time < 1.9 ? $0 : nil } : nil)
+        hud.set(\.lowHealth, settings.lowHealthWarning && !dead && !config.spectator && health > 0 && health <= Self.lowHealth)
         hud.set(\.respawnIn, mode.respawns ? Int(ceil(respawnTimer)) : -1)
         let watched = dead ? spectating.flatMap { bots.indices.contains($0) ? bots[$0] : nil } : nil
         let viewPosition = watched?.body.position ?? body.position

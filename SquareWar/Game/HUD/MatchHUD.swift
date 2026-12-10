@@ -391,7 +391,7 @@ struct RadioMenuView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(LocalizedStringKey("radio.menu\(menu)"))
+            Text(LocalizedStringKey("radio.menu" + String(menu)))
                 .font(.system(.caption, design: .rounded, weight: .heavy))
                 .textCase(.uppercase)
                 .foregroundStyle(Palette.amber)
@@ -537,83 +537,120 @@ struct MatchResultView: View {
     let onAgain: (() -> Void)?
     let onLeave: () -> Void
     @State private var shown = false
+    @State private var barFilled = false
 
     var body: some View {
         ZStack {
             Color.black.opacity(0.7).ignoresSafeArea()
-            VStack(spacing: 18) {
-                Text(LocalizedStringKey(result.titleKey ?? (result.draw ? "result.draw" : (result.won ? "result.victory" : "result.defeat"))))
-                    .font(.system(size: 52, weight: .heavy, design: .rounded))
-                    .textCase(.uppercase)
-                    .foregroundStyle(result.draw ? .white : (result.won ? Palette.success : Palette.danger))
-                    .scaleEffect(shown ? 1 : 0.6)
-                Text(verbatim: "\(result.scoreUs) : \(result.scoreThem)")
-                    .font(.system(size: 40, weight: .heavy, design: .monospaced))
-                    .foregroundStyle(.white)
-                Text(LocalizedStringKey(result.reasonKey))
-                    .font(.callout)
-                    .foregroundStyle(.white.opacity(0.7))
-                PlayerBanner()
-                if let stars = result.campaignStars {
-                    VStack(spacing: 6) {
-                        StarRow(count: stars).font(.title2)
-                        ForEach(Array(result.campaignLines.enumerated()), id: \.offset) { _, line in
-                            Label(line.text, systemImage: line.met ? "checkmark.circle.fill" : "circle")
-                                .font(.callout)
-                                .foregroundStyle(line.met ? Palette.success : .white.opacity(0.6))
+            ScrollView(.vertical) {
+                VStack(spacing: 18) {
+                    Text(LocalizedStringKey(result.titleKey ?? (result.draw ? "result.draw" : (result.won ? "result.victory" : "result.defeat"))))
+                        .font(.system(size: 52, weight: .heavy, design: .rounded))
+                        .textCase(.uppercase)
+                        .foregroundStyle(result.draw ? .white : (result.won ? Palette.success : Palette.danger))
+                        .scaleEffect(shown ? 1 : 0.6)
+                    Text(verbatim: "\(result.scoreUs) : \(result.scoreThem)")
+                        .font(.system(size: 40, weight: .heavy, design: .monospaced))
+                        .foregroundStyle(.white)
+                    Text(LocalizedStringKey(result.reasonKey))
+                        .font(.callout)
+                        .foregroundStyle(.white.opacity(0.7))
+                    PlayerBanner()
+                    if let stars = result.campaignStars {
+                        VStack(spacing: 6) {
+                            StarRow(count: stars).font(.title2)
+                            ForEach(Array(result.campaignLines.enumerated()), id: \.offset) { _, line in
+                                Label(line.text, systemImage: line.met ? "checkmark.circle.fill" : "circle")
+                                    .font(.callout)
+                                    .foregroundStyle(line.met ? Palette.success : .white.opacity(0.6))
+                            }
+                            if let outro = result.outroKey {
+                                Text(LocalizedStringKey(outro))
+                                    .font(.callout.italic())
+                                    .foregroundStyle(.white.opacity(0.8))
+                                    .multilineTextAlignment(.center)
+                                    .frame(maxWidth: 460)
+                            }
                         }
-                        if let outro = result.outroKey {
-                            Text(LocalizedStringKey(outro))
-                                .font(.callout.italic())
-                                .foregroundStyle(.white.opacity(0.8))
-                                .multilineTextAlignment(.center)
-                                .frame(maxWidth: 460)
+                    }
+                    Label(String(format: L10n.string("round.mvp"), result.mvpName), systemImage: "star.fill")
+                        .font(.system(.headline, design: .rounded, weight: .bold))
+                        .foregroundStyle(Palette.gold)
+                    HStack(spacing: 22) {
+                        stat("score.kills", result.kills)
+                        stat("score.deaths", result.deaths)
+                        stat("score.assists", result.assists)
+                        stat("score.mvp", result.mvps)
+                    }
+                    VStack(spacing: 4) {
+                        Text(String(format: L10n.string("result.xp"), shown ? result.xp : 0))
+                            .font(.system(.title3, design: .rounded, weight: .heavy))
+                            .foregroundStyle(Palette.amber)
+                            .contentTransition(.numericText(value: Double(shown ? result.xp : 0)))
+                        levelBar
+                        if result.levelUp {
+                            Label(String(format: L10n.string("result.levelUp"), result.level), systemImage: "arrow.up.circle.fill")
+                                .font(.system(.headline, design: .rounded, weight: .heavy))
+                                .foregroundStyle(Palette.success)
                         }
                     }
-                }
-                Label(String(format: L10n.string("round.mvp"), result.mvpName), systemImage: "star.fill")
-                    .font(.system(.headline, design: .rounded, weight: .bold))
-                    .foregroundStyle(Palette.gold)
-                HStack(spacing: 22) {
-                    stat("score.kills", result.kills)
-                    stat("score.deaths", result.deaths)
-                    stat("score.assists", result.assists)
-                    stat("score.mvp", result.mvps)
-                }
-                VStack(spacing: 4) {
-                    Text(String(format: L10n.string("result.xp"), result.xp))
-                        .font(.system(.title3, design: .rounded, weight: .heavy))
-                        .foregroundStyle(Palette.amber)
-                    if result.levelUp {
-                        Label(String(format: L10n.string("result.levelUp"), result.level), systemImage: "arrow.up.circle.fill")
-                            .font(.system(.headline, design: .rounded, weight: .heavy))
-                            .foregroundStyle(Palette.success)
+                    HStack(spacing: 12) {
+                        if let onAgain {
+                            Button(action: onAgain) { Label("result.again", systemImage: "arrow.clockwise") }
+                                .buttonStyle(VoxelButtonStyle(kind: .primary))
+                        }
+                        Button(action: onLeave) { Label("pause.leave", systemImage: "door.left.hand.open") }
+                            .buttonStyle(VoxelButtonStyle(kind: .secondary))
                     }
+                    .frame(maxWidth: 420)
                 }
-                HStack(spacing: 12) {
-                    if let onAgain {
-                        Button(action: onAgain) { Label("result.again", systemImage: "arrow.clockwise") }
-                            .buttonStyle(VoxelButtonStyle(kind: .primary))
-                    }
-                    Button(action: onLeave) { Label("pause.leave", systemImage: "door.left.hand.open") }
-                        .buttonStyle(VoxelButtonStyle(kind: .secondary))
-                }
-                .frame(maxWidth: 420)
+                .padding(30)
+                .background(Palette.ink.opacity(0.92), in: PixelCornerShape(step: 6))
+                .overlay(PixelCornerShape(step: 6).strokeBorder(Palette.amber.opacity(0.5), lineWidth: 2))
+                .padding()
+                .frame(maxWidth: .infinity)
             }
-            .padding(30)
-            .background(Palette.ink.opacity(0.92), in: PixelCornerShape(step: 6))
-            .overlay(PixelCornerShape(step: 6).strokeBorder(Palette.amber.opacity(0.5), lineWidth: 2))
-            .padding()
+            .scrollIndicators(.hidden)
+            .scrollBounceBehavior(.basedOnSize)
+            .defaultScrollAnchor(.center)
         }
         .environment(\.colorScheme, .dark)
-        .onAppear { withAnimation(.spring(response: 0.5, dampingFraction: 0.6)) { shown = true } }
+        .onAppear {
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.6)) { shown = true }
+            withAnimation(.easeOut(duration: 1.1).delay(0.35)) { barFilled = true }
+        }
+    }
+
+    /// The level bar fills up to where the match left it.
+    private var levelBar: some View {
+        let progress = Progression.shared
+        let l = Progression.level(forXP: progress.data.xp)
+        return HStack(spacing: 8) {
+            Text(verbatim: "\(l.level)")
+                .font(.system(.caption, design: .rounded, weight: .heavy))
+                .foregroundStyle(Palette.ink)
+                .frame(minWidth: 26, minHeight: 22)
+                .background(Palette.accentGradient, in: PixelCornerShape(step: 2))
+            GeometryReader { proxy in
+                ZStack(alignment: .leading) {
+                    Rectangle().fill(.white.opacity(0.15))
+                    Rectangle().fill(Palette.accentGradient)
+                        .frame(width: proxy.size.width * (barFilled ? progress.levelProgress : 0))
+                }
+            }
+            .frame(height: 6)
+        }
+        .frame(width: 260)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(String(format: L10n.string("profile.level"), l.level, Progression.maxLevel)))
     }
 
     private func stat(_ key: LocalizedStringKey, _ value: Int) -> some View {
         VStack(spacing: 2) {
-            Text(verbatim: "\(value)")
+            Text(verbatim: "\(shown ? value : 0)")
                 .font(.system(.title2, design: .rounded, weight: .heavy))
                 .foregroundStyle(.white)
+                .contentTransition(.numericText(value: Double(shown ? value : 0)))
             Text(key)
                 .font(.system(.caption2, design: .rounded, weight: .heavy))
                 .textCase(.uppercase)

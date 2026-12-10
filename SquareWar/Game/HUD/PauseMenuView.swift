@@ -18,15 +18,21 @@ struct PauseMenuView: View {
             Color.black.opacity(0.55).ignoresSafeArea()
             HStack(alignment: .top, spacing: 20) {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("pause.title")
-                        .font(.system(size: 30, weight: .heavy, design: .rounded))
-                        .textCase(.uppercase)
-                        .tracking(2)
-                    Text(session.config.mode.titleKey)
-                        .font(.system(.caption, design: .rounded, weight: .heavy))
-                        .textCase(.uppercase)
-                        .foregroundStyle(Palette.amber)
-                        .padding(.bottom, 8)
+                    HStack(spacing: 12) {
+                        AppIconBadge(size: 48, glow: false)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("pause.title")
+                                .font(.system(size: 28, weight: .heavy, design: .rounded))
+                                .textCase(.uppercase)
+                                .tracking(2)
+                            Text(session.config.mode.titleKey)
+                                .font(.system(.caption, design: .rounded, weight: .heavy))
+                                .textCase(.uppercase)
+                                .foregroundStyle(Palette.amber)
+                        }
+                    }
+                    .padding(.bottom, session.hasMatch ? 0 : 8)
+                    if session.hasMatch { matchStats.padding(.bottom, 8) }
                     Button { session.togglePause() } label: { Label("pause.resume", systemImage: "play.fill").frame(maxWidth: .infinity, alignment: .leading) }
                         .buttonStyle(VoxelButtonStyle(kind: .primary))
                     Button {
@@ -68,6 +74,45 @@ struct PauseMenuView: View {
             .padding(24)
         }
         .environment(\.colorScheme, .dark)
+    }
+
+    /// The player's kills, deaths and assists so far, and the score in team modes.
+    private var matchStats: some View {
+        let line = session.playerLine
+        return HStack(spacing: 0) {
+            stat("score.kills", line.kills)
+            stat("score.deaths", line.deaths)
+            stat("score.assists", line.assists)
+            if session.config.mode.hasTeams {
+                VStack(spacing: 1) {
+                    HStack(spacing: 4) {
+                        Text(verbatim: "\(session.hud.scoreT)").foregroundStyle(Palette.terrorist)
+                        Text(verbatim: ":")
+                        Text(verbatim: "\(session.hud.scoreCT)").foregroundStyle(Palette.counterTerrorist)
+                    }
+                    .font(.system(.headline, design: .monospaced, weight: .heavy))
+                    Text("pause.score")
+                        .font(.system(size: 9, weight: .heavy, design: .rounded))
+                        .textCase(.uppercase)
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .padding(.vertical, 8)
+        .background(Color.white.opacity(0.06), in: PixelCornerShape(step: 3))
+        .accessibilityElement(children: .combine)
+    }
+
+    private func stat(_ key: LocalizedStringKey, _ value: Int) -> some View {
+        VStack(spacing: 1) {
+            Text(verbatim: "\(value)").font(.system(.headline, design: .rounded, weight: .heavy))
+            Text(key)
+                .font(.system(size: 9, weight: .heavy, design: .rounded))
+                .textCase(.uppercase)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
     }
 }
 

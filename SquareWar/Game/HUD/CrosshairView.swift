@@ -14,6 +14,8 @@ struct CrosshairView: View {
     var halfHeight: CGFloat = 0
     var hitMarker: Double = 0
     var headshotMarker = false
+    /// A kill: a larger red X that grows as it fades.
+    var killMarker: Double = 0
     /// Draw it dark with a light outline, over bright ground.
     var dark = false
     @Environment(AppSettings.self) private var settings
@@ -53,6 +55,17 @@ struct CrosshairView: View {
                     p.addLine(to: CGPoint(x: c.x + dx * r1, y: c.y + dy * r1))
                 }
                 context.stroke(p, with: .color(markerColor.opacity(hitMarker)), lineWidth: 2.5)
+            }
+            if killMarker > 0 {
+                let grow = (1 - killMarker) * 6
+                let r0 = 9.0 + grow, r1 = 19.0 + grow
+                var p = Path()
+                for (dx, dy) in [(1.0, 1.0), (-1.0, 1.0), (1.0, -1.0), (-1.0, -1.0)] {
+                    p.move(to: CGPoint(x: c.x + dx * r0, y: c.y + dy * r0))
+                    p.addLine(to: CGPoint(x: c.x + dx * r1, y: c.y + dy * r1))
+                }
+                context.stroke(p, with: .color(.black.opacity(0.5 * killMarker)), lineWidth: 5.5)
+                context.stroke(p, with: .color(Palette.danger.opacity(killMarker)), lineWidth: 3.5)
             }
         }
         .frame(width: canvasSize, height: canvasSize)

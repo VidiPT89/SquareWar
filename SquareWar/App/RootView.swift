@@ -12,8 +12,8 @@ enum GameMode: String, CaseIterable, Identifiable, Hashable {
     case freeTraining, aimLab, bombDefusal, hostageRescue, escort, wingman, teamDeathmatch, kingOfTheHill, captureTheFlag, freeForAll, armsRace, survival
 
     var id: String { rawValue }
-    var titleKey: LocalizedStringKey { LocalizedStringKey("mode.\(rawValue)") }
-    var detailKey: LocalizedStringKey { LocalizedStringKey("mode.\(rawValue).detail") }
+    var titleKey: LocalizedStringKey { LocalizedStringKey("mode." + rawValue) }
+    var detailKey: LocalizedStringKey { LocalizedStringKey("mode." + rawValue + ".detail") }
     var isAvailable: Bool { true }
     /// Modes with teams and bots.
     var hasBots: Bool { isRoundBased || respawnsInMatch || self == .survival }
@@ -97,7 +97,35 @@ final class AppRouter {
 
     func showMenu() { withAnimation(.easeInOut(duration: 0.6)) { screen = .menu } }
     func replaySplash() { withAnimation(.easeInOut(duration: 0.4)) { screen = .splash } }
-    func start(_ config: GameConfig) { withAnimation(.easeInOut(duration: 0.45)) { screen = .game(config) } }
+    func start(_ config: GameConfig) {
+        LastMatch.remember(config)
+        withAnimation(.easeInOut(duration: 0.45)) { screen = .game(config) }
+    }
+}
+
+/// The last quick match started from the Play menu, so the main menu can offer it again in one click.
+enum LastMatch {
+    private static let key = "lastMatch"
+
+    /// Only plain offline matches are kept: campaign, lessons, the editor, custom maps and network play have their own screens.
+    static func remember(_ config: GameConfig) {
+        guard config.network == nil, config.campaign == nil, config.mission == nil, config.customMap == nil,
+              !config.spectator, !config.editing, config.seed == nil, config.mode != .aimLab else { return }
+        let value = [config.mode.rawValue, config.map.rawValue, config.team.rawValue, String(config.botsPerTeam),
+                     config.difficulty.rawValue, config.length.rawValue]
+        UserDefaults.standard.set(value, forKey: key)
+    }
+
+    static var config: GameConfig? {
+        guard let v = UserDefaults.standard.stringArray(forKey: key), v.count == 6,
+              let mode = GameMode(rawValue: v[0]), let map = MapID(rawValue: v[1]), mode.maps.contains(map) else { return nil }
+        return GameConfig(mode: mode, map: map, team: TeamChoice(rawValue: v[2]) ?? .auto,
+                          botsPerTeam: min(5, max(mode == .freeForAll ? 2 : 1, Int(v[3]) ?? 5)),
+                          difficulty: BotDifficulty(rawValue: v[4]) ?? .normal,
+                          length: MatchLength(rawValue: v[5]) ?? .short)
+    }
+
+    static func forget() { UserDefaults.standard.removeObject(forKey: key) }
 }
 
 struct RootView: View {

@@ -13,8 +13,9 @@ struct AboutView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 18) {
+                AppIconBadge(size: 104)
+                    .padding(.top, 10)
                 VoxelLogoView(width: 240)
-                    .padding(.top, 6)
                 Text("about.description")
                     .font(.callout)
                     .multilineTextAlignment(.center)

@@ -187,6 +187,27 @@ struct Badge: View {
     }
 }
 
+/// The app icon inside the game: the same artwork as the home screen, cut with pixel corners,
+/// with a thin amber rim and an optional glow.
+struct AppIconBadge: View {
+    var size: CGFloat = 64
+    var glow = true
+
+    var body: some View {
+        let step = max(2, (size / 16).rounded())
+        Image("AppLogo")
+            .resizable()
+            .interpolation(.high)
+            .aspectRatio(contentMode: .fill)
+            .frame(width: size, height: size)
+            .clipShape(PixelCornerShape(step: step))
+            .overlay(PixelCornerShape(step: step).strokeBorder(Palette.amber.opacity(0.55), lineWidth: max(1, size / 48)))
+            .shadow(color: glow ? Palette.amber.opacity(0.45) : .clear, radius: size * 0.22)
+            .shadow(color: .black.opacity(0.35), radius: size * 0.06, y: size * 0.04)
+            .accessibilityLabel(Text(verbatim: "Square War"))
+    }
+}
+
 /// Credits shown on the splash, in Settings and on the About screen.
 struct CreditsView: View {
     var compact = false

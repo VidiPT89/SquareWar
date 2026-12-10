@@ -23,14 +23,14 @@ nonisolated enum SoundID: String, CaseIterable, Sendable {
     case hitFlesh, headshot, hitMarker, killConfirm
     case impactStone, impactWood, impactMetal, glassBreak, crateBreak
     case explosion, flashPop, earRing, smokeHiss, grenadeBounce, pinPull, fireIgnite, fireCrackle
-    case targetHit, targetSpawn, countdown, sessionEnd
+    case targetHit, targetSpawn, countdown, sessionEnd, streak, heartbeat
     // Rounds
     case bombBeep, bombPlanted, bombDefused, plantStart, roundStart, roundWin, roundLose, radio, moneyEarned
 
     var mix: SoundMix {
         switch self {
         case .uiClick, .uiHover, .uiBack, .buy, .deny, .splashBlock, .splashBoom, .moneyEarned, .countdown, .sessionEnd,
-             .roundStart, .roundWin, .roundLose, .radio, .hitMarker, .killConfirm, .targetSpawn:
+             .roundStart, .roundWin, .roundLose, .radio, .hitMarker, .killConfirm, .targetSpawn, .streak, .heartbeat:
             .interface
         case .pistol, .pistolHeavy, .smg, .rifle, .rifleHeavy, .shotgun, .sniper, .sniperHeavy, .lmg, .silenced,
              .knifeSwing, .knifeHit, .dryFire, .magOut, .magIn, .slide, .bolt, .draw, .zoom:
@@ -116,6 +116,11 @@ nonisolated enum SoundSynth {
         case .hitFlesh: return thud(0.09, freq: 130 * jitter, noiseAmount: 0.8, seed: seed, volume: 0.5)
         case .headshot: return mix(tone(0.32, freq: 2350, decay: 14, harmonics: [1, 0.5, 0.25], volume: 0.4), thud(0.1, freq: 140, noiseAmount: 0.7, seed: seed, volume: 0.45))
         case .hitMarker: return click(0.035, freq: 3600, seed: seed, volume: 0.3)
+        case .streak: return concat([tone(0.07, freq: 784, decay: 26, harmonics: [1, 0.45, 0.2], volume: 0.3),
+                                     tone(0.07, freq: 988, decay: 26, harmonics: [1, 0.45, 0.2], volume: 0.3),
+                                     tone(0.26, freq: 1319, decay: 9, harmonics: [1, 0.5, 0.25], volume: 0.34)])
+        case .heartbeat: return concat([thud(0.11, freq: 58, noiseAmount: 0.12, seed: seed, volume: 0.6), silence(0.07),
+                                        thud(0.15, freq: 50, noiseAmount: 0.08, seed: seed &+ 1, volume: 0.45)])
         case .killConfirm: return concat([tone(0.06, freq: 1320, decay: 30, harmonics: [1, 0.4], volume: 0.3), tone(0.16, freq: 1760, decay: 18, harmonics: [1, 0.4], volume: 0.3)])
         case .impactStone: return impact(seed: seed, cutoff: 3500 * jitter, ring: 0, volume: 0.3)
         case .impactWood: return impact(seed: seed, cutoff: 1400 * jitter, ring: 0, volume: 0.35)

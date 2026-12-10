@@ -85,6 +85,18 @@ nonisolated enum WeaponModel {
         b.append(ModelBox(center: Vec3(0, -0.04, 0.025), size: Vec3(0.036, 0.11, 0.055), color: m.accent, pitch: 0.2))
         b.append(ModelBox(center: Vec3(0, -0.005, -0.03), size: Vec3(0.01, 0.03, 0.04), color: m.metal))
         b.append(ModelBox(center: Vec3(0, 0.072, -len + 0.06), size: Vec3(0.008, 0.012, 0.012), color: m.metal))
+        // Rear sight notch, hammer, slide serrations, ejection port and grip panels.
+        for x: Float in [-0.011, 0.011] {
+            b.append(ModelBox(center: Vec3(x, 0.071, 0.035), size: Vec3(0.008, 0.01, 0.01), color: m.metal * 0.7))
+        }
+        b.append(ModelBox(center: Vec3(0, 0.05, 0.058), size: Vec3(0.012, 0.016, 0.014), color: m.metal * 0.8))
+        for (i, x) in [Float(-0.0205), 0.0205].enumerated() {
+            for k in 0..<3 {
+                b.append(ModelBox(center: Vec3(x, 0.048, 0.03 - Float(k) * 0.013), size: Vec3(0.002, 0.03, 0.005), color: m.body * 0.55))
+            }
+            b.append(ModelBox(center: Vec3(x * 0.95, -0.04, 0.025), size: Vec3(0.002, 0.08, 0.04), color: m.accent * (i == 0 ? 1.25 : 1.35), pitch: 0.2))
+        }
+        b.append(ModelBox(center: Vec3(0.0205, 0.052, -len * 0.32), size: Vec3(0.002, 0.016, min(0.05, len * 0.3)), color: m.metal * 0.4))
         if silenced || m.silencerLength > 0 {
             let length = max(m.silencerLength, 0.14)
             b.append(ModelBox(center: Vec3(0, 0.045, -len + 0.05 - length / 2), size: Vec3(0.034, 0.034, length), color: Vec3(0.1, 0.1, 0.11)))
@@ -118,6 +130,19 @@ nonisolated enum WeaponModel {
             b.append(ModelBox(center: Vec3(0, y - 0.02, rear + m.stock), size: Vec3(0.052, h * 1.25, 0.025), color: m.body * 0.7))
         }
         b.append(ModelBox(center: Vec3(0, -0.035, 0.02), size: Vec3(0.04, 0.11, 0.05), color: Vec3(0.11, 0.11, 0.12), pitch: 0.25))
+        // Ejection port, charging handle, trigger and guard, and vents along the handguard.
+        b.append(ModelBox(center: Vec3(0.031, y + h * 0.08, rear - receiverLength * 0.36), size: Vec3(0.002, h * 0.42, min(0.07, receiverLength * 0.3)), color: m.metal * 0.4))
+        b.append(ModelBox(center: Vec3(0.036, y + h * 0.18, rear - receiverLength * 0.6), size: Vec3(0.014, 0.012, 0.022), color: m.metal * 1.25))
+        b.append(ModelBox(center: Vec3(0, y - h / 2 - 0.012, -0.035), size: Vec3(0.008, 0.024, 0.008), color: m.metal * 0.8))
+        b.append(ModelBox(center: Vec3(0, y - h / 2 - 0.026, -0.035), size: Vec3(0.012, 0.004, 0.05), color: Vec3(0.11, 0.11, 0.12)))
+        if guardLength > 0.09 {
+            for x: Float in [-0.0285, 0.0285] {
+                for k in 0..<3 {
+                    let z = receiverFront - guardLength * (0.25 + Float(k) * 0.25)
+                    b.append(ModelBox(center: Vec3(x, y, z), size: Vec3(0.002, h * 0.28, 0.018), color: m.accent * 0.5))
+                }
+            }
+        }
         if m.magazine > 0 {
             let magZ = m.bullpup ? rear - 0.06 : receiverFront + receiverLength * 0.38
             b.append(ModelBox(center: Vec3(0, y - h / 2 - m.magazine / 2 + 0.01, magZ), size: Vec3(0.042, m.magazine, 0.06), color: Vec3(0.12, 0.12, 0.13), part: .magazine,

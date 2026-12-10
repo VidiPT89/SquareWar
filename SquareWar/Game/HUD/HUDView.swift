@@ -25,6 +25,11 @@ struct HUDView: View {
                 if hud.scoped { ScopeOverlay() }
                 CrosshairLayer(hud: hud)
                     .opacity(hud.scoped || hud.dead ? 0 : 1)
+                if let streak = hud.streak {
+                    StreakCallout(banner: streak)
+                        .id(streak.id)
+                        .transition(.asymmetric(insertion: .scale(scale: 1.6).combined(with: .opacity), removal: .opacity))
+                }
                 DamageFeedView(hud: hud)
                     .offset(x: 90, y: 24)
                 VStack(spacing: 0) {
@@ -101,6 +106,7 @@ struct HUDView: View {
             }
         }
         .animation(.spring(response: 0.35, dampingFraction: 0.8), value: hud.roundBanner)
+        .animation(.spring(response: 0.3, dampingFraction: 0.62), value: hud.streak)
         .allowsHitTesting(false)
         .environment(\.colorScheme, .dark)
     }
@@ -113,6 +119,12 @@ private struct EffectOverlays: View {
 
     var body: some View {
         ZStack {
+            // A soft darkening of the corners that draws the eye to the centre.
+            if !hud.nightVision && !hud.scoped {
+                RadialGradient(colors: [.clear, .clear, .black.opacity(0.3)], center: .center, startRadius: 0, endRadius: 820)
+                    .ignoresSafeArea()
+            }
+            if hud.lowHealth { LowHealthPulse() }
             if hud.nightVision {
                 RadialGradient(colors: [.clear, .black.opacity(0.55)], center: .center, startRadius: 120, endRadius: 700)
                     .ignoresSafeArea()
@@ -131,6 +143,48 @@ private struct EffectOverlays: View {
                 Color.white.opacity(hud.flash).ignoresSafeArea()
             }
         }
+    }
+}
+
+/// Red screen edges that beat like a heart while health is low; steady when flashes are reduced.
+private struct LowHealthPulse: View {
+    @Environment(AppSettings.self) private var settings
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: settings.reduceFlashes)) { timeline in
+            let t = timeline.date.timeIntervalSinceReferenceDate
+            let beat = settings.reduceFlashes ? 0.5 : pow(max(0, sin(t * 7.5)), 6)
+            RadialGradient(colors: [.clear, Palette.danger.opacity(0.18 + 0.22 * beat)], center: .center, startRadius: 220, endRadius: 720)
+                .ignoresSafeArea()
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// "Double kill", "Triple kill", "Ace": a punchy call-out above the crosshair.
+private struct StreakCallout: View {
+    let banner: StreakBanner
+
+    var body: some View {
+        VStack(spacing: 2) {
+            Text(LocalizedStringKey(banner.key))
+                .font(.system(size: banner.key == "streak.ace" ? 40 : 30, weight: .black, design: .rounded))
+                .textCase(.uppercase)
+                .tracking(3)
+                .foregroundStyle(banner.key == "streak.ace" ? AnyShapeStyle(Palette.accentGradient) : AnyShapeStyle(Color.white))
+                .shadow(color: Palette.amber.opacity(0.8), radius: 12)
+                .shadow(color: .black, radius: 2)
+            if banner.headshot {
+                Label("hud.headshot", systemImage: "scope")
+                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                    .textCase(.uppercase)
+                    .foregroundStyle(Palette.danger)
+                    .shadow(color: .black, radius: 2)
+            }
+        }
+        .offset(y: -130)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.updatesFrequently)
     }
 }
 
@@ -215,7 +269,7 @@ private struct CrosshairLayer: View {
         // Centred on the whole screen, safe areas included: that is where the camera points.
         GeometryReader { proxy in
             CrosshairView(spread: hud.spread, halfHeight: proxy.size.height / 2, hitMarker: hud.hitMarker,
-                          headshotMarker: hud.headshotMarker, dark: hud.aimOnBright)
+                          headshotMarker: hud.headshotMarker, killMarker: hud.killMarker, dark: hud.aimOnBright)
                 .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
         }
         .ignoresSafeArea()

@@ -639,7 +639,10 @@ extension GameSession {
         case .kill(let killer, let victim, let weapon, let headshot, let wallbang):
             let mine = killer == settings.playerName
             addKill(killer: killer, victim: victim, weapon: WeaponID(rawValue: weapon) ?? .knife, headshot: headshot, wallbang: wallbang, playerKill: mine)
-            if mine { audio.play(.killConfirm, volume: 0.6) }
+            if mine {
+                audio.play(.killConfirm, volume: 0.6)
+                if victim != settings.playerName { notePlayerKill(headshot: headshot) }
+            }
         case .chat(let sender, let text, let team):
             chat.append(ChatEntry(sender: sender, text: text, team: team, time: clock))
             if chat.count > 6 { chat.removeFirst() }

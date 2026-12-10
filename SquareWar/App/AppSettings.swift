@@ -59,7 +59,7 @@ enum Appearance: String, CaseIterable, Identifiable {
 enum GraphicsPreset: String, CaseIterable, Identifiable {
     case low, medium, high, ultra
     var id: String { rawValue }
-    var titleKey: LocalizedStringKey { LocalizedStringKey("settings.preset.\(rawValue)") }
+    var titleKey: LocalizedStringKey { LocalizedStringKey("settings.preset." + rawValue) }
     var viewDistance: Double {
         switch self {
         case .low: 72
@@ -130,7 +130,7 @@ enum CrosshairColor: String, CaseIterable, Identifiable {
     }
 
     var titleKey: LocalizedStringKey {
-        LocalizedStringKey("settings.crosshair.color.\(rawValue)")
+        LocalizedStringKey("settings.crosshair.color." + rawValue)
     }
 }
 
@@ -203,6 +203,10 @@ final class AppSettings {
     // Game
     var showDamage: Bool { didSet { save(showDamage, "showDamage") } }
     var showHitMarker: Bool { didSet { save(showHitMarker, "showHitMarker") } }
+    /// Red pulsing screen edges and a heartbeat when health is low.
+    var lowHealthWarning: Bool { didSet { save(lowHealthWarning, "lowHealthWarning") } }
+    /// Call-outs for quick kills (double, triple, ace).
+    var showStreaks: Bool { didSet { save(showStreaks, "showStreaks") } }
     var showCompass: Bool { didSet { save(showCompass, "showCompass") } }
     /// The crosshair turns dark over bright blocks so it stays readable on snow and sand.
     var adaptiveCrosshair: Bool { didSet { save(adaptiveCrosshair, "adaptiveCrosshair") } }
@@ -270,6 +274,8 @@ final class AppSettings {
         interfaceVolume = d.object(forKey: "interfaceVolume") as? Double ?? 1
         showDamage = d.object(forKey: "showDamage") as? Bool ?? true
         showHitMarker = d.object(forKey: "showHitMarker") as? Bool ?? true
+        lowHealthWarning = d.object(forKey: "lowHealthWarning") as? Bool ?? true
+        showStreaks = d.object(forKey: "showStreaks") as? Bool ?? true
         showCompass = d.object(forKey: "showCompass") as? Bool ?? true
         adaptiveCrosshair = d.object(forKey: "adaptiveCrosshair") as? Bool ?? true
         friendlyFire = d.bool(forKey: "friendlyFire")

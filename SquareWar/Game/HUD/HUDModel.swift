@@ -192,6 +192,7 @@ final class HUDModel {
     var aimOnBright = false
     var hitMarker: Double = 0
     var headshotMarker = false
+    var killMarker: Double = 0
     var scoped = false
     var flash: Double = 0
     var damageFlash: Double = 0
@@ -244,6 +245,8 @@ final class HUDModel {
     var showScoreboard = false
     var spectating: String?
     var killCam: KillCamInfo?
+    var streak: StreakBanner?
+    var lowHealth = false
     var guideKey: String?
     var radioMenu: Int?
     var actionProgress: Double = 0

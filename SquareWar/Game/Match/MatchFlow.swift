@@ -439,6 +439,7 @@ extension GameSession {
                 playerLine.score += 2
                 earnMoney(reward, reasonKey: "money.kill")
                 matchXP += headshot ? 15 : 10
+                notePlayerKill(headshot: headshot)
                 if mode == .armsRace { advanceArmsRace(.player, weapon: weapon) }
             }
         case .bot(let i):
