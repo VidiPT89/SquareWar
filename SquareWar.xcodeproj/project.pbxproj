@@ -35,6 +35,7 @@
 		440C549005E0622A889F2587 /* BindingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 766EC2251F8CCE68957309B6 /* BindingsView.swift */; };
 		44E628DD0A2A1A40AD7441A6 /* Spectator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F3F7819A41062B6E914F462 /* Spectator.swift */; };
 		4524C23C37A72F7E94F3DB6E /* PolishTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A84368A910BBF19619A96D2C /* PolishTests.swift */; };
+		48C9896E44BB137F81C8E994 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 533C82BACD4B0914D7775C6C /* InfoPlist.xcstrings */; };
 		4B3A8C29AABE594DE0D176B9 /* ArsenalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4043374E269B3A8BAADADD55 /* ArsenalView.swift */; };
 		4C687B104E2B7AC0B7EDC7C8 /* VoxelFont.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2AA534E419E686B210CE701 /* VoxelFont.swift */; };
 		4DBCADA8A67E1F31697F4D97 /* MatchRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70BC6E9E57AD004FC083F096 /* MatchRules.swift */; };
@@ -78,6 +79,7 @@
 		AD2932439A6E27064A671C93 /* NetworkLobbyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6CA9BACAB8A88F01074D41D /* NetworkLobbyView.swift */; };
 		B105111109EC5BFF90A021AF /* Progression.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9EF27D6B74A1618DB383396 /* Progression.swift */; };
 		B25D80B2B221F8CA19AA79F3 /* HUDView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB11701E1701388CA5BD14C5 /* HUDView.swift */; };
+		B6C8A4A1DCDA5BB575C61C5A /* Haptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4DE94C69BB3A263263561FE /* Haptics.swift */; };
 		B81499580726C6B3DF11A83C /* WeaponModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52C16A5460CF3C05113F9E0D /* WeaponModel.swift */; };
 		B844B84F96193EE6815799FD /* GameSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91740F5D056773930B58C084 /* GameSession.swift */; };
 		B97FCB914E894C57418AEB74 /* MathUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C04B9013EFDB0122CD16074 /* MathUtils.swift */; };
@@ -161,6 +163,7 @@
 		4FBCC31A7E0F361A5190DC1E /* SaveFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveFile.swift; sourceTree = "<group>"; };
 		4FD9BAC96F570940382ECC1B /* MetalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalView.swift; sourceTree = "<group>"; };
 		52C16A5460CF3C05113F9E0D /* WeaponModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeaponModel.swift; sourceTree = "<group>"; };
+		533C82BACD4B0914D7775C6C /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		59E01316760F3188AAC811BB /* AudioEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioEngine.swift; sourceTree = "<group>"; };
 		5E7E8FB3DC60DA178423E98C /* MoreMaps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoreMaps.swift; sourceTree = "<group>"; };
 		62E6161CD61D1AE821FA5094 /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
@@ -188,6 +191,7 @@
 		A22A28DA19C32872E142EEFE /* WorldRenderData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldRenderData.swift; sourceTree = "<group>"; };
 		A2350DE898C89A3E4E5BB0FB /* Guides.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Guides.swift; sourceTree = "<group>"; };
 		A44C13A1A8CEBEC8CFDC654F /* CustomMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomMap.swift; sourceTree = "<group>"; };
+		A4DE94C69BB3A263263561FE /* Haptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Haptics.swift; sourceTree = "<group>"; };
 		A60AA78890C155E2DEB60B5B /* EscortMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EscortMode.swift; sourceTree = "<group>"; };
 		A67CCAB2179403924298F3BD /* PlayMenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayMenuView.swift; sourceTree = "<group>"; };
 		A7DE4E35508C993E45211248 /* GameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameView.swift; sourceTree = "<group>"; };
@@ -267,6 +271,7 @@
 				B38FA7D31F3BE804E60C69A2 /* Backup.swift */,
 				3E526B0ED13E3EF562EDADD0 /* CloudSync.swift */,
 				0CD6770F62A10FAB0473E184 /* GameCenter.swift */,
+				A4DE94C69BB3A263263561FE /* Haptics.swift */,
 				0648034C11932CD8D26FD6E8 /* L10n.swift */,
 				9C04B9013EFDB0122CD16074 /* MathUtils.swift */,
 				4FBCC31A7E0F361A5190DC1E /* SaveFile.swift */,
@@ -490,6 +495,7 @@
 			isa = PBXGroup;
 			children = (
 				3592092B58B645FED05EC360 /* Assets.xcassets */,
+				533C82BACD4B0914D7775C6C /* InfoPlist.xcstrings */,
 				716C8EE99855326629292D2D /* Localizable.xcstrings */,
 				E26FF5AEA9C83C8C1255C8C7 /* PrivacyInfo.xcprivacy */,
 			);
@@ -581,6 +587,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				D084CC2D825D388768968D7C /* Assets.xcassets in Resources */,
+				48C9896E44BB137F81C8E994 /* InfoPlist.xcstrings in Resources */,
 				205C16E7F87536CC4CE4FA0A /* Localizable.xcstrings in Resources */,
 				F71422CC0F0228E6BF9A7BD9 /* PrivacyInfo.xcprivacy in Resources */,
 			);
@@ -627,6 +634,7 @@
 				5EEA0FDDF167717F3171638A /* HUDModel.swift in Sources */,
 				702754BC7E97BDEADC75F18B /* HUDPlate.swift in Sources */,
 				B25D80B2B221F8CA19AA79F3 /* HUDView.swift in Sources */,
+				B6C8A4A1DCDA5BB575C61C5A /* Haptics.swift in Sources */,
 				C9896BB9C39C656799B12F62 /* InputManager.swift in Sources */,
 				D331C61098E3AE8B60012D26 /* KeyBindings.swift in Sources */,
 				1736E25FBF96CDE2E302337A /* KillStreaks.swift in Sources */,
@@ -765,7 +773,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = S769436W24;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -849,7 +857,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = S769436W24;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -905,6 +913,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.action-games";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Developed by David Arsénio Martins";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsMultipleScenes = NO;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UIStatusBarHidden = YES;
 				"INFOPLIST_KEY_UISupportedInterfaceOrientations[sdk=iphoneos*]" = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -946,6 +955,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.action-games";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Developed by David Arsénio Martins";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsMultipleScenes = NO;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UIStatusBarHidden = YES;
 				"INFOPLIST_KEY_UISupportedInterfaceOrientations[sdk=iphoneos*]" = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
