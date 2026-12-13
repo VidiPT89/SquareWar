@@ -28,7 +28,6 @@ struct InputFrame {
     var look = Vec2.zero
     var held: Set<GameAction> = []
     var pressed: Set<GameAction> = []
-    var released: Set<GameAction> = []
 
     func wasPressed(_ a: GameAction) -> Bool { pressed.contains(a) }
 }
@@ -258,7 +257,7 @@ final class InputManager {
         look += Vec2(hardwareMouseLook.x * mouseScale, hardwareMouseLook.y * mouseScale * (invertY ? -1 : 1))
         if AppSettings.shared.gyroAim {
             gyro.start()
-            look += gyro.take() * Float(AppSettings.shared.gyroSensitivity) * Vec2(1, invertY ? -1 : 1)
+            look += gyro.take(dt: dt) * Float(AppSettings.shared.gyroSensitivity) * Vec2(1, invertY ? -1 : 1)
         } else {
             gyro.stop()
         }
@@ -307,7 +306,6 @@ final class InputManager {
         frame.look = look
         frame.held = held
         frame.pressed = held.subtracting(previousHeld).union(touchTapped)
-        frame.released = previousHeld.subtracting(held)
         if wheelSteps != 0 {
             let wheelKey: KeyID = wheelSteps > 0 ? .wheelDown : .wheelUp
             for action in BindableAction.allCases where binds.key(for: action) == wheelKey {

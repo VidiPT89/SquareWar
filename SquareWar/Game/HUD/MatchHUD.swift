@@ -21,7 +21,7 @@ struct MatchTopBar: View {
                 teamBar(hud: hud, mode: mode)
             }
             if session.settings.showCompass {
-                CompassStrip(yaw: hud.playerYaw, marks: hud.compassMarks, team: hud.playerTeam)
+                LiveCompass(hud: hud)
             }
         }
     }
@@ -687,6 +687,15 @@ struct AchievementToast: View {
 }
 
 /// A heading strip under the scores: the four points, ticks every 15 degrees, and the named places ahead.
+/// Reads the heading in its own body: the heading changes every frame while turning, and only the strip should redraw, not the scores beside it.
+private struct LiveCompass: View {
+    let hud: HUDModel
+
+    var body: some View {
+        CompassStrip(yaw: hud.playerYaw, marks: hud.compassMarks, team: hud.playerTeam)
+    }
+}
+
 struct CompassStrip: View {
     let yaw: Float
     let marks: [CompassMark]

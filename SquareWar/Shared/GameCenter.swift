@@ -7,6 +7,7 @@
 
 import Foundation
 import GameKit
+import Observation
 #if canImport(UIKit)
 import UIKit
 #else
@@ -15,7 +16,9 @@ import AppKit
 
 /// Signs the player in to Game Center and sends achievements and leaderboard scores.
 /// Everything is also kept locally, so the game works the same without an account.
+/// Observable so the main menu makes room for the access point when the sign-in finishes after it appeared.
 @MainActor
+@Observable
 final class GameCenter {
     static let shared = GameCenter()
 
@@ -29,7 +32,7 @@ final class GameCenter {
         case kills = "sw.kills"
     }
 
-    private var handlerSet = false
+    @ObservationIgnored private var handlerSet = false
     private(set) var isSignedIn = false
 
     /// The App Store Connect identifier of an achievement.

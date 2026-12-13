@@ -632,9 +632,10 @@ private struct EditorPanel: View {
                 Text(LocalizedStringKey(status.toolKey)).font(.system(.headline, design: .rounded, weight: .heavy))
                 Text(verbatim: "\(status.index)/\(status.count)").font(.caption.monospacedDigit()).foregroundStyle(.white.opacity(0.6))
                 Divider().frame(height: 20)
-                Label("\(status.spawnsT)", systemImage: "flame.fill").foregroundStyle(Palette.terrorist)
-                Label("\(status.spawnsCT)", systemImage: "shield.fill").foregroundStyle(Palette.counterTerrorist)
-                Label("\(status.sites)/2", systemImage: "scope").foregroundStyle(Palette.gold)
+                // Numbers only: verbatim, so they do not become keys in the string catalog.
+                Label { Text(verbatim: "\(status.spawnsT)") } icon: { Image(systemName: "flame.fill") }.foregroundStyle(Palette.terrorist)
+                Label { Text(verbatim: "\(status.spawnsCT)") } icon: { Image(systemName: "shield.fill") }.foregroundStyle(Palette.counterTerrorist)
+                Label { Text(verbatim: "\(status.sites)/2") } icon: { Image(systemName: "scope") }.foregroundStyle(Palette.gold)
                 if status.boxCorner { Label("editor.box", systemImage: "cube.transparent").foregroundStyle(Palette.amber) }
                 Image(systemName: status.saved ? "checkmark.circle" : "pencil.circle")
                     .foregroundStyle(status.saved ? Palette.success : .white.opacity(0.7))

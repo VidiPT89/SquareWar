@@ -38,7 +38,7 @@ enum RoundPhase: Equatable {
     case freeze, live, ended, matchOver
 }
 
-enum RoundEndReason: String, Equatable {
+enum RoundEndReason: String, Equatable, CaseIterable {
     case eliminated, bombExploded, bombDefused, timeExpired, hostagesRescued, killLimit, armsRaceWon, hillHeld, flagsCaptured, wavesSurvived, squadDown, vipEscaped, vipDown
 
     var titleKey: String { "round.reason.\(rawValue)" }
@@ -174,7 +174,6 @@ struct MatchState {
     /// Survival: the wave being fought (or the last one) and how many were cleared.
     var wave = 0
     var wavesCleared = 0
-    var winnerSquad: Int?
     var switchedSides = false
     /// Overtime periods started after a draw in regulation (0 while in regulation).
     var overtime = 0

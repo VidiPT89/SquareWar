@@ -21,6 +21,21 @@ All notable changes to Square War are listed here. The format follows [Keep a Ch
 
 ### Fixed
 
+- Firing on iPhone and iPad no longer stutters: each shot used to create a new haptic generator, which woke the Taptic Engine cold, and stopped audio players on the main thread, which waits for the audio thread (nine times per shotgun blast). Haptic generators are now kept ready, player nodes are driven from their own queue, and the same sound is not started twice within 20 ms.
+- A touch button whose press iOS cancels (a second finger, a system gesture) no longer stays held: the fire button could keep shooting after the finger was gone.
+- Daily and weekly challenges are refreshed only when one advances, not on every shot.
+- The app icon is now the Square War artwork (the two soldiers and the title), as shown on the App Store page; it was still the old voxel cube.
+- Network matches: the host no longer gives each guest a second, frozen soldier; a guest who leaves hands their soldier to a bot instead of it repeating their last controls; the host no longer spends guests' money at the start of a round; the remote knife follows free for all and friendly fire; round-end banners of the newer modes reach the guests; pausing no longer freezes the match for everyone; a guest who closed the lobby panel still joins when the host starts.
+- The training lessons "First shots", "Headshots" and "Wallbang" can be finished: taking down dummies now counts for them (and only for them, not for challenges or achievements).
+- Restart no longer carries the previous match's experience, planted bomb, clutch or streak into the new one.
+- The bomb no longer counts as a team kill for the planter's own side.
+- Changing team is no longer offered in survival; the escorted soldier no longer picks up rifles; a teammate's grenade without friendly fire no longer strips armour; attackers in wingman wait before pushing, as in the other modes.
+- Sound comes back after a call, Siri, new headphones or another output device; before, the game stayed silent until relaunched.
+- iPhone and iPad: the stick and look area reset when a touch is cancelled or the controls close (the player no longer walks on alone after pausing); buttons stay clear of the Dynamic Island; edge swipes need a second swipe during a match; gyro aiming turns at the same speed at any frame rate and in both landscape orientations; going to the background pauses even with the buy menu open and saves stats and the edited map; time in the background no longer counts as time played.
+- Erasing progress and statistics also clears them on the player's other devices, instead of them coming back through iCloud.
+- The Game Center button gets its room in the menu when the sign-in finishes late; the app opens a single window on iPad.
+- The local network permission prompt and the default player name are in Portuguese for Portuguese players; "Reduce flashes" starts from the system's Dim Flashing Lights setting.
+- Performance: cube instances go into reused GPU buffers instead of a new buffer each frame; iPhones with ProMotion can run at 120 Hz; lighter 3D audio on iOS; hints, mission text and the buy menu's checks are worked out ten times a second instead of every frame; the compass redraws alone while turning, not the whole top bar.
 - Mode names, mode descriptions, settings tabs, graphics presets, crosshair colours, loading tips and radio menu titles showed their raw keys (for example "mode.bombDefusal"): their keys were built by string interpolation, which looks up a different key.
 - The splash screen no longer runs off the bottom on short screens such as an iPhone in landscape.
 
@@ -86,6 +101,7 @@ All notable changes to Square War are listed here. The format follows [Keep a Ch
 - Removed unused `MathX.smoothstep` and `MoveEvents.climbing`, plus the write-only `RadarBlip.enemy` field.
 - Unused code: an old key help table, helpers and properties nothing called, an unused colour and 16 strings no screen showed.
 - The duplicate privacy policy in docs; PRIVACY.md at the root is the one.
+- Unused code: the never-sent `reached` and `targetHit` events, the `throughSmoke` flag (and the smoke check behind it on every kill), the `escorting` bot state, `winnerSquad`, `exitDistance`, the hostage's spawn point, `InputFrame.released`, and the "coming soon" branch of the mode cards with its string.
 
 ### Changed
 

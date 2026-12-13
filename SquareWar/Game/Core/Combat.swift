@@ -226,7 +226,7 @@ extension GameSession {
             if hitSomething { aimHits += 1 }
         }
         #if os(iOS)
-        if settings.haptics { UIImpactFeedbackGenerator(style: .light).impactOccurred(intensity: spec.category == .sniper ? 1 : 0.5) }
+        Haptics.tap(.light, intensity: spec.category == .sniper ? 1 : 0.5)
         #endif
     }
 
@@ -377,6 +377,7 @@ extension GameSession {
             d.deathTimer = 0
             addKill(killer: L10n.string("hud.you"), victim: L10n.format("hud.dummy", d.index + 1), weapon: spec.id, headshot: headshot, wallbang: wallbang, playerKill: true)
             notePlayerKill(headshot: headshot)
+            emit(.dummyKilled(headshot: headshot, wallbang: wallbang))
             audio.play(.killConfirm, volume: 0.6)
             stats.update {
                 $0.kills += 1
@@ -492,6 +493,7 @@ extension GameSession {
         }
         if !free { money -= spec.price }
         audio.play(.buy)
+        hudTimer = 1
         updateHUD(dt: 0)
         emit(.bought(id))
         return true
@@ -524,6 +526,7 @@ extension GameSession {
         }
         if !free { money -= item.price }
         audio.play(.buy)
+        hudTimer = 1
         updateHUD(dt: 0)
         emit(.boughtEquipment(item))
         return true
@@ -548,13 +551,13 @@ extension GameSession {
     }
 
     func nearestPickup() -> Pickup? {
-        pickups.filter { $0.age > 0.6 && simd_distance($0.position, body.position + Vec3(0, 0.3, 0)) < 1.4 }
+        pickups.filter { $0.age > 0.6 && vipMayBuy($0.weapon, by: .player) && simd_distance($0.position, body.position + Vec3(0, 0.3, 0)) < 1.4 }
             .min { simd_distance($0.position, body.position) < simd_distance($1.position, body.position) }
     }
 
     func collectPickups() {
         guard !dead else { return }
-        for (i, p) in pickups.enumerated() where p.age > 0.6 && simd_distance(p.position, body.position + Vec3(0, 0.3, 0)) < 1.2 {
+        for (i, p) in pickups.enumerated() where p.age > 0.6 && vipMayBuy(p.weapon, by: .player) && simd_distance(p.position, body.position + Vec3(0, 0.3, 0)) < 1.2 {
             let slot = p.weapon.spec.category.slot
             if slots[slot] == nil {
                 var item = InventoryItem(p.weapon)

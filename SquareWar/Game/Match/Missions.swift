@@ -133,8 +133,8 @@ struct MissionRun {
         guard !done else { return }
         switch (id, event) {
         case (.jumping, .crouchJumped): step(in: session)
-        case (.firstShots, .kill): step(in: session)
-        case (.headshots, .kill(_, true, _, _)): step(in: session)
+        case (.firstShots, .kill), (.firstShots, .dummyKilled): step(in: session)
+        case (.headshots, .kill(_, true, _)), (.headshots, .dummyKilled(true, _)): step(in: session)
         case (.recoil, .recoilBurst(let hits, let shots)) where shots >= 8 && Double(hits) / Double(shots) >= 0.6: step(in: session)
         case (.grenades, .grenadeThrown(let kind)):
             if grenadeKinds.insert(kind).inserted { step(in: session) }
@@ -143,7 +143,7 @@ struct MissionRun {
             if !key.isEmpty, boughtKinds.insert(key).inserted { step(in: session) }
         case (.buying, .boughtEquipment(let e)) where e == .kevlar || e == .kevlarHelmet:
             if boughtKinds.insert("armor").inserted { step(in: session) }
-        case (.wallbang, .kill(_, _, true, _)): step(in: session)
+        case (.wallbang, .kill(_, _, true)), (.wallbang, .dummyKilled(_, true)): step(in: session)
         case (.ladders, .climbed) where markers.isEmpty: step(in: session)
         case (.finalExam, .roundWon): step(in: session)
         case (.finalExam, .matchFinished(let won, _, _, _)) where !won: failed = true

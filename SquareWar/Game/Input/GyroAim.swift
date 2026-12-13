@@ -8,6 +8,7 @@
 #if os(iOS)
 import CoreMotion
 import simd
+import UIKit
 
 /// Turns the rotation of the iPhone or iPad into look movement, added on top of the touch controls.
 final class GyroAim {
@@ -27,16 +28,23 @@ final class GyroAim {
         motion.stopGyroUpdates()
     }
 
-    /// Look change since the last frame, in radians (yaw, pitch). The game is played in landscape,
-    /// so the device's X axis turns the view up and down and its Y axis turns it sideways.
-    func take() -> Vec2 {
+    /// Look change over `dt` seconds, in radians (yaw, pitch). The game is played in landscape, so the device's
+    /// X axis stands upright and turns the view sideways, and its Y axis turns it up and down.
+    /// The time is the frame's: at 120 or 30 frames a second the view turns as fast as at 60.
+    func take(dt: Float) -> Vec2 {
         guard running, let rate = motion.gyroData?.rotationRate else { return .zero }
-        let dt: Float = 1.0 / 60.0
-        let sideways = Float(rate.x)
-        let vertical = Float(rate.y)
+        // Turned the other way round, both axes point the other way.
+        let flip: Float = interfaceOrientation == .landscapeLeft ? -1 : 1
+        let sideways = Float(rate.x) * flip
+        let vertical = Float(rate.y) * flip
         var v = Vec2(-sideways * dt, vertical * dt)
-        if simd_length(v) < 0.0006 { v = .zero }
+        if simd_length(v) < 0.036 * dt { v = .zero }
         return v
+    }
+
+    private var interfaceOrientation: UIInterfaceOrientation {
+        let scene = UIApplication.shared.connectedScenes.first { $0.activationState == .foregroundActive } as? UIWindowScene
+        return scene?.effectiveGeometry.interfaceOrientation ?? .landscapeRight
     }
 }
 #endif

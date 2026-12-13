@@ -12,6 +12,7 @@ import Foundation
 enum L10n {
     private static var cachedBundle: Bundle?
     private static var cachedCode = ""
+    private static var cachedLocale = Locale.current
 
     static var languageCode: String {
         UserDefaults.standard.string(forKey: SettingsKey.language) ?? AppLanguage.systemDefault.rawValue
@@ -22,6 +23,7 @@ enum L10n {
         if code == cachedCode, let cachedBundle { return cachedBundle }
         let resolved = Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:)) ?? .main
         cachedBundle = resolved
+        cachedLocale = Locale(identifier: code)
         cachedCode = code
         return resolved
     }
@@ -31,6 +33,8 @@ enum L10n {
     }
 
     static func format(_ key: String, _ arguments: CVarArg...) -> String {
-        String(format: string(key), locale: Locale(identifier: languageCode), arguments: arguments)
+        // The bundle lookup refreshes the locale when the language changes; the HUD formats text many times a second.
+        let format = string(key)
+        return String(format: format, locale: cachedLocale, arguments: arguments)
     }
 }

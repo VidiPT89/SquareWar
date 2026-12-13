@@ -221,13 +221,14 @@ extension GameSession {
         let radius: Float = 7.5
         let damageSource = p + Vec3(0, 0.3, 0)
         if !dead, distance < radius, world.lineOfSight(from: damageSource, to: body.position + Vec3(0, 1, 0)) {
-            var damage = 98 * pow(1 - distance / radius, 1.3)
-            if armor > 0 {
-                let absorbed = damage * 0.5
-                armor = max(0, armor - absorbed * 0.5)
-                damage -= absorbed
-            }
             if owner == .player || canHurt(owner, .player) || !hasMatch {
+                // Armour only wears down from a blast that can hurt: a teammate's grenade without friendly fire leaves it whole.
+                var damage = 98 * pow(1 - distance / radius, 1.3)
+                if armor > 0 {
+                    let absorbed = damage * 0.5
+                    armor = max(0, armor - absorbed * 0.5)
+                    damage -= absorbed
+                }
                 damagePlayer(damage * hurtScale(owner, .player), from: p, attacker: owner == .player ? nil : owner, weapon: .heGrenade)
             }
         }

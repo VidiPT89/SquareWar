@@ -152,7 +152,7 @@ struct CampaignTally: Equatable {
 
     mutating func count(_ event: GameEvent) {
         switch event {
-        case .kill(let weapon, let headshot, _, _):
+        case .kill(let weapon, let headshot, _):
             if headshot { headshots += 1 }
             if weapon.spec.category == .knife { knifeKills += 1 }
         case .bombDefused: defuses += 1

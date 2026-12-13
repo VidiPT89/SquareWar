@@ -14,7 +14,6 @@ enum GameMode: String, CaseIterable, Identifiable, Hashable {
     var id: String { rawValue }
     var titleKey: LocalizedStringKey { LocalizedStringKey("mode." + rawValue) }
     var detailKey: LocalizedStringKey { LocalizedStringKey("mode." + rawValue + ".detail") }
-    var isAvailable: Bool { true }
     /// Modes with teams and bots.
     var hasBots: Bool { isRoundBased || respawnsInMatch || self == .survival }
     /// Two sides fighting each other; in free for all everyone fights everyone.

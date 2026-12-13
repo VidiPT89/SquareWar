@@ -11,6 +11,7 @@ import SwiftUI
 struct SquareWarApp: App {
     @State private var settings = AppSettings.shared
     @State private var router = AppRouter()
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
@@ -25,6 +26,7 @@ struct SquareWarApp: App {
                     GameCenter.shared.signIn()
                     CloudSync.shared.start()
                 }
+                .onChange(of: scenePhase) { _, phase in if phase == .active { AudioEngine.shared.resume() } }
                 .onChange(of: settings.iCloudSync) { _, on in if on { CloudSync.shared.start() } }
                 .onChange(of: settings.appearance) { applyAppearance() }
                 .onChange(of: settings.masterVolume) { AudioEngine.shared.applyVolumes() }

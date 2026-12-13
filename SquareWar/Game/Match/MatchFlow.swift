@@ -24,6 +24,15 @@ extension GameSession {
         match.squadTeam = [playerTeam, playerTeam.opposite]
         playerLine = Scoreline()
         campaignTally = CampaignTally()
+        // Restart runs this again: nothing of the previous match may carry over.
+        matchXP = 0
+        bombWasPlantedThisRound = false
+        lastObjectiveBy = nil
+        clutchEnemies = 0
+        streakCount = 0
+        lastPlayerKill = -10
+        lifeKills = 0
+        entryUtilityClock = [:]
         money = mode.usesEconomy ? MatchRules.startMoney : 16000
         armsRaceLevel = 0
         slots = [:]
@@ -157,7 +166,8 @@ extension GameSession {
         vipExtract = 0
         if mode == .escort { setupEscortRound() }
         assignBotPlans()
-        for i in bots.indices { botBuy(i) }
+        // Guests buy for themselves.
+        for i in bots.indices where bots[i].remotePeer == nil { botBuy(i) }
         if !first { audio.play(.roundStart, volume: 0.6) }
         if playerTeam == .counterTerrorist, mode.hasBomb {
             addChat(L10n.string(mode == .wingman ? "chat.defendSite" : "chat.defendSites"), sender: nil, team: playerTeam)
@@ -379,7 +389,6 @@ extension GameSession {
         match.phase = .matchOver
         netMatchOver(winner: winner)
         let playerWon = override ?? (winner == playerTeam)
-        match.winnerSquad = winner.map { match.squad(of: $0) }
         buyOpen = false
         releasePointer()
         matchXP += playerWon ? 150 : 50
@@ -591,14 +600,16 @@ extension GameSession {
         for _ in 0..<4 { effects.explosion(at: p + Vec3(rng.range(-2, 2), rng.range(0, 2), rng.range(-2, 2))) }
         let radius: Float = 22
         let distance = simd_distance(p, body.position)
+        // The planter is credited only for enemies: the blast is not a team kill on their own side.
+        func blamed(_ victim: Combatant) -> Combatant? { lastObjectiveBy.flatMap { hostile($0, victim) ? $0 : nil } }
         shake = max(shake, 1.2)
         if !dead && distance < radius {
-            damagePlayer(500 * pow(1 - distance / radius, 1.6) + (distance < 8 ? 100 : 0), from: p, attacker: lastObjectiveBy, weapon: .c4)
+            damagePlayer(500 * pow(1 - distance / radius, 1.6) + (distance < 8 ? 100 : 0), from: p, attacker: blamed(.player), weapon: .c4)
         }
         for i in bots.indices where bots[i].alive {
             let d = simd_distance(p, bots[i].body.position)
             if d < radius {
-                damageBot(i, zone: .chest, amount: 500 * pow(1 - d / radius, 1.6) + (d < 8 ? 100 : 0), weapon: .c4, attacker: lastObjectiveBy,
+                damageBot(i, zone: .chest, amount: 500 * pow(1 - d / radius, 1.6) + (d < 8 ? 100 : 0), weapon: .c4, attacker: blamed(.bot(i)),
                           direction: simd_normalize(bots[i].body.position - p + Vec3(0, 0.01, 0)), point: bots[i].body.position + Vec3(0, 1, 0),
                           wallbang: false, explosive: true)
             }
@@ -883,7 +894,8 @@ extension Array {
 extension GameSession {
     /// Offline team matches let the player swap sides from the pause menu.
     var canChangeTeam: Bool {
-        hasMatch && config.network == nil && config.mission == nil && !matchOver && mode.hasTeams
+        // Survival is a squad against waves: there is no other side to join.
+        hasMatch && config.network == nil && config.mission == nil && !matchOver && mode.hasTeams && !mode.squadOnly
     }
 
     /// Moves the player to the other team. One soldier from that side swaps over so the teams stay even.

@@ -220,6 +220,7 @@ final class GameSession: FrameDriver {
     var lifeKills = 0
     var hudTimer: Float = 0
     var finishedSaved = false
+    private var isShutDown = false
 
     static let tick: Float = 1 / GameConstants.tickRate
 
@@ -378,12 +379,35 @@ final class GameSession: FrameDriver {
     }
 
     func shutdown() {
+        // Leaving calls this, and so does the game screen going away right after.
+        guard !isShutDown else { return }
+        isShutDown = true
         if isEditing && editor.dirty { saveEditedMap() }
         input.stop()
         audio.stopEffects()
         audio.stopAmbience()
         saveTrainingTime()
         stats.save()
+    }
+
+    /// The app goes to the background: pause (unless others play on), and save now,
+    /// because the system may end a suspended app without warning.
+    func suspend() {
+        guard !isShutDown, worldReady else { return }
+        if buyOpen { toggleBuy() }
+        radioMenu = nil
+        if !paused && config.network == nil && hud.aimResult == nil && !matchOver {
+            paused = true
+            releasePointer()
+        }
+        if isEditing && editor.dirty { saveEditedMap() }
+        saveTrainingTime()
+        stats.save()
+    }
+
+    /// Back in the foreground: the time away does not count as time played.
+    func resumeFromBackground() {
+        sessionStart = Date()
     }
 
     func worldDidLoad() {
@@ -443,6 +467,8 @@ final class GameSession: FrameDriver {
             return
         }
         buyOpen.toggle()
+        // The menu opens with what can be bought already worked out.
+        hudTimer = 1
         updateHUD(dt: 0)
         audio.play(buyOpen ? .uiClick : .uiBack)
         if buyOpen { releasePointer() } else { capturePointer() }
@@ -535,7 +561,8 @@ final class GameSession: FrameDriver {
         moveInput = frameInput.move
         hud.set(\.showScoreboard, frameInput.held.contains(.scoreboard))
 
-        if worldReady && !paused {
+        // A network match cannot stop for one player: the menu opens over it and only that player's controls stop.
+        if worldReady && (!paused || config.network != nil) {
             accumulator += dt
             var steps = 0
             while accumulator >= Self.tick && steps < 6 {
@@ -788,7 +815,7 @@ final class GameSession: FrameDriver {
             damageAngleTimer = 1.2
         }
         #if os(iOS)
-        if settings.haptics { UIImpactFeedbackGenerator(style: .heavy).impactOccurred() }
+        Haptics.tap(.heavy)
         #endif
         if health <= 0 {
             health = 0
@@ -1167,12 +1194,6 @@ final class GameSession: FrameDriver {
     }
 
     func updateHUD(dt: Float) {
-        if buyOpen {
-            var issues: [String: String] = [:]
-            for id in WeaponID.allCases { issues[id.rawValue] = purchaseIssue(id) }
-            for item in Equipment.allCases { issues[item.rawValue] = purchaseIssue(item) }
-            hud.set(\.purchaseIssues, issues)
-        }
         aimCheckTimer -= dt
         if aimCheckTimer <= 0 {
             aimCheckTimer = 0.1
@@ -1229,7 +1250,6 @@ final class GameSession: FrameDriver {
         }
         if hasBomb { slotList.append(WeaponSlotInfo(slot: 5, index: 0, weapon: .c4, selected: currentSlot == 5, count: 0)) }
         hud.set(\.slots, slotList)
-        hud.set(\.hint, interactionHint())
         hud.set(\.spectating, watched?.name)
         hud.set(\.radioMenu, radioMenu)
         hud.set(\.actionProgress, plantProgress > 0 ? Double(plantProgress / MatchRules.plantTime) : (defuseProgress > 0 ? Double(defuseProgress / (defuseKit ? MatchRules.defuseKitTime : MatchRules.defuseTime)) : 0))
@@ -1241,11 +1261,19 @@ final class GameSession: FrameDriver {
         hud.set(\.damageFeed, damageFeed)
         hud.set(\.chat, chat)
         hud.set(\.moneyPopups, moneyPopups)
-        if let mission { hud.set(\.missionStatus, mission.status) }
 
+        // Text and lists that are costly to rebuild change slowly: ten times a second is enough.
         hudTimer += dt
         guard hudTimer > 0.1 else { return }
         hudTimer = 0
+        if let mission { hud.set(\.missionStatus, mission.status) }
+        hud.set(\.hint, interactionHint())
+        if buyOpen {
+            var issues: [String: String] = [:]
+            for id in WeaponID.allCases { issues[id.rawValue] = purchaseIssue(id) }
+            for item in Equipment.allCases { issues[item.rawValue] = purchaseIssue(item) }
+            hud.set(\.purchaseIssues, issues)
+        }
         if isAimLab {
             hud.set(\.aimScore, aimScore)
             hud.set(\.aimTimeLeft, Int(ceil(aimTimeLeft)))

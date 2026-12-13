@@ -10,10 +10,11 @@ import Foundation
 /// Something the local player did or that happened to them. Missions, daily challenges,
 /// achievements, XP and the training campaign all listen to these.
 enum GameEvent: Equatable {
-    case kill(weapon: WeaponID, headshot: Bool, wallbang: Bool, throughSmoke: Bool)
+    case kill(weapon: WeaponID, headshot: Bool, wallbang: Bool)
     case death
+    /// A training dummy taken down. Only the lessons count it: dummies give no challenge progress or achievements.
+    case dummyKilled(headshot: Bool, wallbang: Bool)
     case shot(hit: Bool)
-    case targetHit
     case roundWon(pistolsOnly: Bool, aliveEnemiesAtClutch: Int)
     case roundLost
     /// A round won without the player dying in it.
@@ -27,7 +28,6 @@ enum GameEvent: Equatable {
     case grenadeHit(WeaponID)
     case bought(WeaponID)
     case boughtEquipment(Equipment)
-    case reached(String)
     case jumped
     case crouchJumped
     case climbed

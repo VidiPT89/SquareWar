@@ -448,6 +448,8 @@ final class Progression {
     }
 
     private func advance(_ kind: Challenge.Kind, by n: Int = 1) {
+        // Only here, not on every event: shots arrive many times a second.
+        refreshChallenges()
         for i in data.daily.indices where data.daily[i].kind == kind && !data.daily[i].done {
             data.daily[i].progress += n
             if data.daily[i].done { data.xp += data.daily[i].xp }
@@ -461,9 +463,8 @@ final class Progression {
     // MARK: Events
 
     func handle(_ event: GameEvent) {
-        refreshChallenges()
         switch event {
-        case .kill(let weapon, let headshot, let wallbang, _):
+        case .kill(let weapon, let headshot, let wallbang):
             advance(.kills)
             if headshot { advance(.headshots) }
             if wallbang { advance(.wallbangs); unlock(.wallbanger) }

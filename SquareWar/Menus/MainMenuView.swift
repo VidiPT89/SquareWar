@@ -55,6 +55,11 @@ struct MainMenuView: View {
             }
         }
         .background(Palette.ink)
+        // Watched here and not in the lobby panel: a guest who closed the panel still joins when the host starts.
+        .onChange(of: NetworkService.shared.pendingStart) { _, start in
+            guard let start, let role = NetworkService.shared.role else { return }
+            NetworkLobbyView.launch(start, role: role, router: router)
+        }
         .task {
             let world = await MapStore.shared.showcase()
             showcase.world = world

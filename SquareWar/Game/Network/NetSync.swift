@@ -26,6 +26,7 @@ extension GameSession {
         service.onMessage = { [weak self] message, id in self?.receive(message, from: id) }
         if role == .host {
             assignRemotePlayers()
+            service.onPlayerLeft = { [weak self] id in self?.remotePlayerLeft(id) }
             service.onSpectator = { [weak self] name in
                 guard let self else { return }
                 let text = L10n.format("chat.spectatorJoined", name)
@@ -35,10 +36,20 @@ extension GameSession {
         }
     }
 
+    /// A guest who leaves hands their soldier to a bot, instead of it repeating their last controls.
+    func remotePlayerLeft(_ id: String) {
+        guard let i = bots.firstIndex(where: { $0.remotePeer == id }) else { return }
+        bots[i].remotePeer = nil
+        remoteInputs[i] = nil
+        remotePressed[i] = nil
+    }
+
     /// Gives each remote player a soldier of the team they picked, replacing a bot.
     private func assignRemotePlayers() {
         let service = NetworkService.shared
         for var player in service.lobby.players where player.id != service.myID {
+            // The session sets the network up after the match does; a player already given a soldier keeps that one.
+            if bots.contains(where: { $0.remotePeer == player.id }) { continue }
             // Survival is played together: every guest joins the host's squad.
             if mode.squadOnly { player.team = playerTeam }
             if let i = bots.indices.first(where: { bots[$0].team == player.team && bots[$0].remotePeer == nil }) {
@@ -188,15 +199,16 @@ extension GameSession {
             b.fireCooldown = spec.fireInterval
             bots[i] = b
             let dir = MathX.forward(yaw: b.yaw, pitch: b.pitch)
-            for (j, o) in bots.enumerated() where o.alive && o.team != b.team && j != i {
+            // Same rules as every other weapon: free for all and friendly fire included.
+            for (j, o) in bots.enumerated() where o.alive && j != i && canHurt(.bot(i), .bot(j)) {
                 if let hit = SoldierShape.intersect(position: o.body.position, yaw: o.yaw, crouch: o.body.crouchBlend, origin: b.eye, direction: dir), hit.distance < 1.8 {
-                    damageBot(j, zone: .chest, amount: 40, weapon: .knife, attacker: .bot(i), direction: dir, point: b.eye + dir * hit.distance, wallbang: false)
+                    damageBot(j, zone: .chest, amount: 40 * hurtScale(.bot(i), .bot(j)), weapon: .knife, attacker: .bot(i), direction: dir, point: b.eye + dir * hit.distance, wallbang: false)
                     return
                 }
             }
-            if !dead && playerTeam != b.team,
+            if !dead && canHurt(.bot(i), .player),
                let hit = SoldierShape.intersect(position: body.position, yaw: yaw, crouch: body.crouchBlend, origin: b.eye, direction: dir), hit.distance < 1.8 {
-                damagePlayer(armor > 0 ? 30 : 40, from: b.eye, attacker: .bot(i), weapon: .knife)
+                damagePlayer((armor > 0 ? 30 : 40) * hurtScale(.bot(i), .player), from: b.eye, attacker: .bot(i), weapon: .knife)
             }
             return
         }
@@ -451,7 +463,7 @@ extension GameSession {
         match.squadTeam = [playerTeam, playerTeam.opposite]
         match.squadScore = [playerTeam == .terrorist ? s.scoreT : s.scoreCT, playerTeam == .terrorist ? s.scoreCT : s.scoreT]
         match.lastWinner = s.bannerWinner
-        match.lastReason = s.bannerReason.flatMap { key in RoundEndReason.allCasesList.first { $0.titleKey == key } }
+        match.lastReason = s.bannerReason.flatMap { key in RoundEndReason.allCases.first { $0.titleKey == key } }
         clientBannerMVP = s.bannerMVP
         match.phaseTimer = s.timer
         match.roundTimeLeft = s.timer
@@ -712,10 +724,6 @@ extension GameSession {
             bombTimeLeft -= dt
         }
     }
-}
-
-extension RoundEndReason {
-    static let allCasesList: [RoundEndReason] = [.eliminated, .bombExploded, .bombDefused, .timeExpired, .hostagesRescued, .killLimit, .armsRaceWon]
 }
 
 extension SmokeCloud {

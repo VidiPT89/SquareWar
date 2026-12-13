@@ -30,7 +30,7 @@ extension AVAudioEngine {
 }
 
 extension AVAudioPlayerNode {
-    func startPlaying() {
+    nonisolated func startPlaying() {
         if #available(macOS 27.0, iOS 27.0, *) {
             try? playAudio()
         } else {

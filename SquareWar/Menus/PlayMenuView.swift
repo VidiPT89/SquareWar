@@ -26,10 +26,6 @@ struct PlayMenuView: View {
                 LazyVGrid(columns: columns, spacing: 10) {
                     ForEach(GameMode.allCases) { m in
                         ModeCard(mode: m, selected: m == mode) {
-                            guard m.isAvailable else {
-                                AudioEngine.shared.play(.deny)
-                                return
-                            }
                             AudioEngine.shared.play(.uiClick)
                             withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
                                 mode = m
@@ -126,10 +122,9 @@ private struct ModeCard: View {
                 HStack {
                     Image(systemName: mode.symbol)
                         .font(.title3.weight(.bold))
-                        .foregroundStyle(mode.isAvailable ? Palette.amber : .secondary)
+                        .foregroundStyle(Palette.amber)
                     Spacer()
-                    if !mode.isAvailable { Badge(key: "common.comingSoon", color: .secondary) }
-                    else if selected { Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.amber) }
+                    if selected { Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.amber) }
                 }
                 Text(mode.titleKey)
                     .font(.system(.headline, design: .rounded, weight: .bold))
@@ -141,8 +136,7 @@ private struct ModeCard: View {
             .frame(maxWidth: .infinity, minHeight: 78, alignment: .topLeading)
             .background(selected ? Palette.amber.opacity(0.16) : Color.primary.opacity(hovering ? 0.08 : 0.04), in: PixelCornerShape(step: 4))
             .overlay(PixelCornerShape(step: 4).strokeBorder(selected ? Palette.amber : Color.primary.opacity(0.08), lineWidth: selected ? 2 : 1))
-            .opacity(mode.isAvailable ? 1 : 0.6)
-            .scaleEffect(hovering && mode.isAvailable ? 1.02 : 1)
+            .scaleEffect(hovering ? 1.02 : 1)
             .animation(.spring(response: 0.25), value: hovering)
         }
         .buttonStyle(.plain)

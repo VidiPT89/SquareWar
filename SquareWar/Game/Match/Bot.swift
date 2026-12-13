@@ -17,7 +17,6 @@ enum BotState: Equatable {
     case planting
     case defusing
     case seekingBomb
-    case escorting
     case following
     case dead
 }
@@ -164,7 +163,7 @@ struct Bot {
 
     var forward: Vec3 { MathX.forward(yaw: yaw, pitch: pitch) }
 
-    func look(colorblindOverride: Bool = false) -> SoldierLook {
+    func look() -> SoldierLook {
         SoldierLook(position: body.position, yaw: yaw, pitch: pitch, crouch: body.crouchBlend, walkPhase: walkPhase,
                     walkAmount: min(1, body.horizontalSpeed / 4), fall: alive ? 0 : min(1, deathTimer * 3.2), hitFlash: hitFlash,
                     team: team, helmet: helmet, armor: armor > 0, weapon: alive ? weapon : nil, skinTone: skinTone,
@@ -221,7 +220,6 @@ struct Bot {
 struct Hostage {
     var body = PlayerBody()
     var yaw: Float
-    var spawn: Vec3
     var health: Float = 100
     var alive = true
     var rescued = false
@@ -236,7 +234,6 @@ struct Hostage {
 
     init(at position: Vec3, yaw: Float, skinTone: Float) {
         body.position = position
-        spawn = position
         self.yaw = yaw
         self.skinTone = skinTone
     }

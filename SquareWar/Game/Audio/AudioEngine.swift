@@ -6,6 +6,7 @@
 //
 
 import AVFoundation
+import QuartzCore
 
 /// Plays the synthesised sounds: positional 3D effects, interface sounds and the menu music.
 final class AudioEngine {
@@ -32,6 +33,10 @@ final class AudioEngine {
     private var started = false
     private var wantsMusic = false
     private(set) var isReady = false
+    /// When each sound last started, so one shotgun blast does not start the same impact nine times.
+    private var lastStart: [SoundID: CFTimeInterval] = [:]
+    /// Starting and stopping player nodes waits for the audio thread: it runs here, never on the frame.
+    private let voices = VoiceQueue()
 
     private init() {}
 
@@ -63,7 +68,12 @@ final class AudioEngine {
             let node = AVAudioPlayerNode()
             engine.attach(node)
             engine.link(node, to: environment, format: format)
+            #if os(iOS)
+            // 28 voices of the high quality HRTF are heavy for a phone's audio thread; the lighter one sounds alike on its speakers.
+            node.renderingAlgorithm = .HRTF
+            #else
             node.renderingAlgorithm = .HRTFHQ
+            #endif
             node.reverbBlend = 0.25
             spatialPool.append(node)
         }
@@ -76,6 +86,7 @@ final class AudioEngine {
         applyVolumes()
         engine.prepare()
         try? engine.start()
+        observeInterruptions()
         Task {
             let rendered = await Task.detached(priority: .userInitiated) { () -> [SoundID: [[Float]]] in
                 var out: [SoundID: [[Float]]] = [:]
@@ -92,6 +103,38 @@ final class AudioEngine {
                 if wantsMusic && wantedTrack == track { startMusic(track) }
             }
         }
+    }
+
+    /// A call, Siri, other headphones or a new output device stop the engine; without this the game stayed silent until relaunched.
+    private func observeInterruptions() {
+        let center = NotificationCenter.default
+        center.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { _ in
+            MainActor.assumeIsolated { AudioEngine.shared.resume() }
+        }
+        #if os(iOS)
+        center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { note in
+            let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+            guard raw.flatMap(AVAudioSession.InterruptionType.init(rawValue:)) == .ended else { return }
+            MainActor.assumeIsolated { AudioEngine.shared.resume() }
+        }
+        center.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { AudioEngine.shared.resume() }
+        }
+        #endif
+    }
+
+    /// Starts the engine again if something stopped it, with the music and the map's ambience where they were.
+    func resume() {
+        guard started, !engine.isRunning else { return }
+        #if os(iOS)
+        try? AVAudioSession.sharedInstance().setActive(true)
+        #endif
+        engine.prepare()
+        guard (try? engine.start()) != nil else { return }
+        let track = playingTrack
+        playingTrack = nil
+        if wantsMusic { startMusic(track ?? wantedTrack) }
+        if let kind = ambienceKind, let buffer = ambienceBuffers[kind] { playAmbience(buffer) }
     }
 
     private func makeBuffer(_ samples: [Float]) -> AVAudioPCMBuffer? {
@@ -152,19 +195,19 @@ final class AudioEngine {
     /// Plays a sound. With a position it is heard in 3D from there, otherwise it plays in the centre.
     func play(_ id: SoundID, at position: Vec3? = nil, volume: Float = 1) {
         guard isReady, engine.isRunning, let variants = buffers[id], let buffer = variants.randomElement() else { return }
+        let now = CACurrentMediaTime()
+        if let last = lastStart[id], now - last < 0.02 { return }
+        lastStart[id] = now
         let node: AVAudioPlayerNode
-        if let position {
+        if position != nil {
             node = spatialPool[nextSpatial]
             nextSpatial = (nextSpatial + 1) % spatialPool.count
-            node.position = AVAudio3DPoint(x: position.x, y: position.y, z: position.z)
         } else {
             node = flatPool[nextFlat]
             nextFlat = (nextFlat + 1) % flatPool.count
         }
-        node.stop()
-        node.volume = volume * AppSettings.shared.volume(for: id.mix)
-        node.scheduleBuffer(buffer, at: nil, options: .interrupts)
-        node.startPlaying()
+        let point = position.map { AVAudio3DPoint(x: $0.x, y: $0.y, z: $0.z) }
+        voices.start(Voice(node: node, buffer: buffer, volume: volume * AppSettings.shared.volume(for: id.mix), position: point))
     }
 
     func updateListener(position: Vec3, forward: Vec3) {
@@ -195,8 +238,42 @@ final class AudioEngine {
 
     /// Stops every effect still sounding (leaving a match).
     func stopEffects() {
-        for node in spatialPool + flatPool { node.stop() }
+        voices.stop(spatialPool + flatPool)
     }
+}
+
+/// One sound to start on a player node of the pool.
+private struct Voice: @unchecked Sendable {
+    let node: AVAudioPlayerNode
+    let buffer: AVAudioPCMBuffer
+    let volume: Float
+    let position: AVAudio3DPoint?
+}
+
+/// A serial queue for the player node calls that block. Each node is only touched from here once
+/// the engine runs, so the calls on one node keep their order.
+nonisolated private final class VoiceQueue: @unchecked Sendable {
+    private let queue = DispatchQueue(label: "dev.ividi.squarewar.voices", qos: .userInteractive)
+
+    func start(_ voice: Voice) {
+        queue.async {
+            let node = voice.node
+            node.stop()
+            if let position = voice.position { node.position = position }
+            node.volume = voice.volume
+            node.scheduleBuffer(voice.buffer, at: nil, options: .interrupts)
+            node.startPlaying()
+        }
+    }
+
+    func stop(_ nodes: [AVAudioPlayerNode]) {
+        let all = UncheckedNodes(nodes: nodes)
+        queue.async { for node in all.nodes { node.stop() } }
+    }
+}
+
+private struct UncheckedNodes: @unchecked Sendable {
+    let nodes: [AVAudioPlayerNode]
 }
 
 /// The music loops, all synthesised at launch.

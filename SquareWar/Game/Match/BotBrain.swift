@@ -300,7 +300,6 @@ extension GameSession {
         bots[i] = b
         if hadBomb { dropBomb(from: dropPosition) }
         let killer = attacker.map(name(of:)) ?? bots[i].name
-        let throughSmoke = attacker == .player && smokes.contains { $0.blocks(from: body.eyePosition, to: bots[i].body.position + Vec3(0, 1.2, 0)) }
         addKill(killer: killer, victim: bots[i].name, weapon: weapon, headshot: headshot, wallbang: wallbang, playerKill: attacker == .player)
         if let attacker { creditKill(attacker: attacker, victimTeam: bots[i].team, weapon: weapon, headshot: headshot) }
         creditAssists(victimDamage: bots[i].damageTakenFrom, killer: attacker, victimTeam: bots[i].team)
@@ -312,7 +311,7 @@ extension GameSession {
                 if wallbang { $0.wallbangs += 1 }
                 $0.weaponKills[weapon.rawValue, default: 0] += 1
             }
-            emit(.kill(weapon: weapon, headshot: headshot, wallbang: wallbang, throughSmoke: throughSmoke))
+            emit(.kill(weapon: weapon, headshot: headshot, wallbang: wallbang))
         }
         // A teammate calls it out.
         if mode.hasTeams, let mate = bots.indices.first(where: { bots[$0].alive && bots[$0].team == bots[i].team && bots[$0].team == playerTeam && $0 != i }) {
@@ -614,7 +613,7 @@ extension GameSession {
             if let s = spots.first(where: { simd_distance($0.position, b.body.position) < 2.5 }) { b.holdYaw = s.yaw }
         }
         // Attackers wait a little before the push, then go together.
-        if b.team == .terrorist && !b.hasBomb && b.state == .holding && match.roundTimeLeft < MatchRules.roundTime - 25 && !bomb.isPlanted {
+        if b.team == .terrorist && !b.hasBomb && b.state == .holding && match.roundTimeLeft < roundTime - 25 && !bomb.isPlanted {
             b.goal = siteCenter(b.targetSite) + Vec3(rng.range(-3, 3), 0, rng.range(-3, 3))
             b.path = []
             b.state = .moving
@@ -737,7 +736,7 @@ extension GameSession {
                 moveDirection = simd_normalize(Vec2(hp.x - b.body.position.x, hp.z - b.body.position.z))
                 walk = true
             }
-        case .moving, .seekingBomb, .following, .escorting, .buying:
+        case .moving, .seekingBomb, .following, .buying:
             b.actionProgress = 0
             if b.state == .buying { b.state = .moving }
             if let goal = b.goal {

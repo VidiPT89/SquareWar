@@ -38,10 +38,6 @@ struct NetworkLobbyView: View {
             }
         }
         .scrollIndicators(.hidden)
-        .onChange(of: service.pendingStart) { _, start in
-            guard let start, let role = service.role else { return }
-            launch(start, role: role)
-        }
     }
 
     private var startChoices: some View {
@@ -200,7 +196,9 @@ struct NetworkLobbyView: View {
         }
     }
 
-    private func launch(_ start: NetStart, role: NetworkRole) {
+    /// Opens the match the host started. Called from the main menu, so it works with this panel closed too.
+    static func launch(_ start: NetStart, role: NetworkRole, router: AppRouter) {
+        let service = NetworkService.shared
         let l = start.lobby
         let me = l.players.first { $0.id == service.myID }
         let config = GameConfig(mode: GameMode(rawValue: l.mode) ?? .teamDeathmatch,

@@ -70,12 +70,15 @@ final class CloudSync {
 
     func push() {
         guard enabled else { return }
+        // Clear first, or this device would send the erased progress back up for the others to adopt.
+        applyRemoteErase()
         write(Progression.shared.data, key: "progress", progress: Self.progress(of: Progression.shared.data))
         write(StatsStore.shared.stats, key: "stats", progress: Self.progress(of: StatsStore.shared.stats))
     }
 
     func pull() {
         guard enabled else { return }
+        applyRemoteErase()
         if let remote: ProgressData = newer(key: "progress", than: Self.progress(of: Progression.shared.data)) {
             Progression.shared.adopt(remote)
         }
@@ -137,11 +140,32 @@ final class CloudSync {
         for map in maps.maps where !inCloud.contains("map.\(map.id.uuidString)") { writeMap(map) }
     }
 
-    /// Forgets the copies in iCloud too, so deleted data does not come back from another device.
-    func erase() {
+    /// Forgets the copies in iCloud too, and leaves the time of the erase there: another device that still
+    /// has the old progress clears it when it sees that, instead of sending it back up.
+    func erase(now: Date = Date()) {
         store.removeObject(forKey: "progress")
         store.removeObject(forKey: "stats")
+        store.set(try? JSONEncoder().encode(now), forKey: Self.erasedKey)
+        // Test runs use a store of their own and must not touch the player's record.
+        if enabled { lastErase = now }
         store.synchronize()
+    }
+
+    static let erasedKey = "erasedAt"
+
+    /// The newest erase this device has already applied.
+    private var lastErase: Date {
+        get { Date(timeIntervalSince1970: UserDefaults.standard.double(forKey: "cloud.lastErase")) }
+        set { UserDefaults.standard.set(newValue.timeIntervalSince1970, forKey: "cloud.lastErase") }
+    }
+
+    /// Clears this device's progress and statistics when another device erased them since the last look.
+    private func applyRemoteErase() {
+        guard let data = store.data(forKey: Self.erasedKey), let erasedAt = try? JSONDecoder().decode(Date.self, from: data),
+              erasedAt > lastErase else { return }
+        lastErase = erasedAt
+        Progression.shared.adopt(ProgressData())
+        StatsStore.shared.adopt(PlayerStats())
     }
 
     // MARK: Copies

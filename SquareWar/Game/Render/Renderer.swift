@@ -31,6 +31,13 @@ final class Renderer: NSObject, MTKViewDelegate {
     var onFPS: ((Int) -> Void)?
     private var fpsFrames = 0
     private var fpsTime: CFTimeInterval = 0
+    /// Cube instances go into one of these each frame, reused once the GPU is done with it:
+    /// a new buffer every frame cost an allocation per draw as soon as particles and decals piled up.
+    private var instanceBuffers: [MTLBuffer?] = Array(repeating: nil, count: Renderer.framesInFlight)
+    private var instanceSlot = 0
+    private var instanceOffset = 0
+    private let inFlight = DispatchSemaphore(value: Renderer.framesInFlight)
+    static let framesInFlight = 3
 
     init?(device: MTLDevice?) {
         guard let device, let queue = device.makeCommandQueue() else { return nil }
@@ -111,10 +118,29 @@ final class Renderer: NSObject, MTKViewDelegate {
         guard let pass = view.currentRenderPassDescriptor,
               let drawable = view.currentDrawable,
               let buffer = queue.makeCommandBuffer() else { return }
+        beginInstances(for: frame, buffer: buffer)
         encode(frame, pass: pass, size: size, buffer: buffer, driver: driver)
         buffer.present(drawable)
         buffer.commit()
     }
+
+    /// Waits until the GPU has finished with the oldest instance buffer, then makes it large enough
+    /// for every cube of this frame. The command buffer frees the slot again when it completes.
+    private func beginInstances(for frame: FrameData, buffer: MTLCommandBuffer) {
+        inFlight.wait()
+        let semaphore = inFlight
+        buffer.addCompletedHandler { _ in semaphore.signal() }
+        instanceSlot = (instanceSlot + 1) % Self.framesInFlight
+        instanceOffset = 0
+        let groups = [frame.opaque.count, frame.translucent.count, frame.viewModel.count, frame.viewModel.count]
+        let needed = groups.reduce(0) { $0 + Self.aligned($1 * MemoryLayout<CubeInstance>.stride) }
+        if (instanceBuffers[instanceSlot]?.length ?? 0) < needed {
+            // Room to grow, so a burst of particles does not reallocate frame after frame.
+            instanceBuffers[instanceSlot] = device.makeBuffer(length: max(64 * 1024, needed * 3 / 2), options: .storageModeShared)
+        }
+    }
+
+    private static func aligned(_ length: Int) -> Int { (length + 255) & ~255 }
 
     /// Records one frame into a command buffer.
     private func encode(_ frame: FrameData, pass: MTLRenderPassDescriptor, size: CGSize, buffer: MTLCommandBuffer, driver: FrameDriver?) {
@@ -253,6 +279,7 @@ final class Renderer: NSObject, MTKViewDelegate {
         for _ in 0..<max(1, warmup) {
             let frame = driver.frame(dt: dt, aspect: aspect)
             guard let buffer = queue.makeCommandBuffer() else { return (nil, 0) }
+            beginInstances(for: frame, buffer: buffer)
             encode(frame, pass: pass, size: size, buffer: buffer, driver: driver)
             let gpu: Double = await withCheckedContinuation { continuation in
                 buffer.addCompletedHandler { done in continuation.resume(returning: (done.gpuEndTime - done.gpuStartTime) * 1000) }
@@ -281,8 +308,12 @@ final class Renderer: NSObject, MTKViewDelegate {
                 if let base = raw.baseAddress { encoder.setVertexBytes(base, length: length, index: 0) }
             }
         } else {
-            guard let buffer = device.makeBuffer(bytes: cubes, length: length, options: .storageModeShared) else { return }
-            encoder.setVertexBuffer(buffer, offset: 0, index: 0)
+            guard let buffer = instanceBuffers[instanceSlot], instanceOffset + length <= buffer.length else { return }
+            cubes.withUnsafeBytes { raw in
+                if let base = raw.baseAddress { buffer.contents().advanced(by: instanceOffset).copyMemory(from: base, byteCount: length) }
+            }
+            encoder.setVertexBuffer(buffer, offset: instanceOffset, index: 0)
+            instanceOffset += Self.aligned(length)
         }
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 36, instanceCount: cubes.count)
     }

@@ -12,7 +12,6 @@ import simd
 nonisolated struct RayHit: Sendable {
     var block: BlockPos
     var distance: Float
-    var exitDistance: Float
     /// Face normal at the entry point.
     var normal: SIMD3<Int>
     var point: Vec3
@@ -45,8 +44,7 @@ nonisolated enum VoxelRaycast {
         while t <= maxDistance && steps < 1024 {
             steps += 1
             if isSolid(x, y, z) {
-                let exit = min(tMaxX, tMaxY, tMaxZ)
-                let hit = RayHit(block: BlockPos(x, y, z), distance: t, exitDistance: exit, normal: normal, point: origin + dir * t)
+                let hit = RayHit(block: BlockPos(x, y, z), distance: t, normal: normal, point: origin + dir * t)
                 if !visit(hit) { return }
             }
             if tMaxX < tMaxY && tMaxX < tMaxZ {

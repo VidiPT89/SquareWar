@@ -119,10 +119,11 @@ struct TouchControlsView: View {
                         LookArea { delta in session.input.touchLook += lookScale(delta) }
                     }
                 }
+                let insets = Self.windowInsets
                 ForEach(TouchControl.allCases) { control in
                     if isShown(control) {
                         button(for: control, scale: scale, opacity: opacity)
-                            .position(x: settings.touchPoint(control).x * proxy.size.width, y: settings.touchPoint(control).y * proxy.size.height)
+                            .position(Self.place(control, at: settings.touchPoint(control), in: proxy.size, insets: insets, scale: scale))
                     }
                 }
                 if session.isEditing {
@@ -151,6 +152,20 @@ struct TouchControlsView: View {
         }
         .ignoresSafeArea()
         .animation(.easeOut(duration: 0.15), value: radioOpen)
+    }
+
+    /// The stick and look areas run to the edges, but the buttons stay clear of the Dynamic Island and the corners.
+    private static var windowInsets: UIEdgeInsets {
+        let scene = UIApplication.shared.connectedScenes.first { $0.activationState == .foregroundActive } as? UIWindowScene
+        return scene?.keyWindow?.safeAreaInsets ?? .zero
+    }
+
+    static func place(_ control: TouchControl, at point: CGPoint, in size: CGSize, insets: UIEdgeInsets, scale: CGFloat) -> CGPoint {
+        let half = control.baseSize * scale / 2 + 4
+        let minX = insets.left + half, maxX = size.width - insets.right - half
+        let minY = insets.top + half, maxY = size.height - insets.bottom - half
+        guard minX < maxX, minY < maxY else { return CGPoint(x: point.x * size.width, y: point.y * size.height) }
+        return CGPoint(x: min(max(point.x * size.width, minX), maxX), y: min(max(point.y * size.height, minY), maxY))
     }
 
     private func isShown(_ control: TouchControl) -> Bool {
@@ -270,6 +285,8 @@ private struct JoystickArea: View {
     let onChange: (Vec2) -> Void
     @State private var origin: CGPoint?
     @State private var knob: CGPoint = .zero
+    /// Goes false on its own when the system cancels the touch, which `onEnded` never hears about.
+    @GestureState private var touching = false
     private let radius: CGFloat = 60
 
     var body: some View {
@@ -284,6 +301,7 @@ private struct JoystickArea: View {
         .accessibilityLabel(Text("touch.move"))
         .gesture(
             DragGesture(minimumDistance: 0)
+                .updating($touching) { _, state, _ in state = true }
                 .onChanged { value in
                     if origin == nil { origin = value.startLocation }
                     guard let origin else { return }
@@ -293,18 +311,23 @@ private struct JoystickArea: View {
                     knob = d
                     onChange(Vec2(Float(d.x / radius), Float(-d.y / radius)))
                 }
-                .onEnded { _ in
-                    origin = nil
-                    knob = .zero
-                    onChange(.zero)
-                }
         )
+        .onChange(of: touching) { _, down in if !down { release() } }
+        // Pausing or opening the buy menu removes the controls mid-stride: the player must not walk on alone.
+        .onDisappear { release() }
+    }
+
+    private func release() {
+        origin = nil
+        knob = .zero
+        onChange(.zero)
     }
 }
 
 private struct LookArea: View {
     let onDelta: (CGSize) -> Void
     @State private var last: CGPoint?
+    @GestureState private var touching = false
 
     var body: some View {
         Color.clear
@@ -313,12 +336,14 @@ private struct LookArea: View {
             .accessibilityLabel(Text("touch.look"))
             .gesture(
                 DragGesture(minimumDistance: 0)
+                    .updating($touching) { _, state, _ in state = true }
                     .onChanged { value in
                         if let last { onDelta(CGSize(width: value.location.x - last.x, height: value.location.y - last.y)) }
                         last = value.location
                     }
-                    .onEnded { _ in last = nil }
             )
+            // A cancelled drag must not make the next one jump from where this one stopped.
+            .onChange(of: touching) { _, down in if !down { last = nil } }
     }
 }
 
@@ -349,7 +374,8 @@ private struct HoldButton: View {
     let opacity: Double
     let action: GameAction
     let input: InputManager
-    @State private var pressed = false
+    /// Resets by itself when the system cancels the touch, which `onEnded` never hears about.
+    @GestureState private var pressed = false
 
     var body: some View {
         Image(systemName: control.symbol)
@@ -364,18 +390,17 @@ private struct HoldButton: View {
             .accessibilityAddTraits(.isButton)
             .gesture(
                 DragGesture(minimumDistance: 0)
-                    .onChanged { _ in
-                        if !pressed {
-                            pressed = true
-                            input.touchHeld.insert(action)
-                            if AppSettings.shared.haptics { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
-                        }
-                    }
-                    .onEnded { _ in
-                        pressed = false
-                        input.touchHeld.remove(action)
-                    }
+                    .updating($pressed) { _, state, _ in state = true }
             )
+            .onChange(of: pressed) { _, down in
+                if down {
+                    input.touchHeld.insert(action)
+                    Haptics.tap(.light)
+                } else {
+                    input.touchHeld.remove(action)
+                }
+            }
+            .onDisappear { input.touchHeld.remove(action) }
     }
 }
 
@@ -385,7 +410,8 @@ private struct FireButton: View {
     let opacity: Double
     let input: InputManager
     let onLook: (CGSize) -> Void
-    @State private var pressed = false
+    /// Resets by itself when the system cancels the touch, so the trigger never stays held.
+    @GestureState private var pressed = false
     @State private var last: CGPoint?
 
     var body: some View {
@@ -401,21 +427,23 @@ private struct FireButton: View {
             .accessibilityAddTraits(.isButton)
             .gesture(
                 DragGesture(minimumDistance: 0)
+                    .updating($pressed) { _, state, _ in state = true }
                     .onChanged { value in
-                        if !pressed {
-                            pressed = true
-                            input.touchHeld.insert(.fire)
-                            if AppSettings.shared.haptics { UIImpactFeedbackGenerator(style: .medium).impactOccurred() }
-                        }
                         if let last { onLook(CGSize(width: value.location.x - last.x, height: value.location.y - last.y)) }
                         last = value.location
                     }
-                    .onEnded { _ in
-                        pressed = false
-                        last = nil
-                        input.touchHeld.remove(.fire)
-                    }
             )
+            .onChange(of: pressed) { _, down in
+                if down {
+                    input.touchHeld.insert(.fire)
+                    // The shot taps the engine itself; waking it here keeps the first one on time.
+                    Haptics.prepare()
+                } else {
+                    last = nil
+                    input.touchHeld.remove(.fire)
+                }
+            }
+            .onDisappear { input.touchHeld.remove(.fire) }
     }
 }
 #endif

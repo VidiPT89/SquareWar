@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import MediaAccessibility
 import Observation
 
 nonisolated enum SettingsKey {
@@ -284,7 +285,8 @@ final class AppSettings {
         weatherEffects = d.object(forKey: "weatherEffects") as? Bool ?? true
         showKillFeed = d.object(forKey: "showKillFeed") as? Bool ?? true
         showRadar = d.object(forKey: "showRadar") as? Bool ?? true
-        reduceFlashes = d.bool(forKey: "reduceFlashes")
+        // Until the player chooses, follow the system's Dim Flashing Lights.
+        reduceFlashes = d.object(forKey: "reduceFlashes") as? Bool ?? MADimFlashingLightsEnabled()
         highContrastHUD = d.bool(forKey: "highContrastHUD")
         visualSounds = d.bool(forKey: "visualSounds")
         matchMusic = d.object(forKey: "matchMusic") as? Bool ?? true
@@ -295,7 +297,8 @@ final class AppSettings {
         leftHanded = d.bool(forKey: "leftHanded")
         grenadeTrajectory = d.object(forKey: "grenadeTrajectory") as? Bool ?? true
         botDifficulty = BotDifficulty(rawValue: d.string(forKey: "botDifficulty") ?? "") ?? .normal
-        playerName = d.string(forKey: "playerName") ?? "Player"
+        // Not saved until the player types a name, so it follows the language: "Player" or "Jogador".
+        playerName = d.string(forKey: "playerName") ?? L10n.string("score.player")
         if d.string(forKey: SettingsKey.language) == nil {
             d.set(language.rawValue, forKey: SettingsKey.language)
         }

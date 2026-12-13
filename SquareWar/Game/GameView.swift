@@ -86,12 +86,22 @@ struct GameView: View {
             session = s
         }
         .onDisappear { session?.shutdown() }
-        .onChange(of: scenePhase) { _, phase in
-            if phase != .active, let session, !session.paused, !session.hud.loading { session.togglePause() }
+        .onChange(of: scenePhase) { old, phase in
+            guard let session else { return }
+            if phase == .background {
+                session.suspend()
+            } else if phase == .inactive, old == .active, !session.paused, !session.hud.loading, config.network == nil {
+                // Control Centre or a notification: pause, but a network match keeps running for the others.
+                session.togglePause()
+            } else if phase == .active, old == .background {
+                session.resumeFromBackground()
+            }
         }
         #if os(iOS)
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
+        // A swipe from an edge in the heat of a match should not go to the Home Screen or open Control Centre at once.
+        .defersSystemGestures(on: .all)
         #endif
     }
 

@@ -42,6 +42,8 @@ final class NetworkService: NSObject {
 
     /// The host's match hears about each device that comes to watch.
     var onSpectator: ((String) -> Void)?
+    /// The host's match hears about each player who leaves, so a bot takes their soldier over.
+    var onPlayerLeft: ((String) -> Void)?
     /// Messages for the running match.
     var onMessage: ((NetMessage, String) -> Void)?
     /// Replaces the radio in tests: receives every outgoing message and its target (nil for everyone), encoded.
@@ -171,6 +173,7 @@ final class NetworkService: NSObject {
         pendingStart = nil
         onMessage = nil
         onSpectator = nil
+        onPlayerLeft = nil
     }
 
     // MARK: Receiving
@@ -224,6 +227,7 @@ final class NetworkService: NSObject {
         if role == .host {
             spectators.removeAll { $0 == id }
             updateLobby { l in l.players.removeAll { $0.id == id } }
+            onPlayerLeft?(id)
         } else if state != .idle {
             lastError = L10n.string("lan.lost")
             stop()
